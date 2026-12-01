@@ -2,6 +2,8 @@ name: 命题的形式化验证-Lean4检查
 
 on:
   push:
+    # 只检查 main 上的提交；发布审阅稿 Release 时推送的 review-* 标签不触发
+    branches: [main]
     paths:
       - '命题的形式化验证-Lean4/**'
       - '.github/workflows/lean-book-examples.yml'
