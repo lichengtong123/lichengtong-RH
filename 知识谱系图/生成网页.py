@@ -2,7 +2,7 @@
 """由 谱系图-网页版.pdf / .coords、正文 .aux 与 内容-简略版.json 生成交互网页 index.html。
 
 用法：python3 生成网页.py
-依赖：pdftocairo（poppler）或 dvisvgm（TeX 发行版自带），二者有一即可。
+依赖：pdftoppm（poppler，用于实测坐标）；pdftocairo（poppler）或 dvisvgm（TeX 发行版自带），二者有一即可。
 """
 import json, re, subprocess, shutil, html, sys
 from pathlib import Path
@@ -64,17 +64,89 @@ def coords(vb):
             d[p[0]] = [float(v) for v in p[1:]]
     bx0, by0, bx1, by1 = d.pop('BBOX')
     f = 72 / 72.27          # TeX 的 pt 换算为 PDF/SVG 的 bp
-    # 页面上缘、右缘与边界框重合；左侧分区标签超出边界框，页面宽于边界框，故左缘由页宽反推
+    # 先按边界框粗定位（页面左右两侧都有超出边界框的内容，粗定位会有几个 bp 的偏差），
+    # 再从 PDF 位图中实测 ζ 框的边框位置，求出偏移量统一校正
     top = by1
     left = bx1 - vb[2] / f
+    raw = {k: [(x0 - left) * f, (top - y1) * f, (x1 - x0) * f, (y1 - y0) * f]  # SVG 坐标：x, y, w, h
+           for k, (x0, y0, x1, y1) in d.items()}
+    img = Raster(PDF)
+    dx, dy = img.offset(raw['zeta'])
+    print(f'坐标校正：dx = {dx:+.2f} bp，dy = {dy:+.2f} bp（由 ζ 框实测）')
     boxes, labs = {}, []
-    for k, (x0, y0, x1, y1) in d.items():
-        b = [(x0 - left) * f, (top - y1) * f, (x1 - x0) * f, (y1 - y0) * f]  # SVG 坐标：x, y, w, h
+    for k, (x, y, w, h) in raw.items():
+        b = [x + dx, y + dy, w, h]
         if re.fullmatch(r'L\d+', k):
             labs.append(b)
         else:
             boxes[k] = b
+    worst = max((img.residual(b), k) for k, b in boxes.items() if k != 'eq')
+    print(f'校正后各函数框与边框的最大偏差 {worst[0]:.2f} bp（{worst[1]}）')
+    if worst[0] > 1.0:
+        print('注意：热区与图中边框未完全对齐，请检查')
     return boxes, labs
+
+
+class Raster:
+    """把网页版 PDF 渲染为灰度位图（pdftoppm 输出 PGM，不需要额外的 Python 库），用于实测边框位置。"""
+    S = 4                   # 每 bp 的像素数（288 dpi）
+
+    def __init__(self, pdf):
+        out = subprocess.run(['pdftoppm', '-gray', '-r', str(72 * self.S), '-singlefile', str(pdf)],
+                             check=True, capture_output=True).stdout
+        m = re.match(rb'P5\s+(\d+)\s+(\d+)\s+(\d+)\s', out)
+        self.w, self.h = int(m.group(1)), int(m.group(2))
+        self.px = out[m.end():]
+
+    def dark(self, x, y):
+        return 0 <= x < self.w and 0 <= y < self.h and self.px[y * self.w + x] < 160
+
+    def _edge(self, pos, lo, hi, vertical, near):
+        """在 near 附近 ±8 bp 内找边框线：沿 lo..hi 大部分为深色的那一列（或行），返回其外侧位置（bp）。"""
+        S = self.S
+        cand = []
+        for c in range(int((near - 8) * S), int((near + 8) * S)):
+            n = sum(self.dark(c, r) if vertical else self.dark(r, c) for r in range(int(lo * S), int(hi * S)))
+            if n >= 0.8 * (hi - lo) * S:
+                cand.append(c)
+        if not cand:
+            return None
+        runs, cur = [], [cand[0]]
+        for c in cand[1:]:
+            if c == cur[-1] + 1:
+                cur.append(c)
+            else:
+                runs.append(cur); cur = [c]
+        runs.append(cur)
+        run = min(runs, key=lambda r: abs((r[0] + r[-1]) / 2 / S - near))
+        return (run[0], run[-1] + 1)
+
+    def frame(self, b):
+        x, y, w, h = b
+        S = self.S
+        L = self._edge(None, y + h * 0.3, y + h * 0.7, True, x)
+        R = self._edge(None, y + h * 0.3, y + h * 0.7, True, x + w)
+        T = self._edge(None, x + w * 0.3, x + w * 0.7, False, y)
+        B = self._edge(None, x + w * 0.3, x + w * 0.7, False, y + h)
+        if None in (L, R, T, B):
+            return None
+        return L[0] / S, R[1] / S, T[0] / S, B[1] / S    # 边框线外缘
+
+    def offset(self, b):
+        fr = self.frame(b)
+        if fr is None:
+            sys.exit('无法在 PDF 中找到 ζ 框的边框')
+        l, r, t, bt = fr
+        x, y, w, h = b
+        return ((l - x) + (r - x - w)) / 2, ((t - y) + (bt - y - h)) / 2
+
+    def residual(self, b):
+        fr = self.frame(b)
+        if fr is None:
+            return 0.0
+        l, r, t, bt = fr
+        x, y, w, h = b
+        return max(abs(l - x), abs(r - x - w), abs(t - y), abs(bt - y - h))
 
 
 def main():
