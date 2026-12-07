@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+"""由 谱系图-网页版.pdf / .coords、正文 .aux 与 内容-简略版.json 生成交互网页 index.html。
+
+用法：python3 生成网页.py
+依赖：pdftocairo（poppler）或 dvisvgm（TeX 发行版自带），二者有一即可。
+"""
+import json, re, subprocess, shutil, html, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+PDF = HERE / '谱系图-网页版.pdf'
+COORDS = HERE / '谱系图-网页版.coords'
+BOOK = HERE.parent / '哈尔滨工业大学出版社' / '素数计数与黎曼猜想-LaTeX源码包' / '书稿'   # 取节号用的正文目录
+AUX = BOOK / '素数计数与黎曼猜想-预印本.aux'
+DATA = HERE / '内容-简略版.json'
+SVG = HERE / '谱系图.svg'
+A3_SRC = BOOK / '谱系关系全图-A3-C.pdf'                 # A3 单页放大版（随书附图）
+CORE = BOOK / '图谱' / '谱系关系图-core-B.tex'
+A3_PDF = HERE / '黎曼猜想知识谱系关系图-A3.pdf'          # 供下载
+A3_SVG = HERE / '黎曼猜想知识谱系关系图-A3.svg'
+OUT = HERE / 'index.html'
+
+
+def pdf_to_svg():
+    if shutil.which('pdftocairo'):
+        subprocess.run(['pdftocairo', '-svg', str(PDF), str(SVG)], check=True)
+    elif shutil.which('dvisvgm'):
+        subprocess.run(['dvisvgm', '--pdf', '--no-fonts', '-o', str(SVG), str(PDF)], check=True)
+    else:
+        sys.exit('需要 pdftocairo 或 dvisvgm')
+    s = SVG.read_text(encoding='utf-8')
+    s = re.sub(r'<\?xml[^>]*\?>', '', s)
+    m = re.search(r'viewBox="([\d.\s-]+)"', s)
+    vb = [float(v) for v in m.group(1).split()]
+    # 去掉固定宽高，由网页控制尺寸
+    s = re.sub(r'(<svg\b[^>]*?)\s(width|height)="[^"]*"', r'\1', s, count=1)
+    s = re.sub(r'(<svg\b[^>]*?)\s(width|height)="[^"]*"', r'\1', s, count=1)
+    s = s.replace('<svg ', '<svg id="map" ', 1)
+    return s, vb
+
+
+def a3_downloads():
+    if not A3_SRC.exists():
+        sys.exit(f'找不到 {A3_SRC}，请先在源码包中编译 A3 图')
+    if A3_SRC.stat().st_mtime < CORE.stat().st_mtime:
+        print('注意：A3 图早于谱系图源文件，下载文件可能不是最新版，请先重新编译 A3 图')
+    shutil.copy2(A3_SRC, A3_PDF)
+    if shutil.which('pdftocairo'):
+        subprocess.run(['pdftocairo', '-svg', str(A3_PDF), str(A3_SVG)], check=True)
+    else:
+        subprocess.run(['dvisvgm', '--pdf', '--no-fonts', '-o', str(A3_SVG), str(A3_PDF)], check=True)
+
+
+def labels():
+    aux = AUX.read_text(encoding='utf-8')
+    return dict(re.findall(r'\\newlabel\{([^}]*)\}\{\{([^}]*)\}', aux))
+
+
+def coords(vb):
+    d = {}
+    for line in COORDS.read_text(encoding='utf-8').split('\n'):
+        p = line.split()
+        if len(p) == 5:
+            d[p[0]] = [float(v) for v in p[1:]]
+    bx0, by0, bx1, by1 = d.pop('BBOX')
+    f = 72 / 72.27          # TeX 的 pt 换算为 PDF/SVG 的 bp
+    # 页面上缘、右缘与边界框重合；左侧分区标签超出边界框，页面宽于边界框，故左缘由页宽反推
+    top = by1
+    left = bx1 - vb[2] / f
+    boxes, labs = {}, []
+    for k, (x0, y0, x1, y1) in d.items():
+        b = [(x0 - left) * f, (top - y1) * f, (x1 - x0) * f, (y1 - y0) * f]  # SVG 坐标：x, y, w, h
+        if re.fullmatch(r'L\d+', k):
+            labs.append(b)
+        else:
+            boxes[k] = b
+    return boxes, labs
+
+
+def main():
+    svg, vb = pdf_to_svg()
+    a3_downloads()
+    lab = labels()
+    data = json.loads(DATA.read_text(encoding='utf-8'))
+
+    def secs(lst):
+        out = []
+        for l in lst:
+            if l not in lab:
+                sys.exit(f'正文 .aux 中没有标签 {l}')
+            if '§' + lab[l] not in out:
+                out.append('§' + lab[l])
+        return out
+
+    for n in data['nodes'].values():
+        n['secs'] = secs(n.pop('sec'))
+    for e in data['edges']:
+        e['secs'] = secs(e.pop('sec'))
+    boxes, labs = coords(vb)
+    # 公式标注：按内容数据中的大致位置，取最近的标注框
+    used = set()
+    for L in data['labels']:
+        L['secs'] = secs(L.pop('sec'))
+        ax, ay = L['at']
+        best = min(range(len(labs)), key=lambda i: (labs[i][0] + labs[i][2] / 2 - ax) ** 2 + (labs[i][1] + labs[i][3] / 2 - ay) ** 2)
+        bx, by = labs[best][0] + labs[best][2] / 2, labs[best][1] + labs[best][3] / 2
+        if best in used or (bx - ax) ** 2 + (by - ay) ** 2 > 30 ** 2:
+            sys.exit(f'标注 {L["id"]}（{L["title"]}）找不到对应的标注框，请核对 at 坐标')
+        used.add(best)
+        L['box'] = labs[best]
+    if len(used) != len(labs):
+        print(f'注意：图中有 {len(labs) - len(used)} 个标注没有说明')
+    missing = set(data['nodes']) - set(boxes)
+    if missing:
+        sys.exit(f'坐标文件缺少节点 {missing}')
+    page = TEMPLATE.replace('%%SVG%%', svg) \
+        .replace('%%DATA%%', json.dumps(data, ensure_ascii=False)) \
+        .replace('%%BOXES%%', json.dumps(boxes)) \
+        .replace('%%VB%%', json.dumps(vb))
+    OUT.write_text(page, encoding='utf-8')
+    print(f'已生成 {OUT.name}：{len(data["nodes"])} 个节点，{len(data["edges"])} 条关系，{len(data["labels"])} 个公式标注')
+
+
+TEMPLATE = r'''<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>黎曼猜想知识谱系关系图（交互版）</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/contrib/auto-render.min.js"></script>
+<style>
+  :root { --ink:#1d2330; --muted:#5f6470; --line:#d9dde4; --accent:#194178; --bg:#fbfbfa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Songti SC","STSong","Noto Serif SC",serif; color:var(--ink); background:var(--bg); }
+  header { padding:10px 16px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; color:var(--accent); }
+  header .note { font-size:13px; color:var(--muted); }
+  header .dl { font-size:13px; margin-left:auto; }
+  header .dl a { color:var(--accent); font-weight:bold; text-decoration:none; border:1px solid var(--line); border-radius:6px; padding:1px 7px; background:#fff; }
+  header .dl a:hover { border-color:var(--accent); }
+  main { display:flex; height:calc(100vh - 52px); }
+  #wrap { flex:1 1 auto; position:relative; overflow:hidden; background:#fff; cursor:grab; touch-action:none; }
+  #wrap.drag { cursor:grabbing; }
+  #map { width:100%; height:100%; display:block; }
+  .hot { fill:transparent; stroke:transparent; stroke-width:2.2; cursor:pointer; }
+  .hot:hover { fill:rgba(25,65,120,.08); stroke:rgba(25,65,120,.55); }
+  .hot.sel { fill:rgba(255,170,0,.10); stroke:#e08a00; }
+  .hot.nb { stroke:#2f8f4a; stroke-dasharray:4 3; }
+  .hotl { fill:transparent; stroke:transparent; stroke-width:1.6; cursor:pointer; }
+  .hotl:hover { fill:rgba(47,143,74,.08); stroke:rgba(47,143,74,.6); }
+  .hotl.sel { fill:rgba(255,170,0,.10); stroke:#e08a00; }
+  #tools { position:absolute; left:10px; top:10px; display:flex; gap:6px; }
+  #tools button { font:inherit; font-size:13px; padding:3px 9px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
+  aside { width:420px; flex:0 0 420px; border-left:1px solid var(--line); overflow:auto; padding:14px 16px 40px; font-size:14.5px; line-height:1.65; }
+  aside h2 { font-size:17px; margin:0 0 6px; color:var(--accent); }
+  aside h3 { font-size:14px; margin:16px 0 6px; color:var(--muted); font-weight:normal; border-bottom:1px solid var(--line); padding-bottom:3px; }
+  .secs { color:var(--muted); font-size:13px; }
+  .rel { border:1px solid var(--line); border-radius:8px; padding:7px 9px; margin:7px 0; background:#fff; cursor:pointer; }
+  .rel:hover { border-color:#9fb3cf; }
+  .rel .to { font-size:13px; color:var(--muted); }
+  .badge { display:inline-block; font-size:12px; padding:0 6px; border-radius:4px; margin-left:4px; }
+  .b-inbook { background:#e6f2e8; color:#245c32; } .b-cited { background:#eef0f7; color:#2d3f73; }
+  .b-def { background:#f2f2f2; color:#444; } .b-rh { background:#fdeedd; color:#8a4b00; } .b-equiv { background:#fbf3d9; color:#6e5300; }
+  .hint { color:var(--muted); }
+  footer { font-size:12px; color:var(--muted); margin-top:24px; }
+  @media (max-width: 900px) { main { flex-direction:column; height:auto; } #wrap { height:70vh; } aside { width:auto; flex:none; border-left:none; border-top:1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>黎曼猜想知识谱系关系图</h1>
+  <span class="note">点击函数框或公式标注查看说明；滚轮缩放，拖动平移。§ 为《素数计数与黎曼猜想》节号。</span>
+  <span class="dl">下载 A3 全图：<a href="黎曼猜想知识谱系关系图-A3.pdf" download>PDF</a>（打印用 A3 纸、不缩放）｜<a href="黎曼猜想知识谱系关系图-A3.svg" download>SVG</a>（矢量图，可插入文档或幻灯片）</span>
+</header>
+<main>
+  <div id="wrap">
+    %%SVG%%
+    <div id="tools"><button id="zin">放大</button><button id="zout">缩小</button><button id="zreset">全图</button></div>
+  </div>
+  <aside id="panel">
+    <h2>使用说明</h2>
+    <p>本页与书中第 16 章的谱系全图为同一底图。点击任一函数框，右侧显示该对象的定义、在全书中的作用，以及与它相连的全部关系（公式、成立条件、证明状态与出处节号）；点击一条关系，图中会标出它连接的另一个对象。点击图中的公式标注，右侧显示这条公式的简单说明。</p>
+    <p class="hint">本页为简略版，只列定义、陈述与出处，不含证明；证明见书中相应章节。</p>
+    <h3>证明状态的含义</h3>
+    <div id="legend"></div>
+    <footer>文字与图形采用 CC BY-NC-SA 4.0 许可。</footer>
+  </aside>
+</main>
+<script>
+const DATA = %%DATA%%;
+const BOXES = %%BOXES%%;
+const VB0 = %%VB%%;
+const svg = document.getElementById('map');
+const NS = 'http://www.w3.org/2000/svg';
+const hot = document.createElementNS(NS, 'g');
+svg.appendChild(hot);
+const rects = {};
+for (const [k, b] of Object.entries(BOXES)) {
+  if (!DATA.nodes[k]) continue;
+  const r = document.createElementNS(NS, 'rect');
+  r.setAttribute('x', b[0]); r.setAttribute('y', b[1]);
+  r.setAttribute('width', b[2]); r.setAttribute('height', b[3]);
+  r.setAttribute('rx', 5); r.setAttribute('class', 'hot');
+  const t = document.createElementNS(NS, 'title'); t.textContent = DATA.nodes[k].title.replace(/\$/g, '');
+  r.appendChild(t);
+  r.addEventListener('click', ev => { ev.stopPropagation(); show(k); });
+  hot.appendChild(r); rects[k] = r;
+}
+for (const L of DATA.labels) {
+  const b = L.box, r = document.createElementNS(NS, 'rect');
+  r.setAttribute('x', b[0]); r.setAttribute('y', b[1]);
+  r.setAttribute('width', b[2]); r.setAttribute('height', b[3]);
+  r.setAttribute('rx', 3); r.setAttribute('class', 'hotl');
+  const t = document.createElementNS(NS, 'title'); t.textContent = L.title.replace(/\$/g, '');
+  r.appendChild(t);
+  r.addEventListener('click', ev => { ev.stopPropagation(); showLabel(L, r); });
+  hot.appendChild(r);
+}
+const panel = document.getElementById('panel');
+const legendHTML = Object.entries(DATA['状态']).map(([k, v]) => `<div><span class="badge b-${k}">${v.split('（')[0]}</span> ${v}</div>`).join('');
+document.getElementById('legend').innerHTML = legendHTML;
+function tex(el) { if (window.renderMathInElement) renderMathInElement(el, {delimiters:[{left:'$', right:'$', display:false}], throwOnError:false}); }
+function clearMarks() { document.querySelectorAll('.hot, .hotl').forEach(r => r.classList.remove('sel', 'nb')); }
+function showLabel(L, r) {
+  clearMarks(); r.classList.add('sel');
+  let h = `<h2>${L.title}</h2><div class="secs">${L.secs.join('，')}<span class="badge b-${L.st}">${DATA['状态'][L.st].split('（')[0]}</span></div>`;
+  h += `<h3>说明</h3><div>${L.expl}</div>`;
+  h += `<footer>公式见图中标注。本页为简略版，证明见书中相应章节。文字与图形采用 CC BY-NC-SA 4.0 许可。</footer>`;
+  panel.innerHTML = h; tex(panel); panel.scrollTop = 0;
+}
+function show(k) {
+  const n = DATA.nodes[k];
+  clearMarks(); rects[k].classList.add('sel');
+  const rels = DATA.edges.filter(e => e.a === k || e.b === k);
+  let h = `<h2>${n.title}</h2><div class="secs">${n.secs.join('，')}</div>`;
+  h += `<h3>定义</h3><div>${n.def}</div><h3>在全书中的作用</h3><div>${n.role}</div>`;
+  h += `<h3>相关关系（${rels.length}）</h3>`;
+  rels.forEach((e, i) => {
+    const o = e.a === k ? e.b : e.a;
+    const to = o === k ? '自身（延拓或改写）' : DATA.nodes[o].title;
+    h += `<div class="rel" data-o="${o}"><div class="to">${e.a === k ? '→' : '←'} ${to}<span class="badge b-${e.st}">${DATA['状态'][e.st].split('（')[0]}</span></div><div>${e.f}</div><div class="secs">${e.secs.join('，')}</div></div>`;
+  });
+  h += `<footer>本页为简略版，证明见书中相应章节。文字与图形采用 CC BY-NC-SA 4.0 许可。</footer>`;
+  panel.innerHTML = h; tex(panel); panel.scrollTop = 0;
+  panel.querySelectorAll('.rel').forEach(d => d.addEventListener('click', () => {
+    Object.values(rects).forEach(r => r.classList.remove('nb'));
+    const o = d.dataset.o; if (o !== k) rects[o].classList.add('nb');
+  }));
+}
+// 缩放与平移
+let vb = VB0.slice();
+function setVB() { svg.setAttribute('viewBox', vb.join(' ')); }
+function zoom(f, cx, cy) {
+  const nw = Math.min(Math.max(vb[2] * f, VB0[2] / 12), VB0[2] * 1.2), nh = nw * VB0[3] / VB0[2];
+  if (cx === undefined) { cx = vb[0] + vb[2] / 2; cy = vb[1] + vb[3] / 2; }
+  vb = [cx - (cx - vb[0]) * nw / vb[2], cy - (cy - vb[1]) * nh / vb[3], nw, nh]; setVB();
+}
+function toSVG(ev) { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+const wrap = document.getElementById('wrap');
+wrap.addEventListener('wheel', ev => { ev.preventDefault(); const p = toSVG(ev); zoom(ev.deltaY > 0 ? 1.15 : 1 / 1.15, p.x, p.y); }, {passive:false});
+let drag = null;
+wrap.addEventListener('pointerdown', ev => { if (ev.target.closest('#tools')) return; drag = {x:ev.clientX, y:ev.clientY, vb:vb.slice()}; wrap.classList.add('drag'); });
+window.addEventListener('pointermove', ev => {
+  if (!drag) return;
+  const s = vb[2] / svg.getBoundingClientRect().width;
+  vb[0] = drag.vb[0] - (ev.clientX - drag.x) * s; vb[1] = drag.vb[1] - (ev.clientY - drag.y) * s; setVB();
+});
+window.addEventListener('pointerup', () => { drag = null; wrap.classList.remove('drag'); });
+document.getElementById('zin').onclick = () => zoom(1 / 1.4);
+document.getElementById('zout').onclick = () => zoom(1.4);
+document.getElementById('zreset').onclick = () => { vb = VB0.slice(); setVB(); };
+window.addEventListener('load', () => tex(panel));
+</script>
+</body>
+</html>
+'''
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,862 @@
+{
+ "说明": "谱系图网页简略版的内容数据。数学式用 KaTeX 语法写在 $...$ 中；节号写作 {ref:标签}，由生成脚本按正文 .aux 换成实际节号。简略版只列定义、陈述、条件、证明状态与出处，不含证明过程。 labels 为图中公式标注：at 是标注中心的大致位置（SVG 坐标，单位 bp），生成时按最近距离与编译导出的标注框匹配，图稍作调整后无需改动。",
+ "状态": {
+  "inbook": "已证（书内证明）",
+  "cited": "已证（引用文献，书中注明出处）",
+  "def": "定义或记号",
+  "rh": "黎曼猜想及其内容（本书主线不以其为前提；2026 年 11 月已获形式化证明）",
+  "equiv": "与 RH 的等价关系（等价本身已证；所等价的命题本书不作前提）"
+ },
+ "nodes": {
+  "J": {
+   "title": "黎曼素数幂计数函数 $J(x)$",
+   "def": "$J(x)=\\sum_{p^k\\le x}\\tfrac1k$，素数幂 $p^k$ 计权 $1/k$。",
+   "role": "Riemann 显式公式直接处理的计数函数；经 Möbius 反演回到 $\\pi(x)$。",
+   "sec": [
+    "sec:J"
+   ]
+  },
+  "pi": {
+   "title": "素数计数函数 $\\pi(x)$",
+   "def": "$\\pi(x)=\\#\\{p\\le x: p\\text{ 为素数}\\}$。",
+   "role": "全书的出发点与归宿：素数定理与 RH 的误差阶都是关于它的陈述。",
+   "sec": [
+    "sec:prime_counting"
+   ]
+  },
+  "th": {
+   "title": "第一 Chebyshev 函数 $\\theta(x)$",
+   "def": "$\\theta(x)=\\sum_{p\\le x}\\log p$。",
+   "role": "连接 $\\pi$ 与 $\\psi$ 的中间函数。",
+   "sec": [
+    "sec:first_chebyshev"
+   ]
+  },
+  "ps": {
+   "title": "第二 Chebyshev 函数 $\\psi(x)$",
+   "def": "$\\psi(x)=\\sum_{n\\le x}\\Lambda(n)=\\sum_{p^k\\le x}\\log p$。",
+   "role": "解析上最便于处理的计数函数：$-\\zeta'/\\zeta$ 的 Dirichlet 级数正是它的生成函数。",
+   "sec": [
+    "sec:second_chebyshev"
+   ]
+  },
+  "mu": {
+   "title": "Möbius 函数 $\\mu(n)$",
+   "def": "$\\mu(1)=1$；$n$ 为 $k$ 个不同素数之积时 $\\mu(n)=(-1)^k$；含平方因子时 $\\mu(n)=0$。",
+   "role": "Möbius 反演的核；$1/\\zeta(s)$ 的 Dirichlet 系数；其部分和 $M(x)$ 给出 RH 的一个等价形式。",
+   "sec": [
+    "sec:mobius_function"
+   ]
+  },
+  "Lam": {
+   "title": "von Mangoldt 函数 $\\Lambda(n)$",
+   "def": "$n=p^k$ 时 $\\Lambda(n)=\\log p$，否则 $\\Lambda(n)=0$。",
+   "role": "$\\psi(x)$ 的被加项；$-\\zeta'/\\zeta$ 的 Dirichlet 系数。",
+   "sec": [
+    "sec:Lambda"
+   ]
+  },
+  "Li": {
+   "title": "对数积分：实 $\\operatorname{Li}$ 与复 $\\operatorname{li}$、$\\operatorname{Ei}$",
+   "def": "上栏：$\\operatorname{Li}(x)=\\int_2^x\\frac{dt}{\\log t}$（$x>1$ 实）。下栏：$\\operatorname{li}$ 为主值积分 $\\mathrm{P.V.}\\int_0^x\\frac{dt}{\\log t}$，延拓到 $\\Omega=\\mathbb C\\setminus((-\\infty,0]\\cup[1,\\infty))$；显式公式的零点项约定 $\\operatorname{li}(x^\\rho):=\\operatorname{Ei}(\\rho\\log x)$。",
+   "role": "素数定理的比较函数（上栏）；显式公式的主项与零点项（下栏）。注意 $\\operatorname{li}(x^\\rho)$ 不是先算 $x^\\rho$ 再代入主分支。",
+   "sec": [
+    "sec:classical_main_terms",
+    "sec:Li",
+    "sec:li-complex-power",
+    "sec:Ei"
+   ]
+  },
+  "gamma": {
+   "title": "$\\Gamma$ 函数",
+   "def": "$\\Gamma(s)=\\int_0^\\infty t^{s-1}e^{-t}\\,dt$（$\\operatorname{Re}s>0$），由递推亚纯延拓到 $\\mathbb C$，极点为 $0,-1,-2,\\dots$。",
+   "role": "$\\zeta$ 的积分表示与函数方程中的因子；余元公式与 Stirling 公式用于延拓与估计。",
+   "sec": [
+    "sec:gamma_def",
+    "sec:gamma_continuation",
+    "sec:reflection_formula",
+    "sec:stirling"
+   ]
+  },
+  "zeta": {
+   "title": "黎曼 $\\zeta$ 函数",
+   "def": "上栏：$\\zeta(s)=\\sum n^{-s}=\\prod_p(1-p^{-s})^{-1}$（$\\operatorname{Re}s>1$）。下栏：延拓到 $s\\in\\mathbb C\\setminus\\{1\\}$，满足非对称与对称两种函数方程。",
+   "role": "全图的中心：上栏连接算术（Dirichlet 级数、Perron 积分），下栏连接零点、$\\xi$ 与显式公式。",
+   "sec": [
+    "sec:euler-product",
+    "sec:riemann_two_methods_comparison",
+    "sec:riemann_first_method",
+    "sec:theta_function_method",
+    "sec:fe_symmetric_asymmetric"
+   ]
+  },
+  "xi": {
+   "title": "$\\xi$ 函数",
+   "def": "$\\xi(s)=\\tfrac12 s(s-1)\\pi^{-s/2}\\Gamma(s/2)\\zeta(s)$，为整函数，满足 $\\xi(s)=\\xi(1-s)$。",
+   "role": "去掉 $\\zeta$ 的极点与平凡零点后，零点恰为非平凡零点；由它得到 Hadamard 乘积、零点计数与 RH 的实零点表述。",
+   "sec": [
+    "sec:xi-definition"
+   ]
+  },
+  "NT": {
+   "title": "零点计数 $N(T)$",
+   "def": "$N(T)=\\#\\{\\rho:0<\\gamma\\le T\\}$，$N_0(T)$ 只计临界线上的零点（均计重数）。",
+   "role": "零点的整体分布：Riemann–von Mangoldt 公式给出其渐近。",
+   "sec": [
+    "sec:NT-RVM"
+   ]
+  },
+  "zero": {
+   "title": "零点",
+   "def": "平凡零点 $-2,-4,\\dots$；非平凡零点 $\\rho=\\beta+i\\gamma$ 位于开临界带 $0<\\operatorname{Re}s<1$，关于实轴与临界线对称。临界线上有无穷多个零点（Hardy 定理）。",
+   "role": "显式公式中振荡项的来源；RH 关于它们的位置。",
+   "sec": [
+    "sec:fe_geometry_trivial_zeros",
+    "sec:hardy-statement"
+   ]
+  },
+  "rh": {
+   "title": "黎曼猜想 RH",
+   "def": "全部非平凡零点满足 $\\operatorname{Re}\\rho=\\tfrac12$。",
+   "role": "本书主线不以 RH 为前提（图中以虚线框标示）；其算术等价形式说明它就是素数计数误差的最优阶问题。",
+   "sec": [
+    "sec:critical_line_rh"
+   ]
+  },
+  "eq": {
+   "title": "RH 的算术等价",
+   "def": "下列每一条单独与 RH 等价：$\\pi(x)=\\operatorname{Li}(x)+O(\\sqrt x\\log x)$；$\\psi(x)=x+O(\\sqrt x\\log^2x)$；$M(x)=O_\\varepsilon(x^{1/2+\\varepsilon})$，$M(x)=\\sum_{n\\le x}\\mu(n)$。",
+   "role": "把零点位置的猜想翻译为素数计数误差的陈述。",
+   "sec": [
+    "subsec:von_koch",
+    "sec:rh-error-proofs",
+    "sec:mertens-rh"
+   ]
+  },
+  "prod": {
+   "title": "Hadamard 乘积",
+   "def": "$\\xi(s)=\\xi(0)\\,e^{b_0 s}\\prod_\\rho(1-s/\\rho)e^{s/\\rho}$。",
+   "role": "由此得到 $-\\zeta'/\\zeta$ 按零点的展开，是显式公式证明的出发点。",
+   "sec": [
+    "sec:xi-hadamard-product"
+   ]
+  },
+  "xiRH": {
+   "title": "RH 的实零点表述",
+   "def": "$\\Xi(z)=\\xi(\\tfrac12+iz)$ 的全部零点为实数。",
+   "role": "RH 的等价改写，与实整函数零点理论相衔接。",
+   "sec": [
+    "sec:rh-real-form"
+   ]
+  }
+ },
+ "edges": [
+  {
+   "a": "J",
+   "b": "pi",
+   "f": "$\\pi(x)=\\sum_{n\\ge1}\\frac{\\mu(n)}{n}J(x^{1/n})$，$J(x)=\\sum_{n\\ge1}\\frac1n\\pi(x^{1/n})$",
+   "st": "inbook",
+   "sec": [
+    "sec:J"
+   ]
+  },
+  {
+   "a": "pi",
+   "b": "th",
+   "f": "$\\theta(x)=\\pi(x)\\log x-\\int_2^x\\frac{\\pi(t)}{t}dt$；$\\pi(x)=\\frac{\\theta(x)}{\\log x}+\\int_2^x\\frac{\\theta(t)}{t\\log^2t}dt$（Abel 求和）",
+   "st": "inbook",
+   "sec": [
+    "sec:first_chebyshev"
+   ]
+  },
+  {
+   "a": "th",
+   "b": "ps",
+   "f": "$\\psi(x)=\\sum_{k\\ge1}\\theta(x^{1/k})$，$\\theta(x)=\\sum_{k\\ge1}\\mu(k)\\psi(x^{1/k})$",
+   "st": "inbook",
+   "sec": [
+    "sec:second_chebyshev"
+   ]
+  },
+  {
+   "a": "J",
+   "b": "ps",
+   "f": "$\\psi(x)=\\int_{2^-}^x\\log t\\,dJ(t)$，$J(x)=\\int_{2^-}^x\\frac{d\\psi(t)}{\\log t}$（Stieltjes 积分）",
+   "st": "inbook",
+   "sec": [
+    "sec:second_chebyshev"
+   ]
+  },
+  {
+   "a": "mu",
+   "b": "Lam",
+   "f": "$\\Lambda(n)=-\\sum_{d\\mid n}\\mu(d)\\log d$",
+   "st": "inbook",
+   "sec": [
+    "sec:Lambda"
+   ]
+  },
+  {
+   "a": "Lam",
+   "b": "ps",
+   "f": "$\\psi(x)=\\sum_{n\\le x}\\Lambda(n)$",
+   "st": "def",
+   "sec": [
+    "sec:second_chebyshev"
+   ]
+  },
+  {
+   "a": "mu",
+   "b": "zeta",
+   "f": "$\\frac{1}{\\zeta(s)}=\\sum_{n\\ge1}\\frac{\\mu(n)}{n^s}$（$\\operatorname{Re}s>1$）",
+   "st": "inbook",
+   "sec": [
+    "sec:euler_dirichlet_gen"
+   ]
+  },
+  {
+   "a": "Lam",
+   "b": "zeta",
+   "f": "$-\\frac{\\zeta'(s)}{\\zeta(s)}=\\sum_{n\\ge1}\\frac{\\Lambda(n)}{n^s}$（$\\operatorname{Re}s>1$）",
+   "st": "inbook",
+   "sec": [
+    "sec:euler_dirichlet_gen"
+   ]
+  },
+  {
+   "a": "Li",
+   "b": "pi",
+   "f": "素数定理：$\\psi(x)\\sim x\\ \\Longrightarrow\\ \\pi(x)\\sim\\operatorname{Li}(x)$；证明依赖 $\\zeta(1+it)\\ne0$（Newman 方法）",
+   "st": "inbook",
+   "sec": [
+    "sec:pnt_proof",
+    "sec:pnt_conclude",
+    "sec:fe_geometry_trivial_zeros"
+   ]
+  },
+  {
+   "a": "Li",
+   "b": "Li",
+   "f": "$\\operatorname{Li}(x)=\\operatorname{li}(x)-\\operatorname{li}(2)$（$x>1$）",
+   "st": "inbook",
+   "sec": [
+    "sec:Li"
+   ]
+  },
+  {
+   "a": "gamma",
+   "b": "zeta",
+   "f": "$\\zeta(s)\\Gamma(s)=\\int_0^\\infty\\frac{x^{s-1}}{e^x-1}dx$（$\\operatorname{Re}s>1$）",
+   "st": "inbook",
+   "sec": [
+    "sec:integral-representation-eq"
+   ]
+  },
+  {
+   "a": "zeta",
+   "b": "ps",
+   "f": "Perron 反演：$\\psi_0(x)=\\frac{1}{2\\pi i}\\int_{c-i\\infty}^{c+i\\infty}\\bigl(-\\frac{\\zeta'}{\\zeta}(s)\\bigr)\\frac{x^s}{s}ds$（$c>1$）；Mellin 变换：$-\\frac{\\zeta'}{\\zeta}(s)=s\\int_1^\\infty\\psi(x)x^{-s-1}dx$（$\\operatorname{Re}s>1$）",
+   "st": "inbook",
+   "sec": [
+    "sec:psi_integral"
+   ]
+  },
+  {
+   "a": "zeta",
+   "b": "J",
+   "f": "Perron 反演：$J_0(x)=\\frac{1}{2\\pi i}\\int_{c-i\\infty}^{c+i\\infty}\\frac{\\log\\zeta(s)}{s}x^s ds$（$c>1$）；Mellin 变换：$\\log\\zeta(s)=s\\int_1^\\infty J(x)x^{-s-1}dx$（$\\operatorname{Re}s>1$）",
+   "st": "inbook",
+   "sec": [
+    "sec:J_integral"
+   ]
+  },
+  {
+   "a": "zeta",
+   "b": "zeta",
+   "f": "解析延拓与函数方程：第一法（Hankel 围道）与第二法（Jacobi $\\vartheta$），两法独立给出全平面延拓",
+   "st": "inbook",
+   "sec": [
+    "sec:riemann_first_method",
+    "sec:theta_function_method"
+   ]
+  },
+  {
+   "a": "gamma",
+   "b": "gamma",
+   "f": "递推延拓：$\\Gamma(s)=\\Gamma(s+n)/[s(s+1)\\cdots(s+n-1)]$",
+   "st": "inbook",
+   "sec": [
+    "sec:gamma_continuation"
+   ]
+  },
+  {
+   "a": "zeta",
+   "b": "zero",
+   "f": "$0<\\operatorname{Re}\\rho<1$ 对一切非平凡零点 $\\rho$ 成立（含 $\\zeta(1+it)\\ne0$）",
+   "st": "inbook",
+   "sec": [
+    "sec:fe_geometry_trivial_zeros"
+   ]
+  },
+  {
+   "a": "zero",
+   "b": "NT",
+   "f": "Riemann–von Mangoldt 公式：$N(T)=\\frac{T}{2\\pi}\\log\\frac{T}{2\\pi e}+O(\\log T)$",
+   "st": "inbook",
+   "sec": [
+    "sec:NT-RVM"
+   ]
+  },
+  {
+   "a": "zeta",
+   "b": "xi",
+   "f": "$\\xi(s)=\\tfrac12s(s-1)\\pi^{-s/2}\\Gamma(s/2)\\zeta(s)$",
+   "st": "def",
+   "sec": [
+    "sec:xi-definition"
+   ]
+  },
+  {
+   "a": "xi",
+   "b": "NT",
+   "f": "辐角原理：$N(T)=\\frac1\\pi\\Delta_L\\arg\\xi(s)$",
+   "st": "inbook",
+   "sec": [
+    "subsec:rvm-proof"
+   ]
+  },
+  {
+   "a": "xi",
+   "b": "prod",
+   "f": "$\\xi(s)=\\xi(0)e^{b_0s}\\prod_\\rho(1-s/\\rho)e^{s/\\rho}$；一般整函数的 Hadamard 因子分解定理引用文献",
+   "st": "cited",
+   "sec": [
+    "sec:xi-hadamard-product"
+   ]
+  },
+  {
+   "a": "prod",
+   "b": "ps",
+   "f": "$-\\zeta'/\\zeta$ 的 Hadamard 展开、零点局部估计与路径估计，用于证明 $\\psi_0$ 显式公式",
+   "st": "inbook",
+   "sec": [
+    "subsec:rvm-proof",
+    "sec:explicit-proof"
+   ]
+  },
+  {
+   "a": "zeta",
+   "b": "ps",
+   "f": "$\\psi_0$ 显式公式（$x>1$）：$\\psi_0(x)=x-\\sum_\\rho\\frac{x^\\rho}{\\rho}-\\log(2\\pi)-\\tfrac12\\log(1-x^{-2})$，零点和按对称截断",
+   "st": "inbook",
+   "sec": [
+    "sec:explicit-proof"
+   ]
+  },
+  {
+   "a": "zeta",
+   "b": "J",
+   "f": "$J_0$ 显式公式（$x>1$）：$J_0(x)=\\operatorname{li}(x)-\\sum_\\rho\\operatorname{li}(x^\\rho)-\\log2+\\int_x^\\infty\\frac{dt}{t(t^2-1)\\log t}$；常数 $-\\log 2$ 的严格确定引用文献",
+   "st": "cited",
+   "sec": [
+    "sec:integration-by-parts"
+   ]
+  },
+  {
+   "a": "zero",
+   "b": "rh",
+   "f": "RH 的内容：$\\operatorname{Re}\\rho=\\tfrac12$ 对一切非平凡零点成立",
+   "st": "rh",
+   "sec": [
+    "sec:critical_line_rh"
+   ]
+  },
+  {
+   "a": "NT",
+   "b": "rh",
+   "f": "$\\mathrm{RH}\\iff N_0(T)=N(T)$（$\\forall T>0$）",
+   "st": "equiv",
+   "sec": [
+    "sec:NT-RVM"
+   ]
+  },
+  {
+   "a": "xi",
+   "b": "xiRH",
+   "f": "代换 $s=\\tfrac12+iz$",
+   "st": "def",
+   "sec": [
+    "sec:rh-real-form"
+   ]
+  },
+  {
+   "a": "xiRH",
+   "b": "rh",
+   "f": "RH $\\iff$ $\\Xi$ 的全部零点为实数",
+   "st": "equiv",
+   "sec": [
+    "sec:rh-real-form"
+   ]
+  },
+  {
+   "a": "eq",
+   "b": "rh",
+   "f": "各自与 RH 等价：von Koch（$\\pi$ 的误差）、$\\psi$ 的误差、Mertens 界；其中“RH $\\Rightarrow$ $M$ 界”一向引用文献",
+   "st": "equiv",
+   "sec": [
+    "subsec:von_koch",
+    "sec:rh-error-proofs",
+    "sec:mertens-rh"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "id": "L1",
+   "at": [
+    235,
+    689
+   ],
+   "title": "RH 的各个算术等价",
+   "expl": "三条算术命题中，任何一条单独成立都与 RH 等价；等价关系本身已证明，其中 Mertens 等价“RH ⇒ $M$ 界”一向引用文献。",
+   "st": "equiv",
+   "sec": [
+    "subsec:von_koch",
+    "sec:rh-error-proofs",
+    "sec:mertens-rh"
+   ]
+  },
+  {
+   "id": "L2",
+   "at": [
+    168,
+    117
+   ],
+   "title": "由 $J$ 回到 $\\pi$",
+   "expl": "$J$ 把素数幂 $p^k$ 按 $1/k$ 计入；用 Möbius 反演剔除素数幂的贡献，就回到只计素数的 $\\pi$。对固定的 $x$ 这是有限和，因为 $x^{1/n}<2$ 时 $J(x^{1/n})=0$。",
+   "st": "inbook",
+   "sec": [
+    "sec:J"
+   ]
+  },
+  {
+   "id": "L3",
+   "at": [
+    168,
+    166
+   ],
+   "title": "由 $\\pi$ 表出 $J$",
+   "expl": "直接由定义得到：$p^k\\le x$ 当且仅当 $p\\le x^{1/k}$，把素数幂按指数 $k$ 分组即得。",
+   "st": "inbook",
+   "sec": [
+    "sec:J"
+   ]
+  },
+  {
+   "id": "L4",
+   "at": [
+    330,
+    116
+   ],
+   "title": "由 $\\pi$ 表出 $\\theta$",
+   "expl": "Abel 求和（分部求和）：把每个素数的权重 $\\log p$ 写成 $\\log x$ 减去一个积分，从而用 $\\pi$ 表出 $\\theta$。",
+   "st": "inbook",
+   "sec": [
+    "sec:first_chebyshev"
+   ]
+  },
+  {
+   "id": "L5",
+   "at": [
+    330,
+    165
+   ],
+   "title": "由 $\\theta$ 表出 $\\pi$",
+   "expl": "同一 Abel 求和的反方向；由此可从 $\\theta(x)\\sim x$ 推出 $\\pi(x)\\sim x/\\log x$。",
+   "st": "inbook",
+   "sec": [
+    "sec:first_chebyshev"
+   ]
+  },
+  {
+   "id": "L6",
+   "at": [
+    495,
+    117
+   ],
+   "title": "由 $\\theta$ 表出 $\\psi$",
+   "expl": "$\\psi$ 计入全部素数幂 $p^k$，按指数 $k$ 分组，每组正是 $\\theta(x^{1/k})$。",
+   "st": "inbook",
+   "sec": [
+    "sec:second_chebyshev"
+   ]
+  },
+  {
+   "id": "L7",
+   "at": [
+    495,
+    166
+   ],
+   "title": "由 $\\psi$ 表出 $\\theta$",
+   "expl": "上一式的 Möbius 反演。",
+   "st": "inbook",
+   "sec": [
+    "sec:second_chebyshev"
+   ]
+  },
+  {
+   "id": "L8",
+   "at": [
+    378,
+    201
+   ],
+   "title": "由 $\\mu$ 表出 $\\Lambda$",
+   "expl": "由恒等式 $\\log n=\\sum_{d\\mid n}\\Lambda(d)$ 经 Möbius 反演得到。",
+   "st": "inbook",
+   "sec": [
+    "sec:Lambda"
+   ]
+  },
+  {
+   "id": "L9",
+   "at": [
+    509,
+    193
+   ],
+   "title": "$\\psi$ 的定义",
+   "expl": "$\\psi$ 是 $\\Lambda$ 的部分和：每个素数幂 $p^k\\le x$ 贡献 $\\log p$。",
+   "st": "def",
+   "sec": [
+    "sec:second_chebyshev"
+   ]
+  },
+  {
+   "id": "L10",
+   "at": [
+    276,
+    187
+   ],
+   "title": "素数定理",
+   "expl": "书中先用 Newman 方法证明 $\\psi(x)\\sim x$，再推出 $\\pi(x)\\sim\\operatorname{Li}(x)$。唯一的解析输入是 $\\zeta$ 在直线 $\\operatorname{Re}s=1$ 上没有零点，不需要 RH。",
+   "st": "inbook",
+   "sec": [
+    "sec:pnt_proof",
+    "sec:pnt_conclude",
+    "sec:fe_geometry_trivial_zeros"
+   ]
+  },
+  {
+   "id": "L11",
+   "at": [
+    398,
+    360
+   ],
+   "title": "$\\zeta$ 的积分表示",
+   "expl": "把 $\\frac{1}{e^x-1}=\\sum_{n\\ge1}e^{-nx}$ 代入 $\\Gamma$ 的积分并逐项积分即得，要求 $\\operatorname{Re}s>1$。它是 Riemann 第一法延拓的出发点。",
+   "st": "inbook",
+   "sec": [
+    "sec:integral-representation-eq"
+   ]
+  },
+  {
+   "id": "L12",
+   "at": [
+    343,
+    274
+   ],
+   "title": "$1/\\zeta$ 的 Dirichlet 级数",
+   "expl": "把 Euler 乘积取倒数，展开 $\\prod_p(1-p^{-s})$ 即得，系数正是 $\\mu(n)$。",
+   "st": "inbook",
+   "sec": [
+    "sec:euler_dirichlet_gen"
+   ]
+  },
+  {
+   "id": "L13",
+   "at": [
+    330,
+    60
+   ],
+   "title": "由 $J$ 表出 $\\psi$",
+   "expl": "$J$ 在 $p^k$ 处跳跃 $1/k$，乘以 $\\log p^k=k\\log p$ 得到 $\\log p$，正是 $\\psi$ 在该处的跳跃。",
+   "st": "inbook",
+   "sec": [
+    "sec:second_chebyshev"
+   ]
+  },
+  {
+   "id": "L14",
+   "at": [
+    330,
+    88
+   ],
+   "title": "由 $\\psi$ 表出 $J$",
+   "expl": "上一式的逆：$\\psi$ 的每个跳跃除以 $\\log t$ 回到 $J$ 的跳跃。",
+   "st": "inbook",
+   "sec": [
+    "sec:second_chebyshev"
+   ]
+  },
+  {
+   "id": "L15",
+   "at": [
+    497,
+    386
+   ],
+   "title": "Perron 反演：由 $\\zeta$ 回到 $\\psi$",
+   "expl": "从 $-\\zeta'/\\zeta$ 的 Dirichlet 级数，用 Perron 公式恢复其部分和 $\\psi$。积分在跳跃点收敛到左右平均值，所以左端是 $\\psi_0$。显式公式的证明由此出发。",
+   "st": "inbook",
+   "sec": [
+    "sec:psi_integral"
+   ]
+  },
+  {
+   "id": "L16",
+   "at": [
+    513,
+    427
+   ],
+   "title": "Mellin 变换：由 $\\psi$ 到 $\\zeta$",
+   "expl": "把 Dirichlet 级数 $\\sum\\Lambda(n)n^{-s}$ 写成关于 $\\psi$ 的积分，与上面的 Perron 反演互为逆运算。",
+   "st": "inbook",
+   "sec": [
+    "sec:psi_integral"
+   ]
+  },
+  {
+   "id": "L17",
+   "at": [
+    468,
+    249
+   ],
+   "title": "$-\\zeta'/\\zeta$ 的 Dirichlet 级数",
+   "expl": "对 Euler 乘积取对数再求导即得，系数正是 $\\Lambda(n)$。",
+   "st": "inbook",
+   "sec": [
+    "sec:euler_dirichlet_gen"
+   ]
+  },
+  {
+   "id": "L18",
+   "at": [
+    168,
+    229
+   ],
+   "title": "Perron 反演：由 $\\zeta$ 回到 $J$",
+   "expl": "与 $\\psi_0$ 的情形相同，对象换成 $\\log\\zeta$ 与 $J$；这是 Riemann 原稿所用的形式。",
+   "st": "inbook",
+   "sec": [
+    "sec:J_integral"
+   ]
+  },
+  {
+   "id": "L19",
+   "at": [
+    137,
+    414
+   ],
+   "title": "Mellin 变换：由 $J$ 到 $\\zeta$",
+   "expl": "对 Euler 乘积取对数，展开成素数幂的级数，再写成关于 $J$ 的积分。",
+   "st": "inbook",
+   "sec": [
+    "sec:J_integral"
+   ]
+  },
+  {
+   "id": "L20",
+   "at": [
+    451,
+    525
+   ],
+   "title": "$\\xi$ 的定义",
+   "expl": "乘上因子 $\\tfrac12 s(s-1)\\pi^{-s/2}\\Gamma(s/2)$，消去 $\\zeta$ 在 $s=1$ 的极点与平凡零点，得到满足 $\\xi(s)=\\xi(1-s)$ 的整函数。",
+   "st": "def",
+   "sec": [
+    "sec:xi-definition"
+   ]
+  },
+  {
+   "id": "L21",
+   "at": [
+    442,
+    558
+   ],
+   "title": "由辐角原理计数零点",
+   "expl": "沿包围临界带一段的矩形追踪 $\\xi$ 的辐角变化，即得高度 $T$ 以下的零点个数。",
+   "st": "inbook",
+   "sec": [
+    "subsec:rvm-proof"
+   ]
+  },
+  {
+   "id": "L22",
+   "at": [
+    572,
+    636
+   ],
+   "title": "Hadamard 乘积",
+   "expl": "$\\xi$ 是 1 阶整函数，可以按其零点分解为无穷乘积。一般整函数的 Hadamard 因子分解定理引用文献。",
+   "st": "cited",
+   "sec": [
+    "sec:xi-hadamard-product"
+   ]
+  },
+  {
+   "id": "L23",
+   "at": [
+    561,
+    548
+   ],
+   "title": "显式公式的证明路线",
+   "expl": "由 Hadamard 乘积得到 $-\\zeta'/\\zeta$ 按零点的展开，配合零点的局部估计与围道上的估计，完成 $\\psi_0$ 显式公式的证明。",
+   "st": "inbook",
+   "sec": [
+    "subsec:rvm-proof",
+    "sec:explicit-proof"
+   ]
+  },
+  {
+   "id": "L24",
+   "at": [
+    140,
+    458
+   ],
+   "title": "第二法：Jacobi $\\vartheta$",
+   "expl": "利用 $\\vartheta$ 函数的模变换，得到在全平面收敛、关于 $s$ 与 $1-s$ 对称的积分表示，同时给出解析延拓与对称函数方程。",
+   "st": "inbook",
+   "sec": [
+    "sec:theta_function_method"
+   ]
+  },
+  {
+   "id": "L25",
+   "at": [
+    510,
+    449
+   ],
+   "title": "第一法：Hankel 围道",
+   "expl": "把积分表示改写为绕过正实轴的 Hankel 围道积分，对一切 $s$ 收敛，给出解析延拓；再用留数计算得到非对称函数方程。",
+   "st": "inbook",
+   "sec": [
+    "sec:riemann_first_method"
+   ]
+  },
+  {
+   "id": "L26",
+   "at": [
+    273,
+    529
+   ],
+   "title": "非平凡零点在开临界带内",
+   "expl": "$\\operatorname{Re}s>1$ 时由 Euler 乘积无零点；由函数方程，$\\operatorname{Re}s<0$ 只有平凡零点；边界 $\\operatorname{Re}s=1$（及对称的 $\\operatorname{Re}s=0$）上无零点需单独证明，这也是素数定理的关键。",
+   "st": "inbook",
+   "sec": [
+    "sec:fe_geometry_trivial_zeros"
+   ]
+  },
+  {
+   "id": "L27",
+   "at": [
+    293,
+    556
+   ],
+   "title": "Riemann–von Mangoldt 公式",
+   "expl": "由辐角原理与 Stirling 公式得到：高度 $T$ 以下约有 $\\frac{T}{2\\pi}\\log\\frac{T}{2\\pi e}$ 个非平凡零点，误差 $O(\\log T)$。",
+   "st": "inbook",
+   "sec": [
+    "sec:NT-RVM"
+   ]
+  },
+  {
+   "id": "L28",
+   "at": [
+    302,
+    653
+   ],
+   "title": "RH 的内容",
+   "expl": "虚线表示：全部非平凡零点都在临界线上，这正是黎曼猜想本身。本书主线不以它为前提。",
+   "st": "rh",
+   "sec": [
+    "sec:critical_line_rh"
+   ]
+  },
+  {
+   "id": "L29",
+   "at": [
+    407,
+    659
+   ],
+   "title": "RH 的计数表述",
+   "expl": "由定义直接得到：RH 成立当且仅当每个高度以下的零点全部在临界线上。",
+   "st": "equiv",
+   "sec": [
+    "sec:NT-RVM"
+   ]
+  },
+  {
+   "id": "L30",
+   "at": [
+    528,
+    655
+   ],
+   "title": "变量代换",
+   "expl": "把临界线变为实轴。由 $\\xi(s)=\\xi(1-s)$ 与 $\\xi$ 在实轴上取实值，$\\Xi$ 是偶函数，且在实轴上取实值。",
+   "st": "def",
+   "sec": [
+    "sec:rh-real-form"
+   ]
+  },
+  {
+   "id": "L31",
+   "at": [
+    479,
+    333
+   ],
+   "title": "$\\Gamma$ 的递推延拓",
+   "expl": "反复使用 $\\Gamma(s+1)=s\\Gamma(s)$，把定义域从 $\\operatorname{Re}s>0$ 逐条向左扩展到整个复平面，极点为 $0,-1,-2,\\dots$。",
+   "st": "inbook",
+   "sec": [
+    "sec:gamma_continuation"
+   ]
+  },
+  {
+   "id": "L32",
+   "at": [
+    150,
+    264
+   ],
+   "title": "两种对数积分只差常数",
+   "expl": "渐近意义下二者等价；但在显式公式这样的精确等式中必须区分：主项用主值积分 $\\operatorname{li}$，常数 $-\\log2$ 才与之配套。",
+   "st": "inbook",
+   "sec": [
+    "sec:Li"
+   ]
+  },
+  {
+   "id": "L33",
+   "at": [
+    525,
+    501
+   ],
+   "title": "$\\psi_0$ 显式公式",
+   "expl": "每个非平凡零点贡献一个振荡项 $x^\\rho/\\rho$，零点和按 $|\\operatorname{Im}\\rho|$ 对称截断取极限；常数 $\\log(2\\pi)=\\zeta'(0)/\\zeta(0)$；最后一项来自平凡零点。",
+   "st": "inbook",
+   "sec": [
+    "sec:explicit-proof"
+   ]
+  },
+  {
+   "id": "L34",
+   "at": [
+    128,
+    517
+   ],
+   "title": "$J_0$ 显式公式（Riemann 的形式）",
+   "expl": "主项 $\\operatorname{li}$ 取主值积分；零点项 $\\operatorname{li}(x^\\rho)$ 按 $\\operatorname{Ei}(\\rho\\log x)$ 取值，零点和对称截断；积分项是平凡零点的贡献。常数 $-\\log2=\\log\\xi(0)$ 的严格确定引用文献。",
+   "st": "cited",
+   "sec": [
+    "sec:integration-by-parts"
+   ]
+  }
+ ]
+}

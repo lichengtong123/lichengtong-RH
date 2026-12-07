@@ -4,7 +4,7 @@
 
 书中前言所写地址即本仓库：**https://github.com/lichengtong123/lichengtong-RH**
 
-**For English readers.** The English review edition of the book can be [read online](https://lichengtong123.github.io/lichengtong-RH/同行审阅/index-en.html) (password required) or [downloaded as an encrypted PDF](https://lichengtong123.github.io/lichengtong-RH/同行审阅/Prime-Counting-and-the-Riemann-Hypothesis-Review-Encrypted.pdf). The A3 knowledge-genealogy diagram is available in English as [PDF](关系图下载/Knowledge-Genealogy%20Diagram%20of%20the%20Riemann%20Hypothesis-A3.pdf) and [SVG](关系图下载/Knowledge-Genealogy%20Diagram%20of%20the%20Riemann%20Hypothesis-A3.svg). Source code for the animations ([Manim](manim/), supporting English labels and still frames via `RH_LANGUAGE=en`), the figures ([Mathematica](mathematica/)) and the Lean 4 formal proofs ([命题的形式化验证-Lean4](命题的形式化验证-Lean4/)) is in the corresponding directories; the READMEs and code comments there are in Chinese.
+**For English readers.** The English review edition of the book can be [read online](https://lichengtong123.github.io/lichengtong-RH/同行审阅/index-en.html) (password required) or [downloaded as an encrypted PDF](https://lichengtong123.github.io/lichengtong-RH/同行审阅/Prime-Counting-and-the-Riemann-Hypothesis-Review-Encrypted.pdf). The A3 knowledge-genealogy diagram is available in English as [PDF](知识谱系图/Knowledge-Genealogy%20Diagram%20of%20the%20Riemann%20Hypothesis-A3.pdf) and [SVG](知识谱系图/Knowledge-Genealogy%20Diagram%20of%20the%20Riemann%20Hypothesis-A3.svg). Source code for the animations ([Manim](manim/), supporting English labels and still frames via `RH_LANGUAGE=en`), the figures ([Mathematica](mathematica/)) and the Lean 4 formal proofs ([命题的形式化验证-Lean4](命题的形式化验证-Lean4/)) is in the corresponding directories; the READMEs and code comments there are in Chinese.
 
 ## 预印本同行审阅
 
@@ -36,10 +36,10 @@
 
 | 目录 | 内容 | 对应章节 |
 |------|------|----------|
-| [学习笔记/](学习笔记/README.md) | 专题证明、推导与方法导读，共 30 篇 PDF（2026 年 11 月 25 日更新） | 独立专题 |
+| [学习笔记/](学习笔记/README.md) | 专题证明、推导与方法导读，共 31 篇 PDF（2026 年 12 月 5 日更新） | 独立专题 |
 | [习题与解答/](习题与解答/README.md) | 参考习题（题目、提示与完整解答，共 105 题，PDF），第一至五部分均已发布并完成首轮复核；附覆盖全五部分的 Google Colab 在线数值复算笔记本 | 第 1–22 章 |
 | [命题的形式化验证-Lean4/](命题的形式化验证-Lean4/README.md) | 从本书选取 8 个命题，按“自己写多少、借用数学库 mathlib 多少”分四个阶段给出 Lean 4 形式化陈述与证明，附 InfoView 截图；最后说明怎样检查一个形式化证明。另附本书其他命题与 mathlib 定理的对照表，以及学习笔记第 11、16 篇的配套例程。大部分例题不必安装，点链接即可在浏览器中运行 | 第 1、2、5、7、9–11 章，附录 A、B、F |
-| [关系图下载/](关系图下载/README.md) | A3 版黎曼猜想知识谱系关系图（中文版与英文版；PDF 供查阅与打印，SVG 矢量图可插入文档或幻灯片），概括主体理论（第 1–15 章） | 第 16 章 |
+| [知识谱系图/](知识谱系图/README.md) | 黎曼猜想知识谱系关系图，概括主体理论（第 1–15 章）：[交互网页](https://lichengtong123.github.io/lichengtong-RH/知识谱系图/)，点击函数框或公式标注即显示定义、关系与出处节号；A3 版下载（中文版与英文版；PDF 供查阅与打印，SVG 矢量图可插入文档或幻灯片） | 第 16 章 |
 | [黎曼原稿扫描/](黎曼原稿扫描/README.md) | Riemann 1859 年论文德文原文扫描本（1876 年文集版，公有领域），供对照书中译稿 | 第 21 章 |
 
 ### 二、动画、图形与数值复算
