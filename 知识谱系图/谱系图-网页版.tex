@@ -4,7 +4,7 @@
 % 编译时另写出 谱系图-网页版.coords：各节点框的左下、右上角坐标（单位 pt）与整图边界框
 % 须先编译源码包中的正文（取节号），再在本目录用 XeLaTeX 编译本文件两遍；然后运行 生成网页.py
 % ============================================================
-\documentclass[border=0pt]{standalone}
+\documentclass[border={0pt 14pt 0pt 4pt}]{standalone}% 左 下 右 上：下边留出图例框超出边界框的部分，上边给标题留空
 \usepackage{fontspec}
 \usepackage{xeCJK}
 \IfFontExistsTF{Songti SC}{\setCJKmainfont{Songti SC}}{\setCJKmainfont{DejaVu Serif}}% 后者仅供无宋体环境试排
