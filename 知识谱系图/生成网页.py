@@ -169,19 +169,19 @@ def main():
     for e in data['edges']:
         e['secs'] = secs(e.pop('sec'))
     boxes, labs = coords(vb)
-    # 公式标注：按内容数据中的大致位置，取最近的标注框
-    used = set()
-    for L in data['labels']:
+    # 公式标注：按次序对应——内容数据中的 L1, L2, … 即源文件中 lab 节点出现的次序
+    if len(data['labels']) != len(labs):
+        sys.exit(f'内容数据有 {len(data["labels"])} 个公式标注说明，图中有 {len(labs)} 个标注框，数目不符')
+    for n, L in enumerate(data['labels']):
+        if L['id'] != f'L{n + 1}':
+            sys.exit(f'内容数据中第 {n + 1} 个公式标注的编号是 {L["id"]}，应为 L{n + 1}')
         L['secs'] = secs(L.pop('sec'))
+        L['box'] = labs[n]
+        # at 为大致位置，仅用于发现次序错位：相差过远时提示，不中断
         ax, ay = L['at']
-        best = min(range(len(labs)), key=lambda i: (labs[i][0] + labs[i][2] / 2 - ax) ** 2 + (labs[i][1] + labs[i][3] / 2 - ay) ** 2)
-        bx, by = labs[best][0] + labs[best][2] / 2, labs[best][1] + labs[best][3] / 2
-        if best in used or (bx - ax) ** 2 + (by - ay) ** 2 > 30 ** 2:
-            sys.exit(f'标注 {L["id"]}（{L["title"]}）找不到对应的标注框，请核对 at 坐标')
-        used.add(best)
-        L['box'] = labs[best]
-    if len(used) != len(labs):
-        print(f'注意：图中有 {len(labs) - len(used)} 个标注没有说明')
+        bx, by = labs[n][0] + labs[n][2] / 2, labs[n][1] + labs[n][3] / 2
+        if (bx - ax) ** 2 + (by - ay) ** 2 > 60 ** 2:
+            print(f'提示：标注 {L["id"]}（{L["title"]}）离 at 坐标约 {((bx - ax) ** 2 + (by - ay) ** 2) ** 0.5:.0f} bp，请确认次序未错位')
     missing = set(data['nodes']) - set(boxes)
     if missing:
         sys.exit(f'坐标文件缺少节点 {missing}')
