@@ -69,7 +69,7 @@ jobs:
           <meta charset="utf-8">
           <meta http-equiv="refresh" content="0; url=../知识谱系图/">
           <title>关系图已迁移 / Diagram moved</title>
-          <p>知识谱系关系图已迁移到 <a href="../知识谱系图/">新地址</a>，可在线浏览与下载。The diagram has moved to <a href="../知识谱系图/">a new address</a>.</p>
+          <p>知识谱系图已迁移到 <a href="../知识谱系图/">新地址</a>，可在线浏览与下载。The diagram has moved to <a href="../知识谱系图/">a new address</a>.</p>
           EOF
           ls -l "$old"
 

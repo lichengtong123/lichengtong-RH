@@ -16,8 +16,8 @@ DATA = HERE / '内容-简略版.json'
 SVG = HERE / '谱系图.svg'
 A3_SRC = BOOK / '谱系关系全图-A3-C.pdf'                 # A3 单页放大版（随书附图）
 CORE = BOOK / '图谱' / '谱系关系图-core-B.tex'
-A3_PDF = HERE / '黎曼猜想知识谱系关系图-A3.pdf'          # 供下载
-A3_SVG = HERE / '黎曼猜想知识谱系关系图-A3.svg'
+A3_PDF = HERE / '黎曼猜想知识谱系图-A3.pdf'          # 供下载
+A3_SVG = HERE / '黎曼猜想知识谱系图-A3.svg'
 OUT = HERE / 'index.html'
 
 
@@ -198,7 +198,7 @@ TEMPLATE = r'''<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>黎曼猜想知识谱系关系图（交互版）</title>
+<title>黎曼猜想知识谱系图（交互版）</title>
 <link rel="stylesheet" href="katex/katex.min.css">
 <script defer src="katex/katex.min.js"></script>
 <script defer src="katex/contrib/auto-render.min.js"></script>
@@ -242,9 +242,9 @@ TEMPLATE = r'''<!DOCTYPE html>
 </head>
 <body>
 <header>
-  <h1>黎曼猜想知识谱系关系图</h1>
+  <h1>黎曼猜想知识谱系图</h1>
   <span class="note">点击函数框或公式标注查看说明；滚轮缩放，拖动平移。§ 为《素数计数与黎曼猜想》节号。</span>
-  <span class="dl">下载 A3 全图：<a href="黎曼猜想知识谱系关系图-A3.pdf" download>PDF</a>（打印用 A3 纸、不缩放）｜<a href="黎曼猜想知识谱系关系图-A3.svg" download>SVG</a>（矢量图，可插入文档或幻灯片）</span>
+  <span class="dl">下载 A3 全图：<a href="黎曼猜想知识谱系图-A3.pdf" download>PDF</a>（打印用 A3 纸、不缩放）｜<a href="黎曼猜想知识谱系图-A3.svg" download>SVG</a>（矢量图，可插入文档或幻灯片）</span>
 </header>
 <main>
   <div id="wrap">

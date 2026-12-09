@@ -1,6 +1,6 @@
 # 知识谱系图
 
-本目录提供书中的黎曼猜想知识谱系关系图（第 16 章的全着色关系图，概括第 1–15 章的主体理论），可在线浏览，也可下载 A3 单页放大版。
+本目录提供书中的黎曼猜想知识谱系图（第 16 章的全着色谱系图，概括第 1–15 章的主体理论），可在线浏览，也可下载 A3 单页放大版。
 
 ## 在线浏览（交互网页）
 
@@ -16,8 +16,8 @@
 
 | 文件 | 说明 |
 |------|------|
-| [黎曼猜想知识谱系关系图-A3.pdf](黎曼猜想知识谱系关系图-A3.pdf) | 中文版，A3 页面，供查阅与打印 |
-| [黎曼猜想知识谱系关系图-A3.svg](黎曼猜想知识谱系关系图-A3.svg) | 中文版矢量图，白底，可插入文档或幻灯片 |
+| [黎曼猜想知识谱系图-A3.pdf](黎曼猜想知识谱系图-A3.pdf) | 中文版，A3 页面，供查阅与打印 |
+| [黎曼猜想知识谱系图-A3.svg](黎曼猜想知识谱系图-A3.svg) | 中文版矢量图，白底，可插入文档或幻灯片 |
 | [Knowledge-Genealogy Diagram of the Riemann Hypothesis-A3.pdf](Knowledge-Genealogy%20Diagram%20of%20the%20Riemann%20Hypothesis-A3.pdf) | English edition, A3 page, for viewing and printing |
 | [Knowledge-Genealogy Diagram of the Riemann Hypothesis-A3.svg](Knowledge-Genealogy%20Diagram%20of%20the%20Riemann%20Hypothesis-A3.svg) | English edition, vector graphic with white background, for documents and slides |
 
