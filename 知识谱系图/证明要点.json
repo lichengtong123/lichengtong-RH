@@ -1,0 +1,227 @@
+{
+ "说明": "知识谱系图交互网页中 28 条关系的证明要点（按 内容-简略版.json 中 edges 的次序，0 起编号）。由 生成网页.py 嵌入网页。",
+ "edges": [
+  {
+   "steps": [
+    "按定义 $J(x)=\\sum_{p^k\\le x}\\frac1k$，把求和按幂次 $k$ 分组：满足 $p^k\\le x$ 的素数恰为 $p\\le x^{1/k}$，共 $\\pi(x^{1/k})$ 个，每个贡献 $\\frac1k$，故 $J(x)=\\sum_{k\\ge1}\\frac1k\\pi(x^{1/k})$；$k>\\log_2x$ 时 $x^{1/k}<2$，各项为零，实为有限和。",
+    "核对跳跃：$x$ 经过 $p^r$ 时，$\\pi(x^{1/k})$ 跳跃当且仅当 $p^{r/k}$ 是素数，由唯一分解只能 $k=r$，右端总跳跃为 $\\frac1r$，与 $J$ 一致。",
+    "反向由 Möbius 反演：把 $J(x)=\\sum_k\\frac1k\\pi(x^{1/k})$ 看作关于 $x\\mapsto x^{1/k}$ 的乘法卷积，用 $\\sum_{d\\mid n}\\mu(d)=[n=1]$ 逐层抵消，得 $\\pi(x)=\\sum_{n\\ge1}\\frac{\\mu(n)}{n}J(x^{1/n})$（同样是有限和）。",
+    "反演的一般形式与适用条件见附录 A。"
+   ]
+  },
+  {
+   "steps": [
+    "$\\theta(x)=\\sum_{p\\le x}\\log p=\\int_{2^-}^x\\log t\\,d\\pi(t)$（阶梯函数上的 Stieltjes 积分，附录 B）。",
+    "分部积分：$\\theta(x)=\\pi(x)\\log x-\\int_2^x\\pi(t)\\,d(\\log t)=\\pi(x)\\log x-\\int_2^x\\frac{\\pi(t)}{t}dt$。",
+    "反向：$\\pi(x)=\\int_{2^-}^x\\frac{d\\theta(t)}{\\log t}$，再分部积分得 $\\pi(x)=\\frac{\\theta(x)}{\\log x}+\\int_2^x\\frac{\\theta(t)}{t(\\log t)^2}dt$。",
+    "两式在第 15 章 von Koch 等价的证明中把 $\\theta$ 的误差与 $\\pi$ 的误差互相转换。"
+   ]
+  },
+  {
+   "steps": [
+    "$\\psi(x)=\\sum_{p^k\\le x}\\log p$，按 $k$ 分组：固定 $k$ 时 $p^k\\le x\\iff p\\le x^{1/k}$，这些素数的 $\\log p$ 之和为 $\\theta(x^{1/k})$，故 $\\psi(x)=\\sum_{k\\ge1}\\theta(x^{1/k})$（$k>\\log_2x$ 的项为零）。",
+    "反向与 $J$–$\\pi$ 的情形相同，用 Möbius 反演：$\\theta(x)=\\sum_{k\\ge1}\\mu(k)\\psi(x^{1/k})$。",
+    "由 $\\theta(y)<(\\log4)y$ 得 $\\psi(x)-\\theta(x)=\\sum_{k\\ge2}\\theta(x^{1/k})=O(\\sqrt x)$，二者只差一个次要项。"
+   ]
+  },
+  {
+   "steps": [
+    "$J$ 在 $p^k$ 处跳跃 $\\frac1k$，$\\psi$ 在同一点跳跃 $\\log p=\\frac1k\\log p^k$；即 $\\psi$ 的跳跃 = $J$ 的跳跃 × 该点的 $\\log t$。",
+    "两者都是 $x<2$ 时为零的右连续阶梯函数，故 $\\psi(x)=\\int_{2^-}^x\\log t\\,dJ(t)$，反之 $J(x)=\\int_{2^-}^x\\frac{d\\psi(t)}{\\log t}$。",
+    "Stieltjes 积分在阶梯函数上就是按跳跃点加权求和，其定义与分部积分公式见附录 B。"
+   ]
+  },
+  {
+   "steps": [
+    "$\\log n=\\sum_{d\\mid n}\\Lambda(d)$：把 $n=\\prod p^{a}$ 代入，右端对每个 $p$ 计入 $p,p^2,\\dots,p^{a}$，共 $a\\log p$，相加为 $\\log n$。",
+    "即 $\\log=\\Lambda*1$（Dirichlet 卷积）。两边与 $\\mu$ 卷积，由 $\\mu*1=\\varepsilon$ 得 $\\Lambda=\\mu*\\log$，即 $\\Lambda(n)=\\sum_{d\\mid n}\\mu(d)\\log\\frac nd$。",
+    "再用 $\\sum_{d\\mid n}\\mu(d)=0$（$n>1$）去掉 $\\log n$ 项：$\\Lambda(n)=-\\sum_{d\\mid n}\\mu(d)\\log d$。$n=1$ 时两端均为 0。"
+   ]
+  },
+  {
+   "steps": [
+    "定义：$\\psi(x)=\\sum_{n\\le x}\\Lambda(n)$，即第二 Chebyshev 函数是 von Mangoldt 函数的部分和，无需证明。",
+    "等价写法 $\\psi(x)=\\sum_{p^k\\le x}\\log p$ 由 $\\Lambda$ 的定义（$n=p^k$ 时为 $\\log p$，否则为 0）直接得到。"
+   ]
+  },
+  {
+   "steps": [
+    "$\\operatorname{Re}s>1$ 时 Euler 乘积 $\\zeta(s)=\\prod_p(1-p^{-s})^{-1}$ 绝对收敛，故 $\\frac1{\\zeta(s)}=\\prod_p(1-p^{-s})$。",
+    "展开乘积：每个无平方因子数 $n=p_1\\cdots p_r$ 恰出现一次，系数 $(-1)^r=\\mu(n)$；含平方因子的 $n$ 不出现，$\\mu(n)=0$。",
+    "绝对收敛保证展开与重排合法，得 $\\frac1{\\zeta(s)}=\\sum_{n\\ge1}\\mu(n)n^{-s}$。（另法：$\\zeta\\cdot\\sum\\mu(n)n^{-s}$ 的系数为 $\\mu*1=\\varepsilon$。）"
+   ]
+  },
+  {
+   "steps": [
+    "$\\operatorname{Re}s>1$ 时对 Euler 乘积取对数（取 $s$ 为实数时为实值的分支）：$\\log\\zeta(s)=\\sum_p\\sum_{k\\ge1}\\frac{p^{-ks}}{k}=\\sum_{n\\ge2}\\frac{\\Lambda(n)}{\\log n}n^{-s}$。",
+    "级数在 $\\operatorname{Re}s\\ge\\sigma_0>1$ 上一致绝对收敛，可逐项求导：$\\frac{\\zeta'}{\\zeta}(s)=-\\sum_{n\\ge2}\\Lambda(n)n^{-s}$。",
+    "即 $-\\frac{\\zeta'(s)}{\\zeta(s)}=\\sum_{n\\ge1}\\Lambda(n)n^{-s}$；它的系数部分和正是 $\\psi$，这是 Perron 反演与显式公式的出发点。"
+   ]
+  },
+  {
+   "steps": [
+    "Mellin 表示：$\\operatorname{Re}s>1$ 时 $G(s)=\\int_1^\\infty(\\psi(x)-x)x^{-s-1}dx=-\\frac{\\zeta'(s)}{s\\zeta(s)}-\\frac1{s-1}$。",
+    "边界解析性：$\\zeta$ 在 $\\operatorname{Re}s>0$ 上只在 $s=1$ 有单极点，$s=1$ 处极点相消；又 $\\zeta$ 在 $\\operatorname{Re}s\\ge1$ 上无零点（$\\operatorname{Re}s>1$ 由 Euler 乘积，$\\operatorname{Re}s=1$ 由 $3$–$4$–$1$ 不等式），故 $G$ 全纯延拓到包含 $\\operatorname{Re}s\\ge1$ 的开集。",
+    "Newman 定理（有界局部可积函数的 Laplace 变换若延拓到闭右半平面，则积分收敛）施于 $f(t)=\\psi(e^t)e^{-t}-1$（$f$ 有界由 Chebyshev 上界），得 $\\int_1^\\infty\\frac{\\psi(x)-x}{x^2}dx$ 收敛。",
+    "由单调性：若 $\\psi(x_j)\\ge\\lambda x_j$（$\\lambda>1$）对无穷多 $x_j$ 成立，则 $\\int_{x_j}^{\\lambda x_j}\\frac{\\psi(t)-t}{t^2}dt$ 有与 $x_j$ 无关的正下界，与 Cauchy 准则矛盾；下界同理。故 $\\psi(x)\\sim x$。",
+    "再由 $\\psi$–$\\theta$–$\\pi$ 的分部求和关系得 $\\pi(x)\\sim\\frac{x}{\\log x}$，而 $\\operatorname{Li}(x)\\sim\\frac x{\\log x}$，故 $\\pi(x)\\sim\\operatorname{Li}(x)$。"
+   ]
+  },
+  {
+   "steps": [
+    "两者的导数都是 $\\frac1{\\log t}$：$\\operatorname{Li}(x)=\\int_2^x\\frac{dt}{\\log t}$，$\\operatorname{li}(x)=\\mathrm{P.V.}\\int_0^x\\frac{dt}{\\log t}$。",
+    "对 $x>1$，主值积分可在 $t=2$ 处拆开：$\\operatorname{li}(x)=\\operatorname{li}(2)+\\int_2^x\\frac{dt}{\\log t}$（$1<x<2$ 时右端积分取负向），故 $\\operatorname{Li}(x)=\\operatorname{li}(x)-\\operatorname{li}(2)$，$\\operatorname{li}(2)\\approx1.045$。",
+    "两者只差常数，素数定理中可互换；但显式公式是精确等式，常数项 $-\\log2$ 与主值积分 $\\operatorname{li}$ 配套，主项不能换成 $\\operatorname{Li}$ 而不改常数。",
+    "复延拓：对零点项约定 $\\operatorname{li}(x^\\rho):=\\operatorname{Ei}(\\rho\\log x)$，沿射线 $\\{\\rho y\\}$ 取 $e^z/z$ 的原函数，而不是先算 $x^\\rho$ 再代入 $\\operatorname{li}$ 的主分支。"
+   ]
+  },
+  {
+   "steps": [
+    "在 $\\Gamma(s)=\\int_0^\\infty t^{s-1}e^{-t}dt$ 中令 $t=nx$：$\\Gamma(s)n^{-s}=\\int_0^\\infty x^{s-1}e^{-nx}dx$（$\\operatorname{Re}s>0$）。",
+    "对 $n\\ge1$ 求和：$\\Gamma(s)\\zeta(s)=\\sum_n\\int_0^\\infty x^{s-1}e^{-nx}dx$，$\\operatorname{Re}s>1$ 时 $\\sum_n\\int_0^\\infty|x^{s-1}|e^{-nx}dx=\\Gamma(\\sigma)\\zeta(\\sigma)<\\infty$，可交换求和与积分（Fubini/Tonelli）。",
+    "几何级数 $\\sum_{n\\ge1}e^{-nx}=\\frac1{e^x-1}$，得 $\\zeta(s)\\Gamma(s)=\\int_0^\\infty\\frac{x^{s-1}}{e^x-1}dx$。",
+    "这一积分表示是第一法（Hankel 围道）解析延拓的出发点。"
+   ]
+  },
+  {
+   "steps": [
+    "一般 Perron 公式：$F(s)=\\sum a_nn^{-s}$ 在 $\\operatorname{Re}s>\\sigma_a$ 绝对收敛，$c>\\max(0,\\sigma_a)$ 时 $A_0(x)=\\frac1{2\\pi i}\\int_{c-i\\infty}^{c+i\\infty}F(s)\\frac{x^s}sds$，左端为部分和的左右平均。",
+    "其核心是单项公式 $\\frac1{2\\pi i}\\int_{(c)}\\frac{y^s}sds=1,\\ \\frac12,\\ 0$（$y>1,\\ y=1,\\ 0<y<1$）：$y>1$ 时向左移线拾取 $s=0$ 的留数，$y<1$ 时向右移线无留数；逐项代入并由绝对收敛交换（第 4 章）。",
+    "取 $a_n=\\Lambda(n)$、$F=-\\zeta'/\\zeta$（$c>1$）得 $\\psi_0(x)$ 的 Perron 表示。",
+    "反方向为 Mellin 变换：$\\operatorname{Re}s>1$ 时 $-\\frac{\\zeta'}{\\zeta}(s)=s\\int_1^\\infty\\psi(x)x^{-s-1}dx$，由 Abel 求和（分部积分）把 Dirichlet 级数写成积分，$\\psi(x)=O(x)$ 保证收敛。"
+   ]
+  },
+  {
+   "steps": [
+    "与 $\\psi$ 的情形相同，取系数 $a_n=\\frac{\\Lambda(n)}{\\log n}$（$a_1=0$）：其部分和是 $J(x)$，生成函数是 $\\log\\zeta(s)$（$\\operatorname{Re}s>1$，取 Euler 乘积确定的分支）。",
+    "Perron 公式（$c>1$）给出 $J_0(x)=\\frac1{2\\pi i}\\int_{c-i\\infty}^{c+i\\infty}\\frac{\\log\\zeta(s)}{s}x^sds$；跳点处 $J_0(p^k)=J(p^k)-\\frac1{2k}$。",
+    "Mellin 方向：Abel 求和得 $\\log\\zeta(s)=s\\int_1^\\infty J(x)x^{-s-1}dx$（$\\operatorname{Re}s>1$），$J(x)\\le\\psi(x)/\\log2=O(x)$ 保证收敛。",
+    "这是 Riemann 原稿的出发点；由它经对数乘积可形式地读出 $J_0$ 显式公式各项（第 14 章）。"
+   ]
+  },
+  {
+   "steps": [
+    "第一法（Hankel 围道）：由 $\\zeta(s)\\Gamma(s)=\\int_0^\\infty\\frac{x^{s-1}}{e^x-1}dx$，把实轴积分换成绕正实轴的 Hankel 围道 $H$，得 $\\zeta(s)=-\\frac{\\Gamma(1-s)}{2\\pi i}\\int_H\\frac{(-z)^{s-1}}{e^z-1}dz$；围道积分对一切 $s$ 解析，故 $\\zeta$ 延拓为全平面亚纯函数，只在 $s=1$ 有单极点。",
+    "把 Hankel 围道向外扩张，拾取 $e^z-1$ 在 $z=\\pm2\\pi in$ 的留数（$\\operatorname{Re}s<0$ 时外圈积分趋于零），得非对称函数方程 $\\zeta(s)=2^s\\pi^{s-1}\\sin\\frac{\\pi s}2\\Gamma(1-s)\\zeta(1-s)$。",
+    "第二法（Jacobi $\\vartheta$）：$\\pi^{-s/2}\\Gamma(\\frac s2)\\zeta(s)=\\int_0^\\infty\\omega(x)x^{s/2-1}dx$，$\\omega(x)=\\sum_{n\\ge1}e^{-n^2\\pi x}$。",
+    "由 Poisson 求和得 $\\vartheta$ 模反演 $2\\omega(x)+1=x^{-1/2}(2\\omega(1/x)+1)$；把积分在 $x=1$ 处拆开并对 $(0,1)$ 段作 $x\\mapsto1/x$，得 $\\pi^{-s/2}\\Gamma(\\frac s2)\\zeta(s)=\\frac1{s(s-1)}+\\int_1^\\infty\\omega(x)(x^{s/2}+x^{(1-s)/2})\\frac{dx}x$，右端积分对一切 $s$ 收敛，且在 $s\\mapsto1-s$ 下不变，即对称函数方程。",
+    "两法独立；由解析延拓的唯一性给出同一个亚纯函数，两种函数方程经余元公式与 Legendre 倍元公式互推。"
+   ]
+  },
+  {
+   "steps": [
+    "$\\operatorname{Re}s>0$ 时由积分定义与分部积分得 $\\Gamma(s+1)=s\\Gamma(s)$。",
+    "反复使用：$\\Gamma(s)=\\frac{\\Gamma(s+n)}{s(s+1)\\cdots(s+n-1)}$。右端在 $\\operatorname{Re}s>-n$ 上除 $s=0,-1,\\dots,-n+1$ 外解析，在 $\\operatorname{Re}s>0$ 上与原定义一致，于是把 $\\Gamma$ 延拓到 $\\operatorname{Re}s>-n$。",
+    "不同的 $n$ 在公共区域上给出同一函数（由唯一性或直接验证），$n\\to\\infty$ 得全平面亚纯函数。",
+    "极点：$s=-k$（$k=0,1,2,\\dots$）为单极点，留数 $\\frac{(-1)^k}{k!}$；$\\Gamma$ 无零点（由余元公式 $\\Gamma(s)\\Gamma(1-s)=\\frac{\\pi}{\\sin\\pi s}$）。"
+   ]
+  },
+  {
+   "steps": [
+    "$\\operatorname{Re}s>1$：Euler 乘积绝对收敛，$\\zeta\\ne0$（关键是绝对收敛，不只是各因子非零）。",
+    "$\\operatorname{Re}s<0$：非对称函数方程中 $\\zeta(1-s)\\ne0$、$\\Gamma(1-s)$ 无零点，零点只能来自 $\\sin\\frac{\\pi s}2=0$，即平凡零点 $-2,-4,\\dots$。故非平凡零点都在闭带 $0\\le\\operatorname{Re}s\\le1$ 内。",
+    "$\\operatorname{Re}s=1$：由 $3+4\\cos\\theta+\\cos2\\theta=2(1+\\cos\\theta)^2\\ge0$ 与 $\\log|\\zeta(\\sigma+it)|=\\sum\\frac{\\Lambda(n)}{n^\\sigma\\log n}\\cos(t\\log n)$ 得 $\\zeta(\\sigma)^3|\\zeta(\\sigma+it)|^4|\\zeta(\\sigma+2it)|\\ge1$（$\\sigma>1$）。",
+    "若 $\\zeta(1+it)=0$（$t\\ne0$，$m$ 阶），则左端 $\\asymp(\\sigma-1)^{-3}\\cdot(\\sigma-1)^{4m}\\cdot O(1)\\to0$（$\\sigma\\to1^+$），矛盾。",
+    "$\\operatorname{Re}s=0$：由函数方程，$\\zeta(it)$ 与 $\\zeta(1-it)\\ne0$ 只差非零因子；$\\zeta(0)=-\\frac12\\ne0$。故 $0<\\operatorname{Re}\\rho<1$。"
+   ]
+  },
+  {
+   "steps": [
+    "辐角原理：对不是零点纵坐标的 $T\\ge2$，取矩形 $-1,\\ 2,\\ 2+iT,\\ -1+iT$；$\\xi$ 为整函数，其零点恰为非平凡零点，于是 $2\\pi N(T)=\\Delta_{\\partial R}\\arg\\xi$。",
+    "底边上 $\\xi$ 为非零实数；由 $\\xi(1-\\sigma+it)=\\overline{\\xi(\\sigma+it)}$，左半边界与右半边界的辐角变化相等，故 $\\pi N(T)=\\Delta_L\\arg\\xi$，$L$ 为折线 $2\\to2+iT\\to\\frac12+iT$。",
+    "写 $\\xi(s)=(s-1)\\pi^{-s/2}\\Gamma(\\frac s2+1)\\zeta(s)$ 逐因子计算：$\\arg(s-1)$ 贡献 $\\frac\\pi2+O(\\frac1T)$，$\\pi^{-s/2}$ 贡献 $-\\frac T2\\log\\pi$，Stirling 公式给出 $\\Gamma$ 的贡献 $\\frac T2\\log\\frac T2-\\frac T2+\\frac{3\\pi}8+O(\\frac1T)$，$\\zeta$ 贡献 $\\pi S(T)$。",
+    "相加除以 $\\pi$：$N(T)=\\frac T{2\\pi}\\log\\frac T{2\\pi}-\\frac T{2\\pi}+\\frac78+S(T)+O(\\frac1T)$。",
+    "$S(T)=O(\\log T)$：竖边上 $\\operatorname{Re}\\zeta(2+it)>0$，辐角变化 $<\\frac\\pi2$；横边上用局部展开 $\\frac{\\zeta'}\\zeta(s)=\\sum_{|\\gamma-T|<1}\\frac1{s-\\rho}+O(\\log T)$，附近零点 $\\ll\\log T$ 个，每个贡献辐角变化 $\\le\\pi$。"
+   ]
+  },
+  {
+   "steps": [
+    "定义：$\\xi(s)=\\frac12s(s-1)\\pi^{-s/2}\\Gamma(\\frac s2)\\zeta(s)$。下面是这一定义得到的基本性质（第 10 章）。",
+    "整函数性：$\\zeta$ 在 $s=1$ 的单极点被因子 $s-1$ 消去；$\\Gamma(\\frac s2)$ 在 $s=0$ 的极点被因子 $s$ 消去，在 $s=-2,-4,\\dots$ 的极点被 $\\zeta$ 的平凡零点消去。",
+    "对称性：由对称函数方程 $\\pi^{-s/2}\\Gamma(\\frac s2)\\zeta(s)=\\pi^{-(1-s)/2}\\Gamma(\\frac{1-s}2)\\zeta(1-s)$ 与 $s(s-1)$ 的对称性得 $\\xi(s)=\\xi(1-s)$；又 $\\xi$ 在实轴上取实值，$\\overline{\\xi(s)}=\\xi(\\bar s)$。",
+    "零点对应：$\\xi$ 的零点恰为 $\\zeta$ 的非平凡零点（重数相同），$\\xi(0)=\\xi(1)=\\frac12$。"
+   ]
+  },
+  {
+   "steps": [
+    "辐角原理用于整函数 $\\xi$：矩形内零点个数 $=\\frac1{2\\pi}\\Delta_{\\partial R}\\arg\\xi$。用 $\\xi$ 而不用 $\\zeta$，是因为 $\\xi$ 没有极点和平凡零点，矩形内的零点恰为 $0<\\gamma<T$ 的非平凡零点。",
+    "函数方程 $\\xi(s)=\\xi(1-s)$ 与共轭对称 $\\xi(\\bar s)=\\overline{\\xi(s)}$ 合起来给出 $\\xi(1-\\sigma+it)=\\overline{\\xi(\\sigma+it)}$：左半边界与右半边界的辐角变化相等，底边上 $\\xi$ 为非零实数无辐角变化。",
+    "因此 $N(T)=\\frac1\\pi\\Delta_L\\arg\\xi(s)$，$L$ 为折线 $2\\to2+iT\\to\\frac12+iT$；这是 Riemann–von Mangoldt 公式证明的第一步。"
+   ]
+  },
+  {
+   "status": "部分引用",
+   "steps": [
+    "书内证明：$\\xi$ 是 1 阶整函数，即 $\\log\\max_{|s|=R}|\\xi(s)|\\ll R\\log R$（上界由 $\\Gamma$ 的增长估计、$\\zeta$ 的多项式界与函数方程），且在正实轴上 $\\log\\xi(\\sigma)\\ge\\frac\\sigma2\\log\\sigma-O(\\sigma)$，故阶恰为 1。",
+    "引用：一般有限阶整函数的 Hadamard 因子分解定理（Hadamard 1893；Stein–Shakarchi 第 5 章）。阶为 1 的整函数可写成 $e^{A+Bs}\\prod_\\rho(1-\\frac s\\rho)e^{s/\\rho}$。",
+    "代入 $\\xi(0)=\\frac12$ 定出 $e^A=\\xi(0)$，得 $\\xi(s)=\\xi(0)e^{b_0s}\\prod_\\rho(1-\\frac s\\rho)e^{s/\\rho}$；乘积绝对收敛，因零点收敛指数 $\\le1$（附录 E 的 Jensen 公式）。",
+    "取对数导数得 $\\frac{\\xi'}{\\xi}(s)=b_0+\\sum_\\rho(\\frac1{s-\\rho}+\\frac1\\rho)$，是后续零点局部估计与显式公式的工具。"
+   ]
+  },
+  {
+   "steps": [
+    "由 Hadamard 乘积取对数导数，再减去 $\\xi$ 定义中初等因子的对数导数：$\\frac{\\zeta'}\\zeta(s)=b_0+\\sum_\\rho(\\frac1{s-\\rho}+\\frac1\\rho)-\\frac1s-\\frac1{s-1}+\\frac12\\log\\pi-\\frac12\\frac{\\Gamma'}\\Gamma(\\frac s2)$。",
+    "零点局部计数：在 $s_0=2+iT$ 取实部，左端 $O(1)$、digamma 项 $\\frac12\\log T+O(1)$，且 $\\operatorname{Re}\\frac1\\rho\\ge0$，得 $\\sum_\\rho\\frac1{1+(T-\\gamma)^2}\\ll\\log T$，从而单位高度区间内零点 $\\ll\\log T$ 个。",
+    "局部展开：在 $s$ 与 $s_0$ 处相减，远处零点的贡献 $\\ll\\log T$，得 $\\frac{\\zeta'}\\zeta(s)=\\sum_{|\\gamma-T|<1}\\frac1{s-\\rho}+O(\\log T)$（$-1\\le\\sigma\\le2$）。",
+    "由此选出避零高度 $T$（离所有零点纵坐标至少 $\\gg1/\\log T$），在其上 $\\frac{\\zeta'}\\zeta=O(\\log^2T)$，用于截断显式公式中水平边积分的估计；左半平面另用函数方程估计。"
+   ]
+  },
+  {
+   "steps": [
+    "截断 Perron：取 $c=1+\\frac1{\\log(x+2)}$，把 $\\psi_0(x)$ 的 Perron 积分截断到 $|\\operatorname{Im}s|\\le T$，逐项用截断核估计，误差 $\\ll\\frac{x\\log^2x}T+\\log x\\min(1,\\frac x{T\\langle x\\rangle})$。",
+    "移线：在避零高度 $T$ 上，把积分线左移到 $\\operatorname{Re}s=-U$，由留数定理拾取 $s=1$（留数 $x$）、$s=0$（$-\\frac{\\zeta'}\\zeta(0)=-\\log2\\pi$）、非平凡零点（$-\\frac{x^\\rho}\\rho$）与平凡零点 $-2n$（$\\frac{x^{-2n}}{2n}$，合计 $-\\frac12\\log(1-x^{-2})$）。",
+    "补充边：左竖边在 $U\\to\\infty$ 时趋于零；水平边用避零高度上的 $\\frac{\\zeta'}\\zeta=O(\\log^2T)$，贡献 $\\ll\\frac{x\\log^2T}T$；一般 $T$ 与避零高度只差 $\\ll\\log T$ 个零点。",
+    "得截断显式公式 $\\psi_0(x)=x-\\sum_{|\\gamma|<T}\\frac{x^\\rho}\\rho-\\log2\\pi-\\frac12\\log(1-x^{-2})+R(x,T)$，固定 $x>1$ 时 $R\\to0$（$T\\to\\infty$），故零点和按对称截断收敛，显式公式成立。"
+   ]
+  },
+  {
+   "status": "部分引用",
+   "steps": [
+    "书内证明（相差常数）：由 $J_0$ 与 $\\psi_0$ 的 Stieltjes 关系，$J_0(x)=\\frac{\\psi_0(x)}{\\log x}+\\int_a^x\\frac{\\psi_0(t)}{t(\\log t)^2}dt$；代入截断显式公式逐项计算：$t\\mapsto\\operatorname{li}(x)$，$-\\frac{t^\\rho}\\rho\\mapsto-\\operatorname{li}(x^\\rho)$（$\\operatorname{li}(x^\\rho)=\\operatorname{Ei}(\\rho\\log x)$，沿射线 $\\{\\rho y\\}$ 积分 $e^z/z$），$-\\frac12\\log(1-t^{-2})\\mapsto\\int_x^\\infty\\frac{dt}{t(t^2-1)\\log t}$ 的项。",
+    "余项 $R(\\cdot,T)$ 在 $[a,x]$ 上一致有界并逐点趋于零，由控制收敛定理在 $T\\to\\infty$ 时消失；零点和 $\\sum_\\rho\\operatorname{li}(x^\\rho)$ 按对称截断收敛（由 $\\operatorname{Ei}$ 的渐近展开）。",
+    "由 $x\\in(1,2)$ 时 $J_0(x)=0$ 推出右端在 $(1,2)$ 上为常数，故显式公式在把 $-\\log2$ 换成某常数 $C$ 后成立。",
+    "引用：常数 $C=\\log\\xi(0)=-\\log2$ 采用 von Mangoldt（1895）的完整公式（现代证明见 Edwards）。第 14 章另从 $\\log\\xi$ 的乘积展开解释各项与常数的来源，但不作为常数的证明。"
+   ]
+  },
+  {
+   "status": "黎曼猜想",
+   "steps": [
+    "这条虚线表示的不是推导，而是命题本身：黎曼猜想断言 $\\zeta$ 的全部非平凡零点满足 $\\operatorname{Re}\\rho=\\frac12$。",
+    "已证的只是 $0<\\operatorname{Re}\\rho<1$ 与零点关于临界线的对称（$\\rho,\\bar\\rho,1-\\rho,1-\\bar\\rho$ 同为零点）；有限高度内的零点已经数值验证全部落在临界线上（Platt–Trudgian 等）。",
+    "本书主线不以 RH 为前提；其证明状态（2026 年 11 月公布的形式化证明及核验情况）见第 22.6.3 节。"
+   ]
+  },
+  {
+   "status": "等价（等价本身已证）",
+   "steps": [
+    "由定义，$N(T)$ 计 $0<\\gamma\\le T$ 的全部非平凡零点，$N_0(T)$ 只计其中 $\\operatorname{Re}\\rho=\\frac12$ 者（均计重数）。",
+    "下半平面的零点与上半平面的零点共轭对应，实轴上没有非平凡零点，故只计上半平面已足够。",
+    "因此“全部零点在临界线上”$\\iff$ 对一切 $T>0$，$N_0(T)=N(T)$。这是计数语言的同义改写，等价本身是平凡的；所等价的命题（RH）本书不作前提。"
+   ]
+  },
+  {
+   "steps": [
+    "定义：$\\Xi(z)=\\xi(\\frac12+iz)$，即把 $\\xi$ 的自变量作代换 $s=\\frac12+iz$，临界线 $\\operatorname{Re}s=\\frac12$ 变为实轴 $z\\in\\mathbb R$。$\\Xi$ 是整函数（Riemann 原稿中以 $t$ 为自变量的 $\\xi(t)$）。",
+    "已证的性质：由 $\\xi(\\frac12+it)=\\xi(\\frac12-it)$（函数方程）与 $\\overline{\\xi(\\frac12+it)}=\\xi(\\frac12-it)$（共轭对称）得 $\\xi(\\frac12+it)$ 对实 $t$ 取实值，即 $\\Xi$ 在实轴上为实值，且为偶函数。"
+   ]
+  },
+  {
+   "status": "等价（等价本身已证）",
+   "steps": [
+    "$\\xi$ 的零点恰为非平凡零点 $\\rho$；对 $z=u+iv$，$\\operatorname{Re}(\\frac12+iz)=\\frac12-v$。",
+    "故 $\\rho=\\frac12+iz$ 位于临界线 $\\iff$ $v=0$，即 $z\\in\\mathbb R$。",
+    "于是 RH $\\iff$ $\\Xi$ 的全部零点为实数。注意：$\\Xi$ 在实轴上取实值是已证的，而“零点全在实轴上”就是 RH 本身。"
+   ]
+  },
+  {
+   "status": "等价（部分引用）",
+   "steps": [
+    "RH $\\Rightarrow\\psi$ 的误差：在 RH 下 $|x^\\rho/\\rho|=x^{1/2}/|\\rho|$，取 $T=x^{1/2}$，零点局部计数给出 $\\sum_{|\\gamma|<T}\\frac1{|\\rho|}\\ll\\log^2T$，代入截断显式公式得 $\\psi(x)=x+O(x^{1/2}\\log^2x)$。",
+    "RH $\\Rightarrow$ von Koch：由 $\\psi-\\theta=O(\\sqrt x)$ 得 $\\theta(t)=t+E(t)$，$E\\ll t^{1/2}\\log^2t$，代入 $\\pi(x)=\\frac{\\theta(x)}{\\log x}+\\int_2^x\\frac{\\theta(t)}{t\\log^2t}dt$，主项恰为 $\\operatorname{Li}(x)$ 加常数，得 $\\pi(x)-\\operatorname{Li}(x)=O(\\sqrt x\\log x)$。",
+    "误差界 $\\Rightarrow$ RH（$\\pi$、$\\psi$ 两侧相同）：反向分部求和得 $\\psi(x)=x+O(x^{1/2}\\log^2x)$；代入 $-\\frac{\\zeta'}\\zeta(s)-\\frac s{s-1}=s\\int_1^\\infty(\\psi(x)-x)x^{-s-1}dx$，右端在 $\\operatorname{Re}s>\\frac12$ 上解析，故 $\\zeta$ 在该半平面无零点，再由函数方程的对称得 RH。",
+    "Mertens 界 $\\Rightarrow$ RH：同理用 $\\frac1{\\zeta(s)}=s\\int_1^\\infty M(x)x^{-s-1}dx$ 在 $\\operatorname{Re}s>\\frac12$ 上解析。",
+    "引用：RH $\\Rightarrow M(x)=O_\\varepsilon(x^{1/2+\\varepsilon})$ 一向需要 RH 下 $1/\\zeta$ 的增长界（Titchmarsh 第 14.2 节），对 $1/\\zeta$ 作截断 Perron 并左移积分线得到，书中只说明思路。"
+   ]
+  }
+ ]
+}
