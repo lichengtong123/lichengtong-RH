@@ -268,7 +268,7 @@ TEMPLATE = r'''<!DOCTYPE html>
   footer { font-size:12px; color:var(--muted); margin-top:24px; }
   details.pf { margin-top:6px; border-top:1px dashed var(--line); padding-top:4px; }
   details.pf summary { cursor:pointer; color:var(--accent); font-size:13px; }
-  details.pf ol { margin:4px 0 2px; padding-left:20px; } details.pf li { margin:3px 0; }
+  .pf ol { margin:4px 0 2px; padding-left:20px; } .pf li { margin:3px 0; }
   .pfst { font-size:12px; color:#8a4b00; }
   #lock { margin-top:18px; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:#f6f7f9; font-size:13.5px; }
   #lock input { font:inherit; width:150px; padding:2px 6px; margin:0 4px; border:1px solid var(--line); border-radius:5px; }
@@ -325,11 +325,13 @@ function bindLock() {
   b.addEventListener('click', go);
   document.getElementById('pw').addEventListener('keydown', ev => { if (ev.key === 'Enter') go(); });
 }
-function proofHTML(e) {
-  if (!PROOFS) return '';
+function proofHTML(e, open, bare) {
+  if (!PROOFS || !e) return '';
   const p = PROOFS[DATA.edges.indexOf(e)]; if (!p) return '';
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');   // 公式中的 < > 不可当作 HTML
-  return `<details class="pf"><summary>证明要点</summary>${p.status ? `<div class="pfst">${esc(p.status)}</div>` : ''}<ol>${p.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol></details>`;
+  const body = `${p.status ? `<div class="pfst">${esc(p.status)}</div>` : ''}<ol>${p.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+  if (bare) return `<div class="pf">${body}</div>`;   // 公式标注页：直接列出，不折叠
+  return `<details class="pf"${open ? ' open' : ''}><summary>证明要点</summary>${body}</details>`;
 }
 const BOXES = %%BOXES%%;
 const VB0 = %%VB%%;
@@ -368,7 +370,11 @@ function showLabel(L, r) {
   clearMarks(); r.classList.add('sel'); CUR = null;
   let h = `<h2>${L.title}</h2><div class="secs">${L.secs.join('，')}<span class="badge b-${L.st}">${DATA['状态'][L.st].split('（')[0]}</span></div>`;
   h += `<h3>说明</h3><div>${L.expl}</div>`;
-  h += `<footer>公式见图中标注。本页为简略版，证明见书中相应章节。文字与图形采用 CC BY-NC-SA 4.0 许可。</footer>`;
+  if (L.e !== undefined && PROOFS) {
+    const e = DATA.edges[L.e];
+    h += `<h3>证明要点（所属关系：${DATA.nodes[e.a].title} — ${DATA.nodes[e.b].title}）</h3>` + proofHTML(e, true, true);
+  }
+  h += `<footer>公式见图中标注。本页为简略版，完整证明见书中相应章节。文字与图形采用 CC BY-NC-SA 4.0 许可。</footer>`;
   panel.innerHTML = h; tex(panel); panel.scrollTop = 0;
 }
 function show(k) {
@@ -385,7 +391,7 @@ function show(k) {
     h += `<div class="rel" data-o="${o}"><div class="to">${e.a === k ? '→' : '←'} ${to}<span class="badge b-${e.st}">${DATA['状态'][e.st].split('（')[0]}</span></div><div>${e.f}</div><div class="secs">${e.secs.join('，')}</div>${proofHTML(e)}</div>`;
   });
   h += lockBox();
-  h += `<footer>本页为简略版，证明见书中相应章节。文字与图形采用 CC BY-NC-SA 4.0 许可。</footer>`;
+  h += `<footer>本页为简略版，完整证明见书中相应章节。文字与图形采用 CC BY-NC-SA 4.0 许可。</footer>`;
   panel.innerHTML = h; tex(panel); panel.scrollTop = 0;
   bindLock();
   panel.querySelectorAll('details.pf').forEach(d => d.addEventListener('click', ev => ev.stopPropagation()));
