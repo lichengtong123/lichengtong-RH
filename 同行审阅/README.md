@@ -4,9 +4,11 @@
 
 | 材料 | 文件 | 发布日期 | 页数 |
 |------|------|----------|------|
-| 预印本（加密PDF） | [下载审阅稿](https://lichengtong123.github.io/lichengtong-RH/同行审阅/素数计数与黎曼猜想-预印本-同行审阅-加密.pdf) | 2026-12-01 | 349 |
+| 预印本（加密PDF） | [下载审阅稿](https://lichengtong123.github.io/lichengtong-RH/同行审阅/素数计数与黎曼猜想-预印本-同行审阅-加密.pdf) | 2026-12-19 | 354 |
 | 预印本（加密Word） | [下载 Word 版](https://lichengtong123.github.io/lichengtong-RH/同行审阅/素数计数与黎曼猜想-预印本-同行审阅-加密.docx) | 2026-11-26 | 约 340 |
 | 英文审阅版（加密PDF） | [Download English review edition](https://lichengtong123.github.io/lichengtong-RH/同行审阅/Prime-Counting-and-the-Riemann-Hypothesis-Review-Encrypted.pdf) | 2026-12-01 | 408 |
+
+**2026 年 12 月 19 日更新**　本次更新中文 PDF，新增附录 I（第 305–309 页），给出 $J_0$ 显式公式常数项 $-\log 2$ 的证明。第 14 章和第 16 章的证明状态索引已同步修订，详见[修订记录](../勘误与更新/README.md)。中文 Word 与英文 PDF 沿用原版，未包含新增附录。审阅本轮改动请以中文 PDF 为准。
 
 审阅稿以仓库 [Releases](https://github.com/lichengtong123/lichengtong-RH/releases) 的附件发布，不进入源码历史；网站发布时自动取用最新 Release 中的文件，上表链接即网站上的副本。以往各版本可在 Releases 页面按日期找到（附件名为 `PrimeCounting-RH-Review-zh.pdf` 等，GitHub 不允许附件用中文文件名）。
 

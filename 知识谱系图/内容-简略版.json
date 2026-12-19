@@ -356,10 +356,11 @@
   {
    "a": "zeta",
    "b": "J",
-   "f": "$J_0$ 显式公式（$x>1$）：$J_0(x)=\\operatorname{li}(x)-\\sum_\\rho\\operatorname{li}(x^\\rho)-\\log2+\\int_x^\\infty\\frac{dt}{t(t^2-1)\\log t}$；常数 $-\\log 2$ 的严格确定引用文献",
-   "st": "cited",
+   "f": "$J_0$ 显式公式（$x>1$）：$J_0(x)=\\operatorname{li}(x)-\\sum_\\rho\\operatorname{li}(x^\\rho)-\\log2+\\int_x^\\infty\\frac{dt}{t(t^2-1)\\log t}$；常数 $-\\log 2$ 由附录 I 的带权积分确定",
+   "st": "inbook",
    "sec": [
-    "sec:integration-by-parts"
+    "sec:integration-by-parts",
+    "sec:J-constant-end"
    ]
   },
   {
@@ -886,10 +887,11 @@
     517
    ],
    "title": "$J_0$ 显式公式（Riemann 的形式）",
-   "expl": "主项 $\\operatorname{li}$ 取主值积分；零点项 $\\operatorname{li}(x^\\rho)$ 按 $\\operatorname{Ei}(\\rho\\log x)$ 取值，零点和对称截断；积分项是平凡零点的贡献。常数 $-\\log2=\\log\\xi(0)$ 的严格确定引用文献。",
-   "st": "cited",
+   "expl": "主项 $\\operatorname{li}$ 取主值积分；零点项 $\\operatorname{li}(x^\\rho)$ 按 $\\operatorname{Ei}(\\rho\\log x)$ 取值，零点和对称截断；积分项是平凡零点的贡献。常数 $-\\log2=\\log\\xi(0)$ 由附录 I 的带权积分确定。",
+   "st": "inbook",
    "sec": [
-    "sec:integration-by-parts"
+    "sec:integration-by-parts",
+    "sec:J-constant-end"
    ]
   }
  ]

@@ -175,12 +175,12 @@
    ]
   },
   {
-   "status": "部分引用",
    "steps": [
-    "书内证明（相差常数）：由 $J_0$ 与 $\\psi_0$ 的 Stieltjes 关系，$J_0(x)=\\frac{\\psi_0(x)}{\\log x}+\\int_a^x\\frac{\\psi_0(t)}{t(\\log t)^2}dt$；代入截断显式公式逐项计算：$t\\mapsto\\operatorname{li}(x)$，$-\\frac{t^\\rho}\\rho\\mapsto-\\operatorname{li}(x^\\rho)$（$\\operatorname{li}(x^\\rho)=\\operatorname{Ei}(\\rho\\log x)$，沿射线 $\\{\\rho y\\}$ 积分 $e^z/z$），$-\\frac12\\log(1-t^{-2})\\mapsto\\int_x^\\infty\\frac{dt}{t(t^2-1)\\log t}$ 的项。",
+    "取 $1<a<2$ 且 $x>a$。由 $J_0$ 与 $\\psi_0$ 的 Stieltjes 关系，$J_0(x)=\\frac{\\psi_0(x)}{\\log x}+\\int_a^x\\frac{\\psi_0(t)}{t(\\log t)^2}dt$；代入截断显式公式逐项计算：$t\\mapsto\\operatorname{li}(x)$，$-\\frac{t^\\rho}\\rho\\mapsto-\\operatorname{li}(x^\\rho)$（$\\operatorname{li}(x^\\rho)=\\operatorname{Ei}(\\rho\\log x)$，沿射线 $\\{\\rho y\\}$ 积分 $e^z/z$），$-\\frac12\\log(1-t^{-2})\\mapsto\\int_x^\\infty\\frac{dt}{t(t^2-1)\\log t}$ 的项。",
     "余项 $R(\\cdot,T)$ 在 $[a,x]$ 上一致有界并逐点趋于零，由控制收敛定理在 $T\\to\\infty$ 时消失；零点和 $\\sum_\\rho\\operatorname{li}(x^\\rho)$ 按对称截断收敛（由 $\\operatorname{Ei}$ 的渐近展开）。",
     "由 $x\\in(1,2)$ 时 $J_0(x)=0$ 推出右端在 $(1,2)$ 上为常数，故显式公式在把 $-\\log2$ 换成某常数 $C$ 后成立。",
-    "引用：常数 $C=\\log\\xi(0)=-\\log2$ 采用 von Mangoldt（1895）的完整公式（现代证明见 Edwards）。第 14 章另从 $\\log\\xi$ 的乘积展开解释各项与常数的来源，但不作为常数的证明。"
+    "附录 I 令 $u=\\log x$，用 $u^2e^{-su}$（实数 $s>1$）作权。先在紧区间上取对称极限，再以分部积分把每个零点的带权积分估为 $O_s(|\\rho|^{-2})$，从而可逐项取端点极限。",
+    "由 Euler 乘积，左端的带权积分为 $\\frac{d^2}{ds^2}(\\log\\zeta(s)/s)$。用 $\\xi$ 的对称乘积和 $\\Gamma$ 的乘积展开并比较，得到 $2C/s^3=2\\log\\xi(0)/s^3$，故 $C=-\\log 2$。"
    ]
   },
   {
