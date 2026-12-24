@@ -4,21 +4,19 @@
 
 书中前言所写地址即本仓库：**https://github.com/lichengtong123/lichengtong-RH**
 
-**For English readers.** The English review edition of the book can be [read online](https://lichengtong123.github.io/lichengtong-RH/同行审阅/index-en.html) (password required) or [downloaded as an encrypted PDF](https://lichengtong123.github.io/lichengtong-RH/同行审阅/Prime-Counting-and-the-Riemann-Hypothesis-Review-Encrypted.pdf). The A3 knowledge-genealogy diagram is available in English as [PDF](知识谱系图/Knowledge-Genealogy%20Diagram%20of%20the%20Riemann%20Hypothesis-A3.pdf) and [SVG](知识谱系图/Knowledge-Genealogy%20Diagram%20of%20the%20Riemann%20Hypothesis-A3.svg). Source code for the animations ([Manim](manim/), supporting English labels and still frames via `RH_LANGUAGE=en`), the figures ([Mathematica](mathematica/)) and the Lean 4 formal proofs ([命题的形式化验证-Lean4](命题的形式化验证-Lean4/)) is in the corresponding directories; the READMEs and code comments there are in Chinese.
+**For English readers.** The English review edition of the book can be [read online](https://lichengtong123.github.io/lichengtong-RH/同行审阅/index-en.html) (password required) or [downloaded as an encrypted PDF](https://lichengtong123.github.io/lichengtong-RH/同行审阅/Prime-Counting-and-the-Riemann-Hypothesis-Review-Encrypted.pdf). The English edition is dated 1 December 2026 and does not yet include the rewritten Chapter 22 or the new Appendix I; the current text is the Chinese PDF of 24 December 2026. The A3 knowledge-genealogy diagram is available in English as [PDF](知识谱系图/Knowledge-Genealogy%20Diagram%20of%20the%20Riemann%20Hypothesis-A3.pdf) and [SVG](知识谱系图/Knowledge-Genealogy%20Diagram%20of%20the%20Riemann%20Hypothesis-A3.svg). Source code for the animations ([Manim](manim/), supporting English labels and still frames via `RH_LANGUAGE=en`), the figures ([Mathematica](mathematica/)) and the Lean 4 formal proofs ([命题的形式化验证-Lean4](命题的形式化验证-Lean4/)) is in the corresponding directories; the READMEs and code comments there are in Chinese.
 
 ## 预印本同行审阅
 
 [输入密码在线阅读](https://lichengtong123.github.io/lichengtong-RH/同行审阅/)，或下载预印本同行审阅稿：[加密 PDF](https://lichengtong123.github.io/lichengtong-RH/同行审阅/素数计数与黎曼猜想-预印本-同行审阅-加密.pdf)、[加密 Word](https://lichengtong123.github.io/lichengtong-RH/同行审阅/素数计数与黎曼猜想-预印本-同行审阅-加密.docx)。打开密码由作者通过其他渠道单独提供；审阅版本、下载方式及反馈说明见[同行审阅页面](同行审阅/README.md)。
 
-英文审阅版：[输入密码在线阅读 / Read online](https://lichengtong123.github.io/lichengtong-RH/同行审阅/index-en.html)，或[下载加密 PDF / Download](https://lichengtong123.github.io/lichengtong-RH/同行审阅/Prime-Counting-and-the-Riemann-Hypothesis-Review-Encrypted.pdf)。使用与中文版相同的打开密码。
+英文审阅版：[输入密码在线阅读 / Read online](https://lichengtong123.github.io/lichengtong-RH/同行审阅/index-en.html)，或[下载加密 PDF / Download](https://lichengtong123.github.io/lichengtong-RH/同行审阅/Prime-Counting-and-the-Riemann-Hypothesis-Review-Encrypted.pdf)。使用与中文版相同的打开密码。英文版与中文 Word 版均为 2026 年 12 月 1 日版，尚未包含改写后的第 22 章和新增的附录 I；最新内容请以中文 PDF 为准。
 
 ## 勘误与更新
 
 2026 年 12 月 24 日发布的[中文 PDF 审阅稿](同行审阅/README.md)共 356 页，附录 I 位于第 309–313 页。配套更新了[五册习题与解答](习题与解答/README.md)、[31 篇学习笔记](学习笔记/README.md)、[数值复算程序](数值计算/README.md)及[交互推导版知识谱系图](https://lichengtong123.github.io/lichengtong-RH/知识谱系图/)。
 
-2026 年 12 月 21 日中文书稿改写了第 22 章，沿着显式公式的主线比较两条证明路线，并说明各自的核验范围。附录 H 新增第 H.7、H.8 节，分别用二次剩余与行列式、张量与数位的例子解释两条路线中的数学方法。附录 I 在这一版中顺延至第 308–312 页。
-
-2026 年 12 月 19 日发布的中文 PDF 审阅稿新增附录 I（该版第 305–309 页），补出 $J_0$ 显式公式中常数 $-\log 2$ 的证明。可在[知识谱系图的 $J_0$ 显式公式推导](https://lichengtong123.github.io/lichengtong-RH/知识谱系图/#L34)中对照附录 I 逐步查证。各版发布日期见[同行审阅说明](同行审阅/README.md)。
+此前各版的改动见[中文书稿修订记录](勘误与更新/README.md#三中文书稿修订记录)，各版发布日期见[同行审阅说明](同行审阅/README.md)。
 
 书中的勘误，以及第 22 章所说前沿文献与数值纪录的后续更新（该章资料选取至 2026 年 12 月 21 日），见[勘误与更新](勘误与更新/README.md)。
 
