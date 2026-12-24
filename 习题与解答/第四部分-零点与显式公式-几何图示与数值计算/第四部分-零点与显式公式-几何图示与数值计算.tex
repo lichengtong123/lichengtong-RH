@@ -12,7 +12,24 @@
 \setCJKmonofont[ItalicFont=Songti SC]{Songti SC}
 \usepackage{amsmath,amssymb,mathtools}
 \usepackage{booktabs,array,enumitem,fancyhdr,xcolor}
-\usepackage{listings}
+\usepackage{listings,needspace}
+\newcommand{\go}[1]{\hyperlink{q:#1}{\textcolor[HTML]{185583}{#1}}}
+\newcommand{\video}[2]{\href{https://lichengtong123.github.io/lichengtong-RH/videos/#1.html}{\textcolor[HTML]{185583}{#2}}}
+\newcommand{\leanlink}[2]{\href{https://github.com/lichengtong123/lichengtong-RH/blob/main/\%E5\%91\%BD\%E9\%A2\%98\%E7\%9A\%84\%E5\%BD\%A2\%E5\%BC\%8F\%E5\%8C\%96\%E9\%AA\%8C\%E8\%AF\%81-Lean4/BookExamples/#1.lean}{\textcolor[HTML]{185583}{#2}}}
+\usepackage{graphicx}
+% 图号沿用习题编号，与正文图号分开。
+\newcommand{\exerciseplot}[3]{%
+  \par\addvspace{.8em}\noindent
+  \begin{minipage}{\linewidth}
+    \centering\hypertarget{plot:#1}{}#2\par\smallskip
+    \begin{minipage}{.94\linewidth}\small
+      \textbf{习题图 #1}\quad #3
+    \end{minipage}
+  \end{minipage}\par\addvspace{.65em}}
+% 在图上用正文字体排印中文标注，坐标由绘图程序写入 插图/fig-编号-zh.tex，以图宽为单位。
+\newcommand{\zhplot}[2]{\begingroup
+  \sbox0{\includegraphics[#1]{插图/fig-#2.pdf}}\setlength{\unitlength}{\wd0}%
+  \makebox[\wd0][l]{\rlap{\copy0}\begin{picture}(0,0)\fontsize{7.8}{9.4}\selectfont\input{插图/fig-#2-zh.tex}\end{picture}}\endgroup}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
 \externaldocument[B-]{书稿标签}
@@ -38,14 +55,14 @@
 
 % ---------- 题目、提示、解答的统一格式 ----------
 \newcommand{\Q}[3]{%
-  \par\addvspace{1.1em}\noindent
+  \par\Needspace{6\baselineskip}\addvspace{1.1em}\noindent
   \hypertarget{q:#1}{}\textbf{习题 #1}\quad\textbf{#3}\hfill{\small #2}\par
   \nopagebreak\smallskip}
 \newcommand{\Hint}[1]{%
   \par\addvspace{0.8em}\noindent
   \hypertarget{h:#1}{}\textbf{#1}\quad{\small（\hyperlink{q:#1}{题目}\ $\cdot$\ \hyperlink{s:#1}{解答}）}\quad}
 \newcommand{\Sol}[2]{%
-  \par\addvspace{1.2em}\noindent
+  \par\Needspace{6\baselineskip}\addvspace{1.2em}\noindent
   \hypertarget{s:#1}{}\textbf{习题 #1\quad #2}\hfill{\small（\hyperlink{q:#1}{题目}）}\par
   \nopagebreak\smallskip}
 \newcommand{\toHint}[1]{\hfill{\small\hyperlink{h:#1}{提示}\ $\cdot$\ \hyperlink{s:#1}{解答}}}
@@ -61,7 +78,7 @@
   framerule=0.3pt,rulecolor=\color{gray!60},xleftmargin=1em,xrightmargin=1em,
   breaklines=true,showstringspaces=false}
 
-\newcommand{\versiondate}{2026 年 11 月 13 日（修订）}
+\newcommand{\versiondate}{2026 年 12 月 24 日（增订，25 题，12 幅图）}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small《素数计数与黎曼猜想》参考习题 · 第四部分}
@@ -95,25 +112,33 @@
   \item \textbf{题目、提示、解答分开。}
     建议先独立思考，再看提示，最后对照解答。题目、提示与解答之间可点击题号互相跳转。
   \item \textbf{书内编号。}
-    题中「式~(\bref{eq:pi_explicit_full})」「第~\bref{subsec:turing-method}~节」等编号均自动取自当前书稿；书稿改版后重新编译本文件，编号随之更新。
+    题中“式~(\bref{eq:pi_explicit_full})”“第~\bref{subsec:turing-method}~节”等编号均自动取自当前书稿；书稿改版后先运行同目录的“更新书稿标签”脚本，再编译本文件两遍，编号随之更新。
   \item \textbf{固定题号。}
     每题编号（如 19.4）一经发布不再改动；删去的题号留空，不由新题顶替，新题接续编号。反馈时请注明题号。
   \item \textbf{与第三部分的联系。}
     第三部分习题 10.4（$\Xi$ 与 $Z$）、11.2（$N(T)=1+\vartheta(T)/\pi+S(T)$）、11.6（到高度 $100$ 的数值核验）与 13.3（数值库的分支）是本部第 19、20 章题目的准备，题中会注明。第三部分习题 11.6 是数值实验，严格认证尚缺的步骤见该题 (d)，本部不把它当作已认证的结论使用。
   \item \textbf{主选与可选。}
-    星级表示完成难度，不等于题目的作用。初读时建议以应用正文结论的子问为主；以下为可选延伸：习题 17.1(c) 的完整局部论证，19.3 的高阶展开，19.4 的误差阶与复杂度比较，19.5(b) 的局部收敛分析，19.6(a)(c)，19.7 中关于极限次序的讨论，19.8 的完整程序复现，20.2(c) 的临界点局部模型。
+    星级表示完成难度，不等于题目的作用。初读时建议以应用正文结论的子问为主；以下为可选延伸：习题 17.1(c) 的完整局部论证，19.3 的高阶展开，19.4 的误差阶与复杂度比较，19.5(b) 的局部收敛分析，19.6(a)(c)，19.7 中关于极限次序的讨论，19.8 的完整程序复现，20.2(c) 的临界点局部模型，18.5(d) 的类比讨论，19.9 的 Turing 演算。
   \item \textbf{数值。}
-    本部分以数值题为主。参考值用 Python 的 \texttt{mpmath} 计算（浮点，非区间认证）；「$\approx$」表示四舍五入。涉及零点的题使用 \texttt{mpmath.zetazero} 给出的前 $1000$ 个零点。读者复算时出现末位差异属正常；与第~\bref{ch:riemann_numerical_approximation}~章的严格核验不是同一层次的工作。
-\end{itemize}
-
-\noindent\textbf{修订备忘：}
-\begin{itemize}
-  \item 2026 年 10 月 24 日：依据早期审查意见改正了习题 17.2、17.3、18.2、20.3、20.4 的题设或解答中的错误，补充了 19.7、20.2 等处的条件，修正了 18.3、18.4、19.3、19.4、19.8 中不准确的说法。
-  \item 2026 年 11 月 13 日：完成第 17–20 章全部 19 题的首轮逐题复核与数值重算，同步最新书稿编号，补严 17.1(c)、19.3(a)、19.5(b)、19.6(c)、19.7(c) 的局部展开、余项阶与极限说明，删去 18.2(b) 误引并统一 17.2 角度舍入与 18.3、18.4、19.1(c)、19.8、20.1–20.4 的表述。
+    本部分以数值题为主。参考值用 Python 的 \texttt{mpmath} 计算（浮点，非区间认证）；“$\approx$”表示四舍五入。涉及零点的题使用 \texttt{mpmath.zetazero} 给出的前 $1000$ 个零点。读者复算时出现末位差异属正常；与第~\bref{ch:riemann_numerical_approximation}~章的严格核验不是同一层次的工作。
 \end{itemize}
 
 发现错误或表述不清，请在配套仓库的 Issues 中注明题号与具体位置。
 
+\clearpage
+\section*{自学路线}
+点击蓝色题号可跳到题目。建议先写下自己的判断，遇到困难再看提示，最后对照解答。
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{6.1cm}p{5.4cm}@{}}
+\toprule 学习目标 & 建议顺序 & 做完后应能回答的问题\\\midrule
+零迹线与重数 & \go{17.4}、\go{17.1}、\go{17.2}、\go{17.3} & 交叉点一定是零点吗？\\[5pt]
+对数尺度 & \go{18.1}、\go{18.2}、\go{18.6} & 取主项时舍弃了什么？\\[5pt]
+两种截断 & \go{18.3}、\go{18.4}、\go{18.5} & 波纹能否充当误差界？\\[5pt]
+定位与精化 & \go{19.1}、\go{19.2}、\go{19.3}、\go{19.4}、\go{19.5} & 变号区间能说明什么？\\[5pt]
+完整性 & \go{19.9} & 总数核验为什么还要向上查？\\[5pt]
+计数与误差 & \go{19.6}、\go{19.7}、\go{19.8}、\go{19.10} & 算得精确为何仍有偏差？\\[5pt]
+动画对读 & \go{20.1}、\go{20.2}、\go{20.3}、\go{20.4}、\go{20.5} & 穿过实轴就是经过原点吗？\\
+\bottomrule\end{tabular}\end{center}
 \tableofcontents
 
 % ============================================================
@@ -122,14 +147,16 @@
 \addcontentsline{toc}{part}{一、题目}
 % ============================================================
 
-\section*{第 \bref{ch:zero_geometry} 章\quad $\zeta(s)$ 与 $\xi(s)$ 的零点几何}
+\Needspace{10\baselineskip}\section*{第 \bref{ch:zero_geometry} 章\quad $\zeta(s)$ 与 $\xi(s)$ 的零点几何}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:zero_geometry} 章\quad }{}\texorpdfstring{$\zeta(s)$}{ζ(s)} 与 \texorpdfstring{$\xi(s)$}{ξ(s)} 的零点几何}
 
 \Q{17.1}{\lvII}{$\xi$ 的零迹线与临界线}
 \begin{enumerate}
   \item 证明 $\xi(1-\bar s)=\overline{\xi(s)}$，由此推出：$\Re\xi$ 关于临界线偶对称，$\Im\xi$ 奇对称；临界线与实轴都包含在零迹集合 $\Im\xi=0$ 中。
   \item 设 $\rho=\frac12+i\gamma$ 是单零点。证明 $\xi'(\rho)$ 是纯虚数，并由此说明 $\Re\xi=0$ 在 $\rho$ 处的切线是水平的。已知 $\xi'(\rho_1)\approx0.0013827\,i$，与此相符吗？
-  \item 实轴与临界线都在 $\Im\xi=0$ 中，二者在 $s=\frac12$ 相交，而 $\xi(\frac12)\neq0$。证明 $\xi'(\frac12)=0$，并用 $\xi$ 在 $\frac12$ 处的 Taylor 展开及局部因式分解解释：为什么同一族零迹线可以在这里「十字交叉」，且小邻域内恰好只有这两条线。（进阶说明；$\xi''(\frac12)\approx0.022972$。）
+  \item 实轴与临界线都在 $\Im\xi=0$ 中，二者在 $s=\frac12$ 相交，而 $\xi(\frac12)\neq0$。证明 $\xi'(\frac12)=0$，并用 $\xi$ 在 $\frac12$ 处的 Taylor 展开及局部因式分解解释：为什么同一族零迹线可以在这里“十字交叉”，且小邻域内恰好只有这两条线。（进阶说明；$\xi''(\frac12)\approx0.022972$。）
+
+  \item 写 $\xi=u+iv$。如何用两族零迹线的交点表述 RH？有限区域的图形可以证明这一全称命题吗？
 \end{enumerate}
 \toHint{17.1}
 
@@ -142,7 +169,7 @@
 \end{enumerate}
 \toHint{17.2}
 
-\Q{17.3}{\lvI}{重零点处的零迹线}
+\Q{17.3}{\lvII}{重零点处的零迹线}
 \begin{enumerate}
   \item 对 $f(s)=s^2$ 与 $f(s)=s^3$ 写出 $\Re f=0$、$\Im f=0$，画出过原点的零迹线，并核对正文所说的夹角 $\pi/(2m)$ 与半分支数 $4m$。
   \item 假如 $\xi$ 在临界线上有一个二重零点 $\rho$。描述 $\rho$ 附近两族零迹线的样子（注意 $\Im\xi=0$ 已包含整条临界线）。
@@ -150,8 +177,17 @@
 \end{enumerate}
 \toHint{17.3}
 
+\Q{17.4}{\lvI}{$\zeta$ 的零迹线与实轴}
+第~\bref{sec:zeta_real_surface}、\bref{sec:zeta_imag_surface}~节分别给出 $\zeta$ 的实部曲面与虚部曲面。
+\begin{enumerate}
+  \item 证明除极点 $s=1$ 外，整条实轴都包含在零迹集合 $\Im\zeta=0$ 中。
+  \item 由非对称函数方程 $\zeta(s)=2^s\pi^{s-1}\sin\frac{\pi s}2\,\Gamma(1-s)\zeta(1-s)$ 求 $\zeta'(-2)$，并用习题 17.2(a) 说明：实部零迹线 $\Re\zeta=0$ 在平凡零点 $-2$ 处竖直穿过实轴。对一般的平凡零点 $-2n$ 结论如何？
+  \item 已知 $\zeta(0.25+20i)\approx0.2226-1.3524i$，$\zeta(0.75+20i)\approx0.5847-0.8433i$。$\Re\zeta$ 曲面关于临界线对称吗？与习题 17.1(a) 中 $\Re\xi$ 的偶对称比较，并说明两个模之比 $\approx1.3357$ 从何而来。
+\end{enumerate}
+\toHint{17.4}
+
 % ------------------------------------------------------------
-\section*{第 \bref{ch:fourier_vs_riemann} 章\quad 零点项的对数尺度振荡}
+\Needspace{10\baselineskip}\section*{第 \bref{ch:fourier_vs_riemann} 章\quad 零点项的对数尺度振荡}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:fourier_vs_riemann} 章\quad }{}零点项的对数尺度振荡}
 
 \Q{18.1}{\lvI}{对数周期的尺度}
@@ -177,19 +213,39 @@
   \item 基准误差 $\Li(x)-L_2(x)$；
   \item 常数修正 $\li(2)-\log2$。
 \end{enumerate}
-据此比较第~\bref{ch:fourier_vs_riemann}~章的截断模型与第~\bref{ch:riemann_numerical_approximation}~章的完整显式截断：解释正文为什么说式~(\bref{eq:riemann})「用于展示振荡结构，而非完整的计数逼近」，以及采用第~\bref{ch:riemann_numerical_approximation}~章完整公式 $\pi_{K,M}$ 的图~\bref{fig:pi_comparison_merged} 为什么不需要垂直校准。
+据此比较第~\bref{ch:fourier_vs_riemann}~章的截断模型与第~\bref{ch:riemann_numerical_approximation}~章的完整显式截断：解释正文为什么说式~(\bref{eq:riemann})“用于展示振荡结构，而非完整的计数逼近”，以及采用第~\bref{ch:riemann_numerical_approximation}~章完整公式 $\pi_{K,M}$ 的图~\bref{fig:pi_comparison_merged} 为什么不需要垂直校准。
 \toHint{18.3}
 
-\Q{18.4}{\lvII}{需要多少个零点才能「看见」一对孪生素数}
+\Q{18.4}{\lvII}{需要多少个零点才能“看见”一对孪生素数}
 \begin{enumerate}
-  \item 核对第~\bref{subsec:comparison}~节的局部尺度 $\Delta x_Z\approx2\pi x/\gamma_{100}\in[0.45,0.82]$（$17\le x\le31$）。
+  \item 核对第~\bref{subsec:comparison}~节的局部尺度 $\Delta x_Z\approx2\pi x/\gamma_{100}$ 在 $17\le x\le31$ 内约从 $0.452$ 增至 $0.824$。
   \item 要在 $x\approx30$ 处把 $29$ 与 $31$ 两个跳跃分开，局部尺度大约应小于 $2$。估计所需的最高零点高度与零点个数。
   \item 这一估计为什么只是启发式的？
 \end{enumerate}
 \toHint{18.4}
 
+\Q{18.5}{\lvII}{周期 Fourier 部分和与 Gibbs 现象}
+第~\bref{sec:fourier_vs_riemann_compare}~节的图~\bref{fig:fourier-approx} 把 $[10,40)$ 上的 $\pi(x)$ 作周期 $L=30$ 的延拓，取 $N=100$ 项 Fourier 部分和。记 $t=x-10$，$c_n=\frac1L\int_0^Lf(t)e^{-2\pi int/L}\dd t$。
+\begin{enumerate}
+  \item 核对常数项 $c_0=26/3$。
+  \item 设 $f$ 在一个周期内只在 $t_1,\dots,t_r$ 处跳跃，跳跃量为 $J_1,\dots,J_r$，其余处为常数。证明 $n\neq0$ 时
+  $c_n=\frac1{2\pi in}\sum_{j}J_je^{-2\pi int_j/L}$，并说明 $\sum_jJ_j=0$。由此 $|c_n|\le\sum_j|J_j|/(2\pi|n|)$。
+  \item 周期延拓在 $x=40$（与 $x=10$ 等同）处有一个大小为 $8$ 的向下跳跃。用 Gibbs 常数 $\frac1\pi\mathrm{Si}(\pi)-\frac12\approx0.0895$ 估计部分和在这一跳跃两侧以及在内部单位跳跃两侧的过冲，并与数值比较。正文图为什么只显示 $[13,35]$？
+  \item 第~\bref{subsec:fig-pi-analysis}~节记录 $\pi_{K,10}$ 的最大过冲约为 $0.1$ 至 $0.13$，且不随 $K$ 单调减小。与 (c) 相比，哪些方面相似，哪些地方不能直接类比？（可选延伸。）
+\end{enumerate}
+\toHint{18.5}
+
+\Q{18.6}{\lvII}{$\li(x^\rho)$ 只取主项的误差}
+第~\bref{subsec:psi_to_pi_transition}~节用式~(\bref{eq:li_x_rho_asymptotic}) 的主项 $x^\rho/(\rho\log x)$ 代替 $\li(x^\rho)$。设 $\rho=\frac12+i\gamma$，$\gamma>0$。
+\begin{enumerate}
+  \item 由引理~\bref{lem:ef-Ei-asymp} 写出下一项，说明一对共轭零点在这一替换下的误差主部为 $2\Re\dfrac{x^\rho}{(\rho\log x)^2}$，其绝对值不超过 $\dfrac{2\sqrt x}{|\rho|^2\log^2x}$，并给出余下部分的上界。
+  \item 对 $\rho_1$，在 $x=20,50,100,1000$ 处计算 $2\Re\li(x^{\rho_1})$（即 $2\Re\Ei(\rho_1\log x)$）、主项、二者之差与 (a) 中的误差主部，并与单项振幅比较。$x=20$ 时有什么特别之处？
+  \item 对全部零点求和，误差主部之和不超过 $\dfrac{\sqrt x}{\log^2x}\sum_{\gamma>0}\dfrac2{|\rho|^2}$。已知前 $500$ 项的和约为 $0.04389$。估计 $x=50$ 时这一类修正的总量级，并与习题 18.3 表中各项比较。
+\end{enumerate}
+\toHint{18.6}
+
 % ------------------------------------------------------------
-\section*{第 \bref{ch:riemann_numerical_approximation} 章\quad 非平凡零点的数值计算与显式公式逼近}
+\Needspace{10\baselineskip}\section*{第 \bref{ch:riemann_numerical_approximation} 章\quad 非平凡零点的数值计算与显式公式逼近}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:riemann_numerical_approximation} 章\quad }{}非平凡零点的数值计算与显式公式逼近}
 
 \Q{19.1}{\lvI}{$\vartheta$ 的极小点与 Gram 点}
@@ -223,7 +279,7 @@
 \end{enumerate}
 \toHint{19.4}
 
-\Q{19.5}{\lvI}{割线法的收敛}
+\Q{19.5}{\lvII}{割线法的收敛}
 以 $t_0=14.13$、$t_1=14.14$ 为初值，用式~(\bref{eq:secant}) 求 $\gamma_1$。
 \begin{enumerate}
   \item 列出前三步迭代值及误差 $e_k=|t_k-\gamma_1|$。
@@ -240,7 +296,7 @@
 \end{enumerate}
 \toHint{19.6}
 
-\Q{19.7}{\lvII}{常数项与 $\nu(x)$ 的变更点}
+\Q{19.7}{\lvIII}{常数项与 $\nu(x)$ 的变更点}
 \begin{enumerate}
   \item 计算 $C_\nu(x)=-\log2\sum_{n\le\nu(x)}\mu(n)/n$ 在 $[8,32)$ 与 $[32,64)$ 上的值。
   \item 在精确公式 $\pi_0(x)=\sum_{n\le\nu(x)}\frac{\mu(n)}nJ_0(x^{1/n})$ 中，$x$ 越过 $32$ 时新增 $n=5$ 一项。证明 $\pi_0$ 在 $32$ 处仍连续。
@@ -257,14 +313,38 @@
 \end{enumerate}
 \toHint{19.8}
 
+\Q{19.9}{\lvIII}{Turing 方法的一次演算}
+沿用第~\bref{subsec:turing-method}~节的记号。取认证高度 $T=530$，它位于 $\gamma_{291}\approx529.806$ 与 $\gamma_{292}\approx530.867$ 之间，不在任何变号区间内。设已由 $Z$ 的变号找到 $(0,600]$ 内的候选零点，按高度记为 $\gamma_1,\dots,\gamma_{341}$（可用 \texttt{mpmath.zetazero} 复现），记 $n(t)$ 为其中不超过 $t$ 的个数。定义
+\[
+  I(T')=\int_{530}^{T'}\Bigl(n(t)-1-\frac{\vartheta(t)}\pi\Bigr)\dd t .
+\]
+这里的编号只用于演算，不预设已经找全。用近似纵坐标代替隔离区间的右端点，严格核验时须恢复正文的区间计数，并严格包围端点函数值与相位积分。
+\begin{enumerate}
+  \item 计算 $n(530)$ 与 $1+\vartheta(530)/\pi$。说明单凭这两个数不能断定 $N(530)=n(530)$。
+  \item 计算 $I(T')$（$T'=532,533,540,600$），与 Trudgian 上界 $2.067+0.059\log T'$ 比较。按正文的反证不等式，在所列四个候选高度中，最小的哪一个已使反证下界超过上界？
+  \item 假如 $\gamma_{292}$ 也没有被找到，即 $n(t)$ 在 $t>\gamma_{292}$ 时少计 $1$。重算下界，说明为什么检验此时不能判定（已知 $[530,600]$ 上 $I(T')\le1.03$）。
+  \item 设想有一对零点 $\beta+i\gamma$、$1-\beta+i\gamma$（$\beta\neq\frac12$）。它们在 $Z(t)$ 的图像和第~\bref{ch:visualization}~章视频 2 的轨迹中表现为什么？若同一高度没有临界线零点，变号搜索能否发现这对零点？仅凭总数出现缺口能否确定原因？
+\end{enumerate}
+\toHint{19.9}
+
 % ------------------------------------------------------------
-\section*{第 \bref{ch:visualization} 章\quad $\zeta$ 的轨迹与素数振荡：三段动画}
+
+\Q{19.10}{\lvII}{有限求值误差、截断误差与后验误差}
+查正文表~\bref{tab:ch19-certified-sample}。取 $x=20.5$，记 $P=\pi_{500,10}(x)$，$a=7.993826347871$。已知 $|P-a|\le10^{-12}$，平凡零点尾项的绝对值小于 $4.171\times10^{-12}$。
+\begin{enumerate}
+\item 只看这两条界，能否说 $|a-\pi_0(x)|<6\times10^{-12}$？写出还缺哪一项。
+\item 独立列举素数，给出 $P-\pi_0(x)$ 的严格包围区间。若补齐平凡零点项，差值还可能有多大？
+\item 若不知道真实计数，在一个非素数点怎样证明将 $a$ 四舍五入所得的整数正确？若把 $x$ 换成 $19$，又应怎样处理？
+\end{enumerate}
+\toHint{19.10}
+
+\Needspace{10\baselineskip}\section*{第 \bref{ch:visualization} 章\quad $\zeta$ 的轨迹与素数振荡：三段动画}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:visualization} 章\quad }{}\texorpdfstring{$\zeta$}{ζ} 的轨迹与素数振荡：三段动画}
 
 \Q{20.1}{\lvI}{同伦中的零点标记}
 \begin{enumerate}
-  \item 对式~(\bref{eq:homotopy})，求 $\alpha=0.56$ 时 $\rho_1$ 与 $-2$ 两个零点标记的位置。
-  \item $f_\alpha$ 自身的零点满足什么方程？它们一般是 $\zeta$ 的零点吗？说明「零点标记」与「$f_\alpha$ 的零点」的区别。
+  \item 对式~(\bref{eq:homotopy})，求 $\alpha=0.8$ 时 $\rho_1$ 与 $-2$ 两个零点标记的位置，并与图~\bref{fig:zeta_conformal_still}（$\alpha=0.56$）中的标记位置比较。$\alpha$ 从 $0$ 增到 $1$ 时，标记沿什么路径移动？
+  \item $f_\alpha$ 自身的零点满足什么方程？它们一般是 $\zeta$ 的零点吗？说明“零点标记”与“$f_\alpha$ 的零点”的区别。
 \end{enumerate}
 \toHint{20.1}
 
@@ -281,31 +361,43 @@
 \begin{enumerate}
   \item 设 $t>t_0$（$t_0$ 为 $\vartheta'$ 的零点，见习题 19.1）且 $Z(t)\ne0$。证明在这一范围内，轨迹 $w(t)$ 与实轴相交的点恰是 Gram 点，且 $X(g_n)=(-1)^nZ(g_n)$。$0\le t<t_0$ 的部分有什么不同？
   \item 由此把 Gram 法则改写为关于轨迹的几何陈述。在 $g_{126}$ 处轨迹落在哪个实半轴上，随 $t$ 增大从哪一侧穿过实轴？
-  \item 视频 2 展示 $0\le t\le80$。轨迹经过原点多少次？与 $\bar N(80)\approx20.54$ 比较，并说明为什么这两个数不必相等。
+  \item 第~\bref{ch:visualization}~章指出，视频 2 所示 $0<t\le80$ 内有 $21$ 个零点，而光滑主项 $\bar N(80)\approx20.54$。由习题 19.2(a) 所用的等式 $N(T)=1+\vartheta(T)/\pi+S(T)$ 求 $S(80)$；再对 $T=100$（已知 $N(100)=29$）求 $1+\vartheta(100)/\pi$ 与 $S(100)$。$S$ 的符号和大小说明了什么？
 \end{enumerate}
 \toHint{20.3}
 
 \Q{20.4}{\lvI}{视频 3 中的频率与振幅}
 \begin{enumerate}
-  \item 由 $\Ei(\rho\log x/n)\sim nx^{\rho/n}/(\rho\log x)$，写出 Möbius 第 $n$ 项中零点 $\rho_1$ 一对共轭对 $\pi_0$ 的实际贡献（注意整体符号）、振幅与对数频率。
+  \item 由 $\Ei(\rho\log x/n)\sim nx^{\rho/n}/(\rho\log x)$，写出 Möbius 第 $n$ 项中零点 $\rho_1$ 一对共轭对 $\pi_0$ 的实际贡献（注意整体符号）、振幅与对数角频率。
   \item 在 $x=200$ 处比较同一对零点 $\rho_1,\bar\rho_1$ 在 $n=1$ 与 $n=2$ 中的主项振幅。为什么画面中主要看到 $n=1$ 的振荡？
 \end{enumerate}
 \toHint{20.4}
 
 % ============================================================
+
+\Q{20.5}{\lvII}{同一个零点的三种几何表现}
+对照习题 17.2、19.5 和正文图~\bref{fig:hardy_z_spiral_still}（\video{hardy}{观看视频 2}）。取 $\rho_1=\tfrac12+i\gamma_1$，$\gamma_1\approx14.134725$。
+\begin{enumerate}
+\item 分别在 $s$ 平面、$(t,Z(t))$ 平面和 $(X,Y,t)$ 空间中写出这个零点对应的点。为什么沿高度轴投影会丢掉信息？
+\item 设临界线上某零点的重数为 $m$。由局部因式分解说明 $Z$ 是否变号、空间轨迹是否到达高度轴，以及平面投影在原点附近怎样运动。
+\item 视频中若有相邻两帧的 $Z$ 值同号，可否判定两帧之间没有零点？若确有变号，可否判定只有一个单零点？
+\end{enumerate}
+\toHint{20.5}
+
 \newpage
 \part*{二、提示}
 \addcontentsline{toc}{part}{二、提示}
 % ============================================================
 
-\subsection*{第 17 章}
-\Hint{17.1}(a) 合成函数方程与 Schwarz 反射。(b) $\Xi(t)=\xi(\frac12+it)$ 为实值，$\Xi'(t)=i\xi'(\frac12+it)$；切线方向由线性主部 $\xi'(\rho)(s-\rho)$ 决定（也可先做习题 17.2(a)，用其中的一般公式）。(c) 对 $\xi(s)=\xi(1-s)$ 求导；$\xi(s)=\xi(\frac12)+\frac12\xi''(\frac12)(s-\frac12)^2+O(|s-\frac12|^4)$，再写成 $\Im\xi=ut\,G(u,t)$。
+\Needspace{10\baselineskip}\subsection*{第 17 章}
+\Hint{17.1}(a) 合成函数方程与 Schwarz 反射。(b) $\Xi(t)=\xi(\frac12+it)$ 为实值，$\Xi'(t)=i\xi'(\frac12+it)$；切线方向由线性主部 $\xi'(\rho)(s-\rho)$ 决定（也可先做习题 17.2(a)，用其中的一般公式）。(c) 对 $\xi(s)=\xi(1-s)$ 求导；$\xi(s)=\xi(\frac12)+\frac12\xi''(\frac12)(s-\frac12)^2+O(|s-\frac12|^4)$，再写成 $\Im\xi=ut\,G(u,t)$。 (d) 先找不同族的公共点，再看横坐标。
 
 \Hint{17.2}(a) $s_0$ 附近 $f(s)\approx f'(s_0)(s-s_0)$；$\Re f=0$ 即 $f'(s_0)(s-s_0)\in i\RR$。(c) $\xi'(\rho)=A(\rho)\zeta'(\rho)$。
 
 \Hint{17.3}(a) $s^2=(\sigma^2-t^2)+2i\sigma t$。(b) 局部有 $\xi\approx c(s-\rho)^2$，且 $c$ 由临界线上的实值性决定其辐角。
 
-\subsection*{第 18 章}
+\Hint{17.4}(a) $\zeta(\bar s)=\overline{\zeta(s)}$（第~\bref{sec:zeta_symmetry}~节）。(b) $s=-2$ 时只有 $\sin\frac{\pi s}2$ 为零，对它求导即可。(c) 由函数方程与共轭对称，$\zeta(\frac14+it)=\chi(\frac14+it)\,\overline{\zeta(\frac34+it)}$；$|\chi(\sigma+it)|$ 用竖直带内的 Stirling 公式（推论~\bref{cor:stirling-vertical}）估计。
+
+\Needspace{10\baselineskip}\subsection*{第 18 章}
 \Hint{18.1}(b) 数满足 $\gamma_1\log x-\arg\rho_1\in\frac\pi2+\pi\mathbb Z$ 的 $x$。
 
 \Hint{18.2}(a) $\arctan u=\frac\pi2-\arctan\frac1u$。(b) $\cos(\phi-\frac\pi2+\delta)=\sin(\phi+\delta)$，再用和差化积。
@@ -314,7 +406,11 @@
 
 \Hint{18.4}(b) 令 $2\pi x/\gamma\le2$，再用 $\bar N(T)$ 或零点表计数。
 
-\subsection*{第 19 章}
+\Hint{18.5}(a) 各段长度乘以函数值再求和。(b) 对 $\int_0^Lf(t)e^{-2\pi int/L}\dd t$ 分部积分，周期端点 $t=0$ 处的跳跃也要计入。(c) 过冲约为跳跃量的 $0.0895$ 倍，第一个极值离跳跃点约 $L/(2N)$。
+
+\Hint{18.6}(a) 取 $w=\rho\log x=u+iv$，$u=\frac12\log x$，$v=\gamma\log x$。(b) 主项与次项都带有相位因子 $e^{i\gamma\log x}$。(c) 第~\bref{ch:xi_function}~章的 $b_0$ 给出 $\sum_\rho1/\rho$。
+
+\Needspace{10\baselineskip}\subsection*{第 19 章}
 \Hint{19.1}(a) 先对 $\vartheta'(t)=0$ 求根，再在下降支上对 $\vartheta(t)+\pi=0$ 求根。(b) 在上升支上对 $\vartheta(g)-n\pi=0$ 使用 Newton 法：$g\leftarrow g-(\vartheta(g)-n\pi)/\vartheta'(g)$。$g_{-1}$ 可取初值 $9.7$；此后可用上一个 Gram 点加 $2\pi/\log(g/2\pi)$ 作为初值。两问的求根对象不同，在线复算入口见解答。
 
 \Hint{19.2}(a) $\vartheta(g_n)=n\pi$，$N$ 取整数值。(b) 相邻好 Gram 点之间 $Z$ 变号。
@@ -331,22 +427,29 @@
 
 \Hint{19.8}按共轭配对取 $2\Re\Ei(\rho_k\log x/n)$；库函数的分支差只影响虚部。
 
-\subsection*{第 20 章}
+\Hint{19.9}(a) $S(530)$ 取 $0.38$ 或 $1.38$ 都不反常。(b) 在相邻零点之间 $n(t)$ 是常数，可分段积分 $\vartheta$。(c) 漏掉 $\gamma_{292}$ 使 $I$ 减少 $(T'-\gamma_{292})$。(d) 把 $I$ 也写成含计数差 $N-n$ 的积分，观察两项怎样抵消。
+
+\Hint{19.10}在 $a$ 与 $\pi_0$ 之间先插入 $P$，再插入只补齐平凡零点项所得的值。取整时先确定目标是整数还是半整数。
+
+\Needspace{10\baselineskip}\subsection*{第 20 章}
 \Hint{20.1}(b) $f_\alpha(s)=0\iff\alpha\zeta(s)=-(1-\alpha)s$。
 
 \Hint{20.2}(b) 介值定理；数值上 $\sigma_*\approx0.038$。(c) 解析函数在 $f'=0$、$f''\neq0$ 处把夹角加倍。
 
-\Hint{20.3}(a) $w$ 为实数 $\iff Z\sin\vartheta=0$。
+\Hint{20.3}(a) $w$ 为实数 $\iff Z\sin\vartheta=0$。(c) 用 \texttt{mpmath.siegeltheta} 计算 $\vartheta(T)$。
 
 \Hint{20.4}(a) $x^{\rho/n}=x^{\beta/n}e^{i(\gamma/n)\log x}$。
 
 % ============================================================
+
+\Hint{20.5}把 $s-\rho$ 换成 $i(t-\gamma)$。注意 $w=e^{-i\vartheta}Z$ 中的因子模长为 $1$。比较 $t-\gamma$ 变号时 $(t-\gamma)^m$ 的符号。
+
 \newpage
 \part*{三、解答}
 \addcontentsline{toc}{part}{三、解答}
 % ============================================================
 
-\subsection*{第 17 章}
+\Needspace{10\baselineskip}\subsection*{第 17 章}
 
 \Sol{17.1}{$\xi$ 的零迹线与临界线}
 (a) $\xi$ 在实轴上取实值，Schwarz 反射给出 $\xi(\bar s)=\overline{\xi(s)}$；与 $\xi(s)=\xi(1-s)$ 合成得 $\xi(1-\bar s)=\xi(\bar s)=\overline{\xi(s)}$。
@@ -360,6 +463,10 @@ $\xi(s)=\xi(\frac12)+\frac12\xi''(\frac12)(s-\frac12)^2+O(|s-\frac12|^4)$（奇�
 $\frac12\xi''(\frac12)\Im(s-\frac12)^2=\xi''(\frac12)(\sigma-\frac12)t$，其零集正是十字 $\{\sigma=\frac12\}\cup\{t=0\}$。
 要进一步严格说明足够小邻域内恰好只有这两条零迹线（单凭二次主部的零集不足以排除近旁额外分支），令 $u=\sigma-\frac12$。由 (a) 知实解析函数 $\Im\xi(\frac12+u+it)$ 在 $u=0$ 与 $t=0$ 上恒为零，因而可分解为 $\Im\xi(\frac12+u+it)=ut\,G(u,t)$，其中 $G$ 光滑且 $G(0,0)=\xi''(\frac12)\approx0.022972\neq0$。由连续性，在 $(\frac12,0)$ 的足够小邻域内 $G\neq0$，故 $\Im\xi=0$ 局部恰好只由 $\{\sigma=\frac12\}$ 与 $\{t=0\}$ 两条线组成。调和函数 $\Im\xi$ 在其梯度为零的点（这里 $\xi'(\frac12)=0$）可以有多条零迹线交叉；只有在 $f'\neq0$ 处隐函数定理才保证零迹线局部是单条光滑曲线。十字交叉点不是零点，因为 $\Re\xi(\frac12)=\xi(\frac12)\approx0.4971\neq0$。
 
+\exerciseplot{17.1}{\includegraphics[width=.5\linewidth]{插图/fig-17-1.pdf}}{$\Im\xi$ 在 $s=\frac12$ 附近的符号（蓝色为负，红色为正）与零迹线 $\Im\xi=0$，坐标等比例。实轴与临界线在这里十字交叉，交点不是零点；四个象限中 $\Im\xi$ 的符号交替，与 $\Im\xi\approx\xi''(\frac12)(\sigma-\frac12)t$ 一致。}
+
+(d) $\xi(s)=0$ 当且仅当 $u(\sigma,t)=v(\sigma,t)=0$。$\xi$ 的零点恰为 $\zeta$ 的非平凡零点，所以 RH 等价于这两族零迹线的每个公共点均满足 $\sigma=1/2$。同一族的交叉不算。临界线上虽处处有 $v=0$，还要检查 $u=0$。有限窗口没有覆盖更高处，有限网格还可能漏掉窗口内的交点。
+
 \Sol{17.2}{零迹线在零点处的方向}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~17.2 对应单元。
 
@@ -370,9 +477,13 @@ $\Im\bigl(c(s-s_0)\bigr)=0\iff\arg(s-s_0)\equiv-\phi\pmod\pi$。两方向相差 
 (b) $\arg\zeta'(\rho_1)\approx9.046^\circ$（$\approx9.05^\circ$）。$\Re\zeta=0$ 的方向角约 $80.954^\circ$（约 $80.95^\circ$，接近竖直），$\Im\zeta=0$ 约 $-9.046^\circ$（约 $-9.05^\circ$，接近水平）。$\xi$ 的两族分别为 $0^\circ$ 与 $90^\circ$：若把两族看作不加区分的十字，同一零点处 $\zeta$ 的十字相对 $\xi$ 的十字只转动了约 $9.05^\circ$，同时实部、虚部两族的角色互换（$\zeta$ 的 $\Re=0$ 近于竖直，$\xi$ 的 $\Re=0$ 是水平的）。若区分两族，则转角约为 $80.95^\circ$（或 $99.05^\circ$），见 (c)。
 
 (c) $\xi=A\zeta$，$\zeta(\rho)=0$ 时 $\xi'(\rho)=A(\rho)\zeta'(\rho)$，故 $\arg\xi'(\rho)=\arg A(\rho)+\arg\zeta'(\rho)$；由 (a)，对每一族都有 $\theta_\xi-\theta_\zeta\equiv-\arg A(\rho)\pmod\pi$：从 $\zeta$ 的零迹线转到 $\xi$ 的同族零迹线，方向角改变 $-\arg A(\rho)$。
-由习题 17.1(b) 知 $\xi'(\rho_1)\approx0.0013827i$，故 $\arg\xi'(\rho_1)\equiv90^\circ\pmod{180^\circ}$，于是 $\arg A(\rho_1)\equiv90^\circ-9.046^\circ=80.954^\circ\pmod{180^\circ}$，方向角改变量为 $-\arg A(\rho_1)\equiv-80.954^\circ\equiv99.046^\circ\pmod{180^\circ}$（取两位小数即为 $99.05^\circ$）。这说明正文所言「乘以复数 $A(s)$ 会改变实部与虚部，两者的零迹线不必重合」，但交点（零点）不变。
+由习题 17.1(b) 知 $\xi'(\rho_1)\approx0.0013827i$，故 $\arg\xi'(\rho_1)\equiv90^\circ\pmod{180^\circ}$，于是 $\arg A(\rho_1)\equiv90^\circ-9.046^\circ=80.954^\circ\pmod{180^\circ}$，方向角改变量为 $-\arg A(\rho_1)\equiv-80.954^\circ\equiv99.046^\circ\pmod{180^\circ}$（取两位小数即为 $99.05^\circ$）。这说明正文所言“乘以复数 $A(s)$ 会改变实部与虚部，两者的零迹线不必重合”，但交点（零点）不变。
+
+\exerciseplot{17.2}{\includegraphics[width=.96\linewidth]{插图/fig-17-2.pdf}}{$\rho_1$ 附近 $\zeta$（左）与 $\xi$（右）的零迹线。两轴等比例，图中角度即真实角度；蓝线为 $\Re=0$，红线为 $\Im=0$。左图两族在 $\rho_1$ 处的方向角约为 $80.95^\circ$ 与 $-9.05^\circ$；右图 $\Re\xi=0$ 的切线水平，$\Im\xi=0$ 即临界线。从左到右，同族零迹线的方向角改变 $-\arg A(\rho_1)\equiv99.05^\circ\pmod{180^\circ}$。}
 
 \Sol{17.3}{重零点处的零迹线}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~17.3 图示。
+
 (a) $s^2$：$\Re=\sigma^2-t^2=0$ 是两条对角线 $t=\pm\sigma$，$\Im=2\sigma t=0$ 是两条坐标轴；相邻异族夹角 $45^\circ=\pi/4$，共 $8$ 条半分支。
 $s^3$：$\Re=\sigma(\sigma^2-3t^2)=0$ 给出方向角 $90^\circ,\pm30^\circ$；$\Im=t(3\sigma^2-t^2)=0$ 给出 $0^\circ,\pm60^\circ$；相邻异族夹角 $30^\circ=\pi/6$，共 $12$ 条半分支。
 
@@ -380,14 +491,45 @@ $s^3$：$\Re=\sigma(\sigma^2-3t^2)=0$ 给出方向角 $90^\circ,\pm30^\circ$；$
 
 (c) $Z$ 与 $\Xi$ 零点相同，$\Xi\approx-c(t-\gamma)^2$ 在 $\gamma$ 两侧同号，$Z$ 不变号。单纯的变号搜索可能漏掉它；与独立的总零点计数 $N(T)$ 比较（第~\bref{subsec:turing-method}~节）可以发现存在未被变号搜索捕获的零点重数（例如偶重零点，或因采样过稀而未分辨出的邻近零点对，不过单凭这一计数缺口不能直接断定具体漏掉的是哪种情形）。只有当 $m$ 个互不相交、端点符号已确认的变号区间与总重数 $N(T)=m$ 相等时，才能推出这些零点全是单零点且都在临界线上；按重数计的 $N_0(T)=N(T)$ 本身并不推出单重性。
 
-\subsection*{第 18 章}
+\exerciseplot{17.3}{\includegraphics[width=.86\linewidth]{插图/fig-17-3.pdf}}{实线为实部零迹线，虚线为虚部零迹线。从正实轴出发，沿逆时针方向每隔 $45^\circ$ 或 $30^\circ$ 换一族。每条过原点的直线贡献两条半分支。}
+
+\Sol{17.4}{$\zeta$ 的零迹线与实轴}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~17.4 对应单元。
+
+(a) $\sigma>1$ 时 $\zeta(\sigma)=\sum n^{-\sigma}$ 为实数。$\zeta$ 在实轴上取实值，由 Schwarz 反射原理得 $\zeta(\bar s)=\overline{\zeta(s)}$（第~\bref{sec:zeta_symmetry}~节）。在实轴上 $\bar s=s$，故 $\zeta(\sigma)$ 对一切实数 $\sigma\neq1$ 都是实数，即 $\Im\zeta(\sigma)=0$。这一点与 $\xi$ 相同；不同的是，临界线不在 $\zeta$ 的零迹集合中。
+
+(b) $s=-2$ 时 $\sin\frac{\pi s}2=\sin(-\pi)=0$，其余因子 $2^{-2}\pi^{-3}\Gamma(3)\zeta(3)$ 有限且不为零。对零因子求导，$\frac{\dd}{\dd s}\sin\frac{\pi s}2=\frac\pi2\cos\frac{\pi s}2$，在 $s=-2$ 处等于 $-\frac\pi2$。于是
+\[
+  \zeta'(-2)=2^{-2}\pi^{-3}\cdot\Bigl(-\frac\pi2\Bigr)\cdot2\,\zeta(3)=-\frac{\zeta(3)}{4\pi^2}\approx-0.030448 .
+\]
+它是负实数，$\arg\zeta'(-2)=\pi$。由习题 17.2(a)，$\Re\zeta=0$ 在 $-2$ 处的方向角为 $\frac\pi2-\pi\equiv\frac\pi2$，即竖直；$\Im\zeta=0$ 的方向角为 $-\pi\equiv0$，即实轴本身。一般地，同样的计算给出
+\[
+  \zeta'(-2n)=\frac{(-1)^n(2n)!\,\zeta(2n+1)}{2(2\pi)^{2n}}\qquad(n\ge1),
+\]
+它是非零实数，所以每个平凡零点都是单零点，实部零迹线都在那里竖直穿过实轴。习题图 17.4 显示，竖直的只是切线；离开实轴后，曲线向右弯曲。
+
+\exerciseplot{17.4}{\includegraphics[width=.5\linewidth]{插图/fig-17-4.pdf}}{平凡零点 $-2$ 附近 $\zeta$ 的零迹线，坐标等比例。实轴整条属于 $\Im\zeta=0$；$\Re\zeta=0$ 在 $-2$ 处切线竖直，离开实轴后逐渐弯曲。}
+
+(c) 不对称：$\Re\zeta(0.25+20i)\approx0.2226$，而 $\Re\zeta(0.75+20i)\approx0.5847$。对 $\xi$ 有 $\xi(1-\bar s)=\overline{\xi(s)}$，数值上 $\xi(0.25+20i)\approx-3.4945\times10^{-5}+1.4612\times10^{-5}i$，$\xi(0.75+20i)$ 为其共轭，实部相等、虚部相反，与习题 17.1(a) 相符。$\zeta=\xi/A$，而因子 $A(s)=\frac12s(s-1)\pi^{-s/2}\Gamma(\frac s2)$ 不满足 $A(1-\bar s)=\overline{A(s)}$，所以 $\zeta$ 不继承这一对称。
+
+模之比的来源：记 $\chi(s)=2^s\pi^{s-1}\sin\frac{\pi s}2\Gamma(1-s)$，函数方程给出 $\zeta(\frac14+20i)=\chi(\frac14+20i)\,\zeta(\frac34-20i)=\chi(\frac14+20i)\,\overline{\zeta(\frac34+20i)}$，故
+\[
+  \frac{|\zeta(\frac14+20i)|}{|\zeta(\frac34+20i)|}=\Bigl|\chi\Bigl(\frac14+20i\Bigr)\Bigr| .
+\]
+由竖直带内的 Stirling 公式，$|\chi(\sigma+it)|=(t/2\pi)^{1/2-\sigma}(1+O(1/t))$，在这里约为 $(20/2\pi)^{1/4}\approx1.33571$；数值比为 $1.37061/1.02615\approx1.33568$。$\sigma<\frac12$ 一侧的 $|\zeta|$ 被放大，正是 $\zeta$ 曲面关于临界线不对称的定量表现。
+
+\Needspace{10\baselineskip}\subsection*{第 18 章}
 
 \Sol{18.1}{对数周期的尺度}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~18.1 图示。
+
 (a) $e^{2\pi/\gamma_1}\approx1.55974$，$e^{2\pi/\gamma_2}\approx1.34836$，$e^{2\pi/\gamma_3}\approx1.28559$。局部地，相位 $\gamma\log x$ 对 $x$ 的导数为 $\gamma/x$，增加 $2\pi$ 需要 $\Delta x\approx2\pi x/\gamma$。这是把相位局部线性化得到的尺度；精确的同相位间隔是 $\Delta x=x(e^{2\pi/\gamma}-1)$。对 $\gamma_1$，线性化给出的相对增量约 $0.4445$，精确值约 $0.5597$，差别明显，不是末位误差。
 
 (b) $\gamma_1\log x-\arg\rho_1$ 在 $[2,50]$ 上从约 $8.262$ 增到约 $53.760$，其间 $\frac\pi2$ 的奇数倍共 $14$ 个，所以 $R_1$ 在 $[2,50]$ 上有 $14$ 个零点。
 
 (c) $2\sqrt{50}/(14.143566\cdot\log50)\approx0.2556$。
+
+\exerciseplot{18.1}{\includegraphics[width=.96\linewidth]{插图/fig-18-1.pdf}}{两图都画 $R_1$ 除以振幅后的余弦因子。比较相邻波峰的间隔，左图随 $x$ 增大而变宽，右图在 $u=\log x$ 轴上等距。}
 
 \Sol{18.2}{相位 $\arg\rho$ 与正弦形式}
 (a) $\rho=\frac12+i\gamma$，$\arg\rho=\arctan\frac{\gamma}{1/2}=\arctan(2\gamma)=\frac\pi2-\arctan\frac1{2\gamma}=\frac\pi2-\frac1{2\gamma}+O(\gamma^{-3})$。
@@ -417,23 +559,81 @@ $n=2$ 修正 $\frac12\li(\sqrt x)$ & $2.397$ & $3.083$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-$n=2$ 修正与基准误差都远大于单个零点项的振幅，而且是不随 $N$ 改变的缓变偏移；振幅之和只给上界，实际的和可以因相位抵消而明显减小。按数值从大到小，两处的顺序相同：前 $100$ 项振幅之和、$n=2$ 修正、基准误差、常数修正、单项振幅。所以式~(\bref{eq:riemann}) 只适合展示振荡的形状；第 18 章的图需要以常数 $C$ 作垂直校准，且校准后仍残留缓变偏差。
-第 19 章的 $\pi_{K,M}$ 保留了完整公式规定的各类修正：全部 Möbius 项（主项是截断的 Riemann $R$ 函数）、平凡零点与常数项，因此无需另加人为的垂直校准；但这并不意味着它没有截断误差——有限的 $K$、$M$ 及反演上限 $\nu(x)$ 的变化仍会产生截断效应（见习题 19.7、19.8）。
+$n=2$ 修正与基准误差都远大于单个零点项的振幅，而且是不随 $N$ 改变的缓变偏移；振幅之和只给上界，实际的和可以因相位抵消而明显减小。按数值从大到小，两处的顺序相同：前 $100$ 项振幅之和、$n=2$ 修正、基准误差、常数修正、单项振幅。所以式~(\bref{eq:riemann}) 只适合展示振荡的形状；第~\bref{ch:fourier_vs_riemann}~章的图需要以常数 $C$ 作垂直校准，且校准后仍残留缓变偏差。
+第~\bref{ch:riemann_numerical_approximation}~章的 $\pi_{K,M}$ 保留了完整公式规定的各类修正：全部 Möbius 项（主项是截断的 Riemann $\mathcal R$ 函数）、平凡零点与常数项，因此无需另加人为的垂直校准；但这并不意味着它没有截断误差——有限的 $K$、$M$ 及反演上限 $\nu(x)$ 的变化仍会产生截断效应（见习题 19.7、19.8）。
 
-\Sol{18.4}{需要多少个零点才能「看见」一对孪生素数}
+\Sol{18.4}{需要多少个零点才能“看见”一对孪生素数}
 (a) $2\pi\cdot17/\gamma_{100}\approx0.452$，$2\pi\cdot31/\gamma_{100}\approx0.824$（$\gamma_{100}\approx236.524$）；相应的局部角频率 $\gamma_{100}/x$ 从约 $13.91$ 降到约 $7.63$，与正文一致。
 
 (b) 令 $2\pi x/\gamma\le2$，$x=30$，得 $\gamma\gtrsim30\pi\approx94.25$。$\bar N(94.25)\approx26.50$，实际 $\gamma_{26}\approx92.49<94.25<\gamma_{27}\approx94.65$，所以要使这里选定的相位尺度阈值 $2\pi x/\gamma\le2$ 成立，需取到第 $27$ 个零点；粗略地说，满足这一阈值约需二十几个零点（这不是实际分辨两个素数跳跃所需的最少零点数）。读者可对照图~\bref{fig:pi_comparison_merged} 中 $K=20$ 与 $K=60$ 两幅分图在 $29$、$31$ 附近的差别。
 
-(c) 「分辨尺度」借用了把相位局部线性化的类比，并未考虑振幅、相位的具体值与 Möbius 高阶项，也没有误差界；它只说明量级，不是充分或必要条件。
+(c) “分辨尺度”借用了把相位局部线性化的类比，并未考虑振幅、相位的具体值与 Möbius 高阶项，也没有误差界；它只说明量级，不是充分或必要条件。
 
-\subsection*{第 19 章}
+\Sol{18.5}{周期 Fourier 部分和与 Gibbs 现象}
+{\small\noindent\textbf{对读}\quad 学习笔记第 17 篇用同一个目标函数比较两类截断，并检验采样步长对误差的影响。\par}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~18.5 对应单元。
+
+(a) 在 $[10,40)$ 上，$\pi(x)$ 依次取 $4,5,6,7,8,9,10,11,12$，各段长度为 $1,2,4,2,4,6,2,6,3$。加权和为
+$4+10+24+14+32+54+20+66+36=260$，平均值 $c_0=260/30=26/3$。
+
+(b) 记 $\omega=2\pi n/L$。在 $[0,L)$ 内部，$f$ 只在跳跃点变化；把周期端点 $t=0$ 处的跳跃 $J_0=f(0^+)-f(L^-)$ 一并计入跳跃表。分部积分，并利用 $e^{-i\omega L}=1$：
+\[
+  \int_0^Lf(t)e^{-i\omega t}\dd t
+  =\Bigl[\frac{f(t)e^{-i\omega t}}{-i\omega}\Bigr]_{0^+}^{L^-}+\frac1{i\omega}\sum_{0<t_j<L}J_je^{-i\omega t_j}
+  =\frac1{i\omega}\sum_{j}J_je^{-i\omega t_j},
+\]
+除以 $L$ 即得 $c_n=\frac1{2\pi in}\sum_jJ_je^{-2\pi int_j/L}$。函数走完一个周期回到原值，所以跳跃总和为零：这里内部 $8$ 个跳跃各为 $+1$，端点跳跃为 $4-12=-8$。于是 $|c_n|\le16/(2\pi|n|)$。这个上界本身不能推出绝对值级数发散。若 $\sum_n|c_n|<\infty$，由 Weierstrass 判别法，Fourier 级数一致收敛，其和连续。另一方面，分段常值函数的 Fourier 级数在每个连续点收敛到该函数。靠近 $x=23$ 时，和函数的左右极限就必须分别为 $8$ 和 $9$，与连续性矛盾。过冲的具体比例还需要跳跃点附近的局部分析。
+
+(c) 跳跃量为 $J$ 时，部分和在跳跃两侧各超出约 $0.0895|J|$，第一个极值离跳跃点约 $L/(2N)=0.15$。端点跳跃 $|J|=8$ 给出约 $0.72$；$N=100$ 的数值为：$x=40$ 左侧最大值比 $12$ 高 $0.729$，右侧最小值比 $4$ 低 $0.702$（见习题图 18.5）。内部单位跳跃给出约 $0.09$；数值上 $x=23$ 两侧为 $0.096$ 与 $0.084$，邻近跳跃的振荡使两侧略有差别。端点附近的大振荡来自人为的周期延拓，不属于 $\pi(x)$ 本身，所以正文图只显示 $[13,35]$，并主要比较 $[17,31]$。
+
+\exerciseplot{18.5}{\zhplot{width=.98\linewidth}{18-5}}{周期延拓后的阶梯函数与 $N=100$ 的 Fourier 部分和。左图浅色带为正文图~\bref{fig:fourier-approx} 的显示窗口；右图放大 $x=40$ 处大小为 $8$ 的周期跳跃，两侧过冲约为 $+0.73$ 与 $-0.70$，约为跳跃量的 $9\%$。}
+
+(d) 相似之处：两者都是用有限项振荡和逼近阶梯函数，经典 Fourier 部分和的过冲不随阶数增加而消失。零点截断在正文所列参数下也呈现波纹收窄、最大过冲未单调减小的现象。零点项的振幅 $2\sqrt x/(|\rho|\log x)$ 也大致按 $1/\gamma$ 衰减，与 (b) 的 $1/n$ 相当。
+
+不能直接类比之处：Fourier 部分和是 $[10,40)$ 上对三角多项式的正交投影，有关于 Gibbs 常数的定理；$\pi_{K,M}$ 的频率是对数尺度上非等距的 $\gamma_k$，局部尺度 $2\pi x/\gamma_K$ 随 $x$ 改变，它不是某个区间上的正交投影，误差中还有平凡零点与 $\nu(x)$ 变化等其他截断效应。$0.10$ 至 $0.13$ 是所列参数下的观察，正文没有证明它趋于 $0.0895$ 或任何常数。还有一点区别是根本性的：Fourier 系数要用 $\pi(x)$ 本身计算，而 $\pi_{K,M}$ 由零点及显式公式中的其他已知项计算，不预先输入素数阶梯，这正是第~\bref{ch:fourier_vs_riemann}~章比较两者的用意。
+
+\Sol{18.6}{$\li(x^\rho)$ 只取主项的误差}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~18.6 对应单元。
+
+(a) 记 $w=\rho\log x=u+iv$，$u=\frac12\log x$，$v=\gamma\log x$。引理~\bref{lem:ef-Ei-asymp} 给出
+$\Ei(w)=\frac{e^w}w+\frac{e^w}{w^2}+E(w)$，$|E(w)|\le2e^u/|v|^3$。$e^w=x^\rho$，所以
+\[
+  \li(x^\rho)=\frac{x^\rho}{\rho\log x}+\frac{x^\rho}{(\rho\log x)^2}+E,\qquad |E|\le\frac{2\sqrt x}{\gamma^3\log^3x}.
+\]
+加上共轭零点，替换误差为 $2\Re\frac{x^\rho}{(\rho\log x)^2}+2\Re E$。前者的绝对值不超过 $\frac{2\sqrt x}{|\rho|^2\log^2x}$，后者不超过 $\frac{4\sqrt x}{\gamma^3\log^3x}$。
+
+(b) 对 $\rho_1$：
+\begin{center}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$x$ & $2\Re\li(x^{\rho_1})$ & 主项 & 差 & 误差主部 & 单项振幅 \\
+\midrule
+$20$ & $-0.210768$ & $-0.210987$ & $2.19\times10^{-4}$ & $-1.5\times10^{-5}$ & $0.211$ \\
+$50$ & $-0.241442$ & $-0.239849$ & $-1.59\times10^{-3}$ & $-1.75\times10^{-3}$ & $0.256$ \\
+$100$ & $0.232873$ & $0.229729$ & $3.14\times10^{-3}$ & $3.25\times10^{-3}$ & $0.307$ \\
+$1000$ & $-0.175803$ & $-0.182135$ & $6.33\times10^{-3}$ & $6.29\times10^{-3}$ & $0.647$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+差与误差主部之差依次约为 $2.35\times10^{-4}$、$1.56\times10^{-4}$、$-1.06\times10^{-4}$、$4.3\times10^{-5}$，都在 (a) 的余项界 $2.36\times10^{-4}$、$1.67\times10^{-4}$、$1.45\times10^{-4}$、$1.36\times10^{-4}$ 之内；$x=20$ 时余项几乎达到上界。误差主部的上界与单项振幅之比为 $1/(|\rho_1|\log x)$，从 $x=20$ 的约 $2.4\%$ 降到 $x=1000$ 的约 $1.0\%$；实际的差还受相位影响。
+
+$x=20$ 时误差主部只有 $-1.5\times10^{-5}$，远小于它的上界 $5.0\times10^{-3}$，因为它也带相位因子 $e^{i\gamma_1\log x}$，此处恰好接近余弦的零点。这时差几乎全由余项构成。所以逐点比较会受相位影响，应当比较上界或振幅。
+
+(c) 零点在临界线上时 $\rho(1-\rho)=|\rho|^2$，而 $1-\rho$ 也遍历零点，故 $\sum_\rho\frac1{|\rho|^2}=\sum_\rho\frac1{\rho(1-\rho)}=2\sum_\rho\frac1\rho=-2b_0=2+\gamma_E-\log4\pi\approx0.046191$（第~\bref{ch:xi_function}~章；此处只用作估计，本书主线不以 RH 为前提）。前 $500$ 项之和 $0.04389$ 已接近它。$x=50$ 时
+\[
+  \frac{\sqrt{50}}{\log^250}\times0.0462\approx0.021 .
+\]
+与习题 18.3 表中 $x=50$ 的各项相比：$n=2$ 修正 $2.397$、基准误差 $1.375$、常数修正 $0.352$、单项振幅 $0.256$，这一类修正最小，比单项振幅还小一个数量级。这与第~\bref{subsec:psi_to_pi_transition}~节把它列为“比固定零点项的振幅多一个 $1/\log x$ 因子”的修正一致。
+
+\Needspace{10\baselineskip}\subsection*{第 19 章}
 
 \Sol{19.1}{$\vartheta$ 的极小点与 Gram 点}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~19.1(a)、(b) 对应单元。Notebook 按 $\vartheta'(t)=\frac12\Re\bigl(\Gamma'(z)/\Gamma(z)\bigr)-\frac12\log\pi$（$z=\frac14+\frac{it}{2}$）用 \texttt{digamma} 计算相位导数，并检查迭代结果是否落在所需的分支上；这是浮点复算，不是严格的零点认证。
 
 (a) $t_0\approx6.289836$，$\vartheta(t_0)\approx-3.530973$；$(0,t_0)$ 上 $\vartheta(t)=-\pi$ 的解约为 $t\approx3.436218$，与正文一致。
 
+\Needspace{10\baselineskip}
 (b)
 \begin{center}
 \small
@@ -446,9 +646,11 @@ $Z(g_n)$ & $-1.532$ & $2.340$ & $-1.457$ & $2.845$ & $-0.925$ & $2.938$ & $-1.78
 \bottomrule
 \end{tabular}
 \end{center}
-各点 $(-1)^nZ(g_n)>0$，都是好 Gram 点，与表~\bref{tab:gram} 一致（注：书稿表~\bref{tab:gram} 将 $g_4=35.46718\dots$ 截断写作 $35.4671$）。
+各点 $(-1)^nZ(g_n)>0$，都是好 Gram 点，与表~\bref{tab:gram} 一致（表中保留四位小数）。
 
 (c) $g_{n+1}-g_n\approx\pi/\vartheta'(g_n)\approx\frac{2\pi}{\log(g_n/2\pi)}$，与零点在高处的平均间距 $2\pi/\log(T/2\pi)$ 具有相同的渐近尺度（第三部分习题 11.1(c)）。这说明在渐近平均意义下单位高度内的 Gram 点数与零点数相匹配，但不表示每个具体的 Gram 区间里都恰有一个零点。
+
+\exerciseplot{19.1}{\zhplot{width=.96\linewidth}{19-1}}{$\vartheta(t)/\pi$ 与 Gram 点 $g_{-1},\dots,g_5$。$\vartheta$ 在 $t_0\approx6.29$ 处取极小值 $\approx-3.531$；下降支上 $t\approx3.44$ 处也有 $\vartheta=-\pi$，按定义不计为 Gram 点。相邻 Gram 点的间距随 $t$ 增大而缩小，与 (c) 的估计 $2\pi/\log(t/2\pi)$ 一致。}
 
 \Sol{19.2}{Gram 法则的首次失效}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~19.2 对应单元。
@@ -457,12 +659,16 @@ $Z(g_n)$ & $-1.532$ & $2.340$ & $-1.457$ & $2.845$ & $-0.925$ & $2.938$ & $-1.78
 
 (b) 相邻两个好 Gram 点上 $Z$ 的符号分别为 $(-1)^{k-1}$ 与 $(-1)^k$，相反，所以每个区间 $(g_{k-1},g_k)$（$k=0,\dots,n$）中 $Z$ 至少变号一次，共 $n+1$ 个互不相交的区间，故 $N_0(g_n)\ge n+1$。
 
-(c) 不说明。坏 Gram 点只表示 $Z$ 在该点的符号「不合常规」；这里 $\gamma_{127}\approx282.4651$ 紧挨在 $g_{126}\approx282.4547$ 之后，使 $Z(g_{126})$ 尚未变号而取小负值。数值上 $(g_{125},g_{126})$ 内没有零点，$(g_{126},g_{127})$ 内有两个零点 $\gamma_{127}\approx282.465$、$\gamma_{128}\approx283.211$；把 $[g_{125},g_{127}]$ 作为一个「Gram 块」，块内仍有 $2$ 个零点（Rosser 法则的思路）。寻找时应在块内加密采样寻找变号，最后仍以 Turing 方法确认总数。
+(c) 不说明。坏 Gram 点只表示 $Z$ 在该点的符号“不合常规”；这里 $\gamma_{127}\approx282.4651$ 紧挨在 $g_{126}\approx282.4547$ 之后，使 $Z(g_{126})$ 尚未变号而取小负值。数值上 $(g_{125},g_{126})$ 内没有零点，$(g_{126},g_{127})$ 内有两个零点 $\gamma_{127}\approx282.465$、$\gamma_{128}\approx283.211$；把 $[g_{125},g_{127}]$ 作为一个“Gram 块”，块内仍有 $2$ 个零点（Rosser 法则的思路）。寻找时应在块内加密采样寻找变号，最后仍以 Turing 方法确认总数。
+
+这里的高度约为 $282$，低于 $168\pi$。不能直接在这个 Gram 块上套用正文列出的 Trudgian 常数。可采用适用于低高度的严格计数，或在更高的合适位置完成覆盖这一范围的总数核验，见习题 19.9。
+
+\exerciseplot{19.2}{\includegraphics[width=.96\linewidth]{插图/fig-19-2.pdf}}{第一个坏 Gram 点附近的 $Z(t)$。红点为 $Z(g_n)$，叉号为零点。$Z(g_{126})\approx-0.028$ 的符号不合 Gram 法则，因为 $\gamma_{127}$ 紧随 $g_{126}$ 之后。放大窗中红点与叉号的横坐标相差约 $0.0104$。浅色带为 Gram 块 $[g_{125},g_{127}]$，块内恰有 $\gamma_{127},\gamma_{128}$ 两个零点。}
 
 \Sol{19.3}{$\vartheta(t)$ 渐近展开中的 $\frac1{48t}$}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~19.3 对应单元。
 
-(a) $z-\frac12=-\frac14+\frac{it}2$，$\log z=\log\frac t2+\frac{i\pi}2+\log(1-\frac i{2t})$。将 $\log(1-\frac i{2t})=-\sum_{k=1}^\infty\frac1k(\frac i{2t})^k$ 按奇偶次幂拆分，对实数 $t>0$，其实部只含 $t$ 的偶次逆幂（$=\frac1{8t^2}+O(t^{-4})$），虚部只含奇次逆幂（$=-\frac1{2t}+O(t^{-3})$）。于是
+(a) $z-\frac12=-\frac14+\frac{it}2$，$\log z=\log\frac t2+\frac{i\pi}2+\log(1-\frac i{2t})$。将 $\log(1-\frac i{2t})=-\sum_{k=1}^\infty\frac1k(\frac i{2t})^k$ 按奇偶次幂拆分，取 $t>1/2$ 以保证幂级数绝对收敛。当 $t\to+\infty$ 时，其实部只含 $t$ 的偶次逆幂（$=\frac1{8t^2}+O(t^{-4})$），虚部只含奇次逆幂（$=-\frac1{2t}+O(t^{-3})$）。于是
 \[
 \begin{aligned}
   \Im\Bigl[(z-\tfrac12)\log z\Bigr]
@@ -477,13 +683,14 @@ $Z(g_n)$ & $-1.532$ & $2.340$ & $-1.457$ & $2.845$ & $-0.925$ & $2.938$ & $-1.78
 \]
 若要继续推出三次项 $\frac7{5760t^3}$，须在 Stirling 展开中补入 $-\frac1{360z^3}$ 一项并继续展开（(b) 直接取自正文已知展开式~(\bref{eq:theta_asymp})）。
 
-(b) $t=10$：差值 $\approx0.0020845525$，$\frac1{48t}\approx0.0020833333$，加三次项后 $\approx0.0020845486$；$t=100$：差值 $\approx2.0833455\times10^{-4}$，两近似分别为 $2.0833333\times10^{-4}$ 与 $2.0833455\times10^{-4}$。$t=10$ 时，两项修正与真实差值的绝对差约 $3.9\times10^{-9}$，相对于这个小差值约为 $1.9\times10^{-6}$；若比较的是完整的 $\vartheta(10)\approx-3.067$，相对误差约 $1.3\times10^{-9}$。两种「精度」所指的对象不同。
+(b) $t=10$：差值 $\approx0.0020845525$，$\frac1{48t}\approx0.0020833333$，加三次项后 $\approx0.0020845486$；$t=100$：差值 $\approx2.0833455\times10^{-4}$，两近似分别为 $2.0833333\times10^{-4}$ 与 $2.0833455\times10^{-4}$。$t=10$ 时，两项修正与真实差值的绝对差约 $3.9\times10^{-9}$，相对于这个小差值约为 $1.9\times10^{-6}$；若比较的是完整的 $\vartheta(10)\approx-3.067$，相对误差约 $1.3\times10^{-9}$。两种“精度”所指的对象不同。
 
 \Sol{19.4}{Riemann--Siegel 公式的精度}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~19.4 对应单元。
 
 (a) $p=\frac14+\delta$：$p^2-p-\frac1{16}=-\frac14-\frac\delta2+\delta^2$，分子 $\cos\bigl(2\pi(-\frac14-\frac\delta2+\delta^2)\bigr)=\sin(-\pi\delta+2\pi\delta^2)\approx-\pi\delta$；分母 $\cos(\frac\pi2+2\pi\delta)=-\sin2\pi\delta\approx-2\pi\delta$。比值 $\to\frac12$。$p=\frac34$ 同理（或由 $\Psi(1-p)=\Psi(p)$）。
 
+\Needspace{10\baselineskip}
 (b)
 \begin{center}
 \small
@@ -501,6 +708,7 @@ $5000$ & $28$ & $0.20948$ & $-0.701636$ & $-0.804189$ & $-0.804257$ \\
 (c) 主和的误差分别约为 $0.45$、$0.11$、$0.10$，与 $(2\pi/t)^{1/4}\approx0.50,0.28,0.19$ 同量级（还乘以随 $p$ 变化的因子 $\Psi(p)$），与 $O(t^{-1/4})$ 相容。加入首项修正后误差降到约 $3.3\times10^{-3}$、$1.2\times10^{-4}$、$6.9\times10^{-5}$，比 $t^{-3/4}\approx0.032,0.0056,0.0017$ 还小一个数量级，与 $O(t^{-3/4})$ 相容。这里的顺序是：正文引用的 Riemann--Siegel 余项给出这两个阶，本表的三个样本显示加入首项修正后明显改善，并与之相容；三个样本不能独立确定误差的幂次（误差还随 $p$ 变化）。主和只需 $O(\sqrt t)$ 项（这里 $N_{\mathrm{RS}}$ 仅为 $3$、$12$、$28$），这是该公式的计算优势；与其他方法的精确比较还取决于目标精度与具体实现。
 
 \Sol{19.5}{割线法的收敛}
+{\small\noindent\textbf{对读}\quad 学习笔记第 06 篇末节说明残差很小为何还不能保证根的位置，并改用变号区间核对 $\gamma_1$。\par}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~19.5 对应单元。
 
 (a) $Z(14.13)\approx-0.003746$，$Z(14.14)\approx0.004186$。
@@ -544,6 +752,7 @@ $x=20.5$：$\nu=4$，$B_{\mathrm{triv}}(20.5,10)\approx4.171\times10^{-12}$。�
 因此 $x\to1^+$ 时 $h(x)\sim\frac1{2(x-1)}$。
 
 \Sol{19.7}{常数项与 $\nu(x)$ 的变更点}
+{\small\noindent\textbf{对读}\quad 学习笔记第 25 篇末节分别计算完整反演和有限截断在 32 处的跳跃量。\par}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~19.7 对应单元。
 
 (a) $[8,32)$：$\nu\in\{3,4\}$，$\sum\mu(n)/n=1-\frac12-\frac13=\frac16$（$\mu(4)=0$），$C_\nu=-\frac{\log2}6\approx-0.1155$；$[32,64)$：再加 $-\frac15$，和为 $-\frac1{30}$，$C_\nu=\frac{\log2}{30}\approx0.0231$。
@@ -554,6 +763,9 @@ $x=20.5$：$\nu=4$，$B_{\mathrm{triv}}(20.5,10)\approx4.171\times10^{-12}$。�
 
 两种极限次序的结果不同。固定 $M$，先取左右极限再令 $K\to\infty$，得到的跳跃量为 $-\frac1{10}+\frac15[h(2)-h_M(2)]$。反之，先令 $K\to\infty$，逐点极限等于 $\pi_0(x)$ 减去 $\sum_{n\le\nu(x)}\frac{\mu(n)}n[h(x^{1/n})-h_M(x^{1/n})]$。此时约 $-\frac1{10}$ 的跳跃不再保留，但由于 $x=32$ 时新增 $n=5$ 项，逐点极限仍有一个小跳跃 $+\frac15[h(2)-h_M(2)]$（$M=10$ 时约为 $3.8\times10^{-9}$）。再令 $M\to\infty$，才恢复在 $32$ 处连续的精确公式。
 
+\exerciseplot{19.7}{\zhplot{width=.96\linewidth}{19-7}}{$x=32$ 附近的 $\pi_{60,10}$ 与 $\pi_{500,10}$。$x$ 越过 $32$ 时新增 $n=5$ 一项，两条曲线都有约 $-0.1$ 的人为跳跃（$K=60$ 时约 $-0.103$，$K=500$ 时约 $-0.099$）；精确的 $\pi_0$ 在 $32$ 处连续。增大 $K$ 使曲线在素数 $31$ 处更陡，却不消除这一跳跃。}
+
+\Needspace{16\baselineskip}
 \Sol{19.8}{复现代表算例}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~19.8 对应单元。
 
@@ -569,7 +781,7 @@ $\pi_{K,10}(19)$ & $7.52042$ & $7.50239$ & $7.49294$ & $7.49757$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-（$x=19$ 是素数，目标为中值 $7.5$。）误差并不随 $K$ 单调减小：$x=20.5$ 时 $K=60$ 的误差约 $0.004$，$K=500$ 时反而约 $0.006$；$x=19$ 时 $K=200$ 比 $K=60$ 差。这与正文「不保证每个固定 $x$ 处误差单调减小」一致。
+（$x=19$ 是素数，目标为中值 $7.5$。）误差并不随 $K$ 单调减小：$x=20.5$ 时 $K=60$ 的误差约 $0.004$，$K=500$ 时反而约 $0.006$；$x=19$ 时 $K=200$ 比 $K=60$ 差。这与正文“不保证每个固定 $x$ 处误差单调减小”一致。
 
 (b) $x=20.5$、$K=500$ 时，式~(\bref{eq:pi_explicit_full}) 四个括号和的原始数值分别为：主项和 $\approx7.76772$、零点求和 $\approx-0.36517$、平凡零点求和 $\approx0.02353$、常数和 $\approx-0.11552$；按实际进入 $\pi_{500,10}(20.5)$ 的有符号贡献（第二、三两项带前置减号进入公式），四项依次为
 \begin{center}
@@ -586,12 +798,73 @@ $\pi_{K,10}(19)$ & $7.52042$ & $7.50239$ & $7.49294$ & $7.49757$ \\
 
 (c) 主值对数会把 $\rho\log x/n$ 的虚部折回 $(-\pi,\pi]$，各项算的不是本书指定分支下的值；有限和仍有数值，但已不再是这个截断公式（第三部分习题 13.3(b)）。正确做法是始终以 $\rho\log x/n$ 为 $\Ei$ 的自变量，并按共轭配对取 $2\Re$。
 
-\subsection*{第 20 章}
+例如取 $x=20.5,n=1$，$w=\rho_1\log x$。正确的一对贡献在取整体负号前为 $2\Re\Ei(w)\approx-0.202920$，而 $2\Re\operatorname{li}_{\rm principal}(e^w)\approx4.988770$。两者实部已经不同，配上共轭项也无法补救。
+
+\Sol{19.9}{Turing 方法的一次演算}
+{\small\noindent\textbf{对读}\quad 学习笔记第 16 篇用经认证的变号区间重做计数，说明如何严格排除遗漏。\par}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~19.9 对应单元。
+
+(a) $n(530)=291$，$1+\vartheta(530)/\pi\approx290.6245$。若 $N(530)=291$，则 $S(530)\approx0.375$；若漏了一个零点，$N(530)=292$，则 $S(530)\approx1.375$。$S$ 在这一高度上取这两个值都不反常，单个点的数值无法区分两种情形，所以需要 $S$ 的积分。
+
+(b) 在相邻零点之间 $n(t)$ 是常数，分段积分得
+\begin{center}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$T'$ & $532$ & $533$ & $540$ & $600$ \\
+\midrule
+$I(T')$ & $0.4719$ & $0.3936$ & $-0.0851$ & $0.6130$ \\
+下界 $I(T')+(T'-530)$ & $2.4719$ & $3.3936$ & $9.9149$ & $70.613$ \\
+上界 $2.067+0.059\log T'$ & $2.4373$ & $2.4374$ & $2.4382$ & $2.4444$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+若 $530$ 以下漏了零点，正文的不等式要求 $\int_{530}^{T'}S\ge I(T')+(T'-530)$。$T'=532$ 时下界已略超上界，$T'=533$ 时明显超过，矛盾。若这些输入与积分界均已严格确认，则可推出 $N(530)=n(530)=291$；再结合每个变号区间至少含一个零点，可知高度 $530$ 以下的零点都是临界线上的单零点。这里 $530>168\pi\approx527.8$，满足 Trudgian 上界的适用条件。本题是浮点演算；严格认证还须用区间算术包围变号符号和 $\vartheta$ 的积分（第~\bref{subsec:turing-method}~节）。
+
+(c) 少计 $\gamma_{292}$ 后，$t>\gamma_{292}$ 时 $n(t)$ 小 $1$，$I$ 减少 $(T'-\gamma_{292})$。于是当 $T'>\gamma_{292}$ 时，下界变为
+\[
+  I(T')+(\gamma_{292}-530)<1.03+0.867<2.067<2.067+0.059\log T'.
+\]
+在 $[530,600]$ 上，下界始终不超过上界：$T$ 以上的漏检抵消了 $(T'-T)$ 带来的增量，检验既不能否定也不能确认 $530$ 以下有无遗漏。这正是正文所说“若 $T$ 以上也有漏检，检验不能判定”的情形。对 $530<T'\le\gamma_{292}$，原下界也至多为 $1.03+0.867$。实际工作中可补查变号区间或调整检验区间后重试。
+
+\exerciseplot{19.9}{\includegraphics[width=.98\linewidth]{插图/fig-19-9.pdf}}{左：$n(t)-1-\vartheta(t)/\pi$ 在 $[530,545]$ 上呈锯齿形，在每个已记录的零点处跳升 $1$，其间以斜率 $-\vartheta'(t)/\pi$ 下降。右：$I(T')$（蓝）；若 $530$ 以下漏了零点，下界为 $I(T')+(T'-530)$（红），在 $T'\approx532$ 处已超过 Trudgian 上界（点线）；若 $\gamma_{292}$ 也被漏掉，下界变为绿色虚线，始终低于上界。}
+
+(d) 一对离线零点本身不使 $\zeta(1/2+i\gamma)$ 消失。若同一高度没有临界线零点，$Z(\gamma)\ne0$，轨迹也不到达高度轴。这对零点计入 $N$ 而不计入临界线变号数。若恰有同高度的临界线零点，它也只能解释临界线上的贡献。
+
+关键是把下界与实际积分放在一起看。除去不影响积分的跳跃点，有
+\[
+ I(T')=\int_T^{T'}S(t)\dd t-\int_T^{T'}(N(t)-n(t))\dd t.
+\]
+例如这对零点在 $T$ 以下，右边第二个积分就至少为 $2(T'-T)$。下界加回这部分时，$I(T')$ 本身已相应减小，不能断言把 $T'$ 取得足够大就必有矛盾。若这对零点在 $T$ 以上，则只从越过它们以后才开始少计。
+
+独立总数与找到的变号数不一致，可能源于采样过疏、偶重零点或离线零点。一次检验没有通过，甚至不能单凭这一点断言总数确实有缺口，更不能判定 RH 的真伪。
+
+\Sol{19.10}{有限求值误差、截断误差与后验误差}
+{\small\noindent\textbf{对读}\quad 学习笔记第 28 篇末节估计非平凡零点的截断偏差，第 17 篇区分网格与连续区间的误差。\par}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~19.10 对应单元。
+
+(a) 令 $P_*=\pi_{500,\infty}(x)$，即只把平凡零点项补齐，仍保留前 $500$ 对非平凡零点。逐项加减得
+\[
+ a-\pi_0(x)=(a-P)+(P-P_*)+(P_*-\pi_0(x)).
+\]
+第一项是有限表达式的求值误差，第二项是平凡零点尾项的影响。两者的绝对值之和小于 $5.171\times10^{-12}$。第三项来自非平凡零点的截断，题给的两个界都没有控制它。增加计算位数可以减小第一项，却不会改变固定截断下的第三项。
+
+(b) 不超过 $20.5$ 的素数是 $2,3,5,7,11,13,17,19$，故 $\pi_0(20.5)=8$。直接相减得 $a-8=-0.006173652129$。于是
+\[
+ -0.006173652130\le P-8\le-0.006173652128.
+\]
+补齐平凡零点后，$P_*-8$ 与 $a-8$ 的距离小于 $5.171\times10^{-12}$，偏差仍约为 $-0.006174$。这里先用筛法得到了答案，再量出近似值偏离答案多少，这就是后验比较。更换 $x$ 后各振荡项的相位改变，这个差值不能移作新的误差界。
+
+(c) 在非素数点，$\pi_0(x)=\pi(x)$ 是整数。若有独立证明的总误差界 $|a-\pi_0(x)|<1/2$，则距离 $a$ 最近的整数唯一，且必为 $\pi(x)$。也可以直接检查严格包围区间中是否恰有一个整数。仅凭 (a) 中前两项很小，还不能这样取整。
+
+在已知的素数点 $19$，$\pi_0(19)=\pi(19)-1/2$。设此处的近似值为 $a_{19}$，应先加 $1/2$ 再用同一总误差标准取整。习题 19.8 中的 $7.49757$ 加半后约为 $7.99757$，与 $\pi(19)=8$ 一致。直接把 $7.49757$ 取整会得到 $7$。
+
+\Needspace{10\baselineskip}\subsection*{第 20 章}
 
 \Sol{20.1}{同伦中的零点标记}
-(a) $f_{0.56}(\rho_1)=0.44\rho_1\approx0.22+6.2193i$；$f_{0.56}(-2)=-0.88$。
+(a) $f_{0.8}(\rho_1)=0.2\rho_1\approx0.1+2.8269i$，$f_{0.8}(-2)=-0.4$；图~\bref{fig:zeta_conformal_still} 中 $\alpha=0.56$，标记位于 $0.44\rho_1\approx0.22+6.2193i$ 与 $-0.88$。由 $f_\alpha(\rho)=(1-\alpha)\rho$，标记沿原零点与原点的连线移动，到原点的距离按 $1-\alpha$ 线性缩小，$\alpha=1$ 时到达原点。
 
-(b) $f_\alpha(s)=0\iff\alpha\zeta(s)=-(1-\alpha)s$。$\zeta$ 的零点 $\rho$ 满足它当且仅当 $(1-\alpha)\rho=0$，即只在 $\alpha=1$ 时。所以 $0<\alpha<1$ 时「零点标记」跟踪的是原零点 $\rho$ 在同伦下的像点 $f_\alpha(\rho)=(1-\alpha)\rho\neq0$，并不是在自变量定义域内求得的方程 $f_\alpha(s)=0$ 的根；$f_\alpha$ 自身的零点另有位置，画面没有标出。
+(b) $f_\alpha(s)=0\iff\alpha\zeta(s)=-(1-\alpha)s$。$\zeta$ 的零点 $\rho$ 满足它当且仅当 $(1-\alpha)\rho=0$，即只在 $\alpha=1$ 时。所以 $0<\alpha<1$ 时“零点标记”跟踪的是原零点 $\rho$ 在同伦下的像点 $f_\alpha(\rho)=(1-\alpha)\rho\neq0$，并不是在自变量定义域内求得的方程 $f_\alpha(s)=0$ 的根；$f_\alpha$ 自身的零点另有位置，画面没有标出。
 
 \Sol{20.2}{同伦不是共形的}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~20.2 对应单元。
@@ -603,24 +876,54 @@ $\pi_{K,10}(19)$ & $7.52042$ & $7.50239$ & $7.49294$ & $7.49757$ \\
 (c) 数值上 $f_{1/2}''(\sigma_*)=\zeta''(\sigma_*)/2\approx-1.12691\ne0$。这是数值检查；严格证明需在包含根的小区间上，证明 $\zeta'+1$ 两端异号，并用区间计算或导数界证明 $\zeta''$ 在整个小区间上不为零。于是 $f_{1/2}(s)-f_{1/2}(\sigma_*)\approx\frac12f_{1/2}''(\sigma_*)(s-\sigma_*)^2$，且系数 $\frac12f_{1/2}''(\sigma_*)<0$ 为负实数。在这样的二次临界点，普通共形性失效：
 \begin{itemize}
   \item 对水平网格线 $s=\sigma_*+h$（$h\in\RR$），两条入射半分支（方向角 $0$ 与 $\pi$）经平方并乘以负实数后，都向左折返到实射线 $w\le f_{1/2}(\sigma_*)$；
-  \item 对竖直网格线 $s=\sigma_*+ih$（$h\in\RR$），两条入射半分支（方向角 $\pm\frac\pi2$）都向右折返到实射线 $w\ge f_{1/2}(\sigma_*)$。
+  \item 对竖直网格线，两条半分支的切向均向右。要判断实际曲线是否在实轴上，还要看下一项。
 \end{itemize}
+
+令 $f=f_{1/2}$，记 $\Delta w=f(\sigma_*+ih)-f(\sigma_*)$。由于实轴上的各阶导数为实数，
+\[
+ \Delta w=-\tfrac12 f''(\sigma_*)h^2-\tfrac i6 f^{(3)}(\sigma_*)h^3+O(h^4).
+\]
+数值上 $f^{(3)}(\sigma_*)\approx-3.506789$。取题给及复算所得的导数符号，实部的首项约为 $0.56345h^2$，虚部的首项约为 $0.58446h^3$。将 $h$ 换成 $-h$，实部不变、虚部反号。因此上下两支关于实轴对称，形成向右张开的尖点。若要严格确认三次项非零，还需对三阶导数作区间估计。
 相差 $\frac\pi2$ 的异族入射半分支在像中的方向相差 $\pi$，两条像曲线在像点处共用同一条水平切线、不再保持正交（这只说明切线重合，并不表示两条像曲线本身彼此重合）。这给出同伦并非处处共形的具体数学例子；要在动画中辨认对应的形状，还须核对网格采样与显示截限，画面本身不是证明。
 
+\exerciseplot{20.2}{\includegraphics[width=.96\linewidth]{插图/fig-20-2.pdf}}{左图以临界点为中心，右图以临界值为原点，绘制实际函数的数值像。实线对应水平线，虚线对应竖直线。右图两轴比例不同，便于观察三次项造成的分离。}
+
 \Sol{20.3}{Hardy 轨迹与 Gram 点}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~20.3(c) 对应单元。
+
 (a) $Y(t)=-Z(t)\sin\vartheta(t)$。$Z(t)\neq0$ 时 $Y=0\iff\sin\vartheta(t)=0\iff\vartheta(t)\in\pi\mathbb Z$；在 $t>t_0$ 上这恰是 Gram 点。在 $0\le t<t_0$ 上，$\vartheta$ 从 $0$ 递减到 $\vartheta(t_0)\approx-3.531$，所以 $t=0$ 与 $t\approx3.436$（$\vartheta=-\pi$）处轨迹也与实轴相交，但它们不是通常编号的 Gram 点。此时 $X(g_n)=Z(g_n)\cos(n\pi)=(-1)^nZ(g_n)$。
 
-(b) 在通常编号的 Gram 点处，好 Gram 点 $\iff X(g_n)>0$，即轨迹落在正实半轴上；Gram 法则说「在各 Gram 点处轨迹都落在正实半轴上」，并不涉及 $t<t_0$ 的那两次相交。$g_{126}$ 处 $X=Z(g_{126})\approx-0.0276<0$，轨迹落在原点左侧极近处的负实半轴上。由 $Y'(g_n)=-X(g_n)\vartheta'(g_n)$（因 $\sin\vartheta(g_n)=0$）得 $Y'(g_{126})\approx0.0526>0$，轨迹随 $t$ 增大由下半平面穿到上半平面；紧接着在 $\gamma_{127}$ 经过原点。
+(b) 在通常编号的 Gram 点处，好 Gram 点 $\iff X(g_n)>0$，即轨迹落在正实半轴上；Gram 法则说“在各 Gram 点处轨迹都落在正实半轴上”，并不涉及 $t<t_0$ 的那两次相交。$g_{126}$ 处 $X=Z(g_{126})\approx-0.0276<0$，轨迹落在原点左侧极近处的负实半轴上。由 $Y'(g_n)=-X(g_n)\vartheta'(g_n)$（因 $\sin\vartheta(g_n)=0$）得 $Y'(g_{126})\approx0.0526>0$，轨迹随 $t$ 增大由下半平面穿到上半平面；紧接着在 $\gamma_{127}$ 经过原点。
 
-(c) 轨迹在 $21$ 个不同的参数值 $t\in(0,80]$ 处经过原点（对应 $0<\gamma\le80$ 的 $21$ 个零点，均为单零点且在临界线上）。$\bar N(80)\approx20.54$ 是该高度以内的光滑计数主项，二者之差约 $0.46$ 即 $S(80)+O(1/80)$；在该高度下，$N(T)$ 取整数值而光滑项不取，二者一般不相等。
+\exerciseplot{20.3}{\includegraphics[width=.96\linewidth]{插图/fig-20-3.pdf}}{左图按时间读 $Y(t)$，右图按 $(X,Y)$ 读轨迹，纵坐标均放大 $1000$ 倍。方块标记 $g_{126}$，此时 $Y=0$ 而 $X<0$。稍后到黑点 $\gamma_{127}$ 时，两个坐标才同时为零。}
+
+(c) 轨迹在 $21$ 个参数值 $t\in(0,80]$ 处经过原点，对应 $21$ 个单零点。$1+\vartheta(80)/\pi\approx20.5358$，故 $S(80)\approx21-20.5358=0.464$。正文的 $\bar N(80)=\frac{80}{2\pi}\log\frac{80}{2\pi e}+\frac78\approx20.5357$ 与 $1+\vartheta(80)/\pi$ 只差 $O(1/T)$ 量级（这里约 $8\times10^{-5}$，来自 $\vartheta$ 展开中的 $\frac1{48t}$ 项）。对 $T=100$，$1+\vartheta(100)/\pi\approx29.0024$，故 $S(100)\approx-0.0024$。$S(T)$ 可正可负，记录的是零点相对光滑计数的局部超前或滞后；$N(T)$ 是整数而光滑项不是，二者一般不相等。$T=100$ 处二者几乎相等只是巧合，不表示 $S$ 在那里有什么特殊性质；一般只知道 $S(T)=O(\log T)$（定理~\bref{thm:rvm}）。
 
 \Sol{20.4}{视频 3 中的频率与振幅}
 (a) 式~(\bref{eq:pi_explicit_full}) 中零点项带前置负号。Möbius 第 $n$ 项中 $\rho_1$ 这对共轭零点对 $\pi_0$ 的实际贡献约为
 \[
   -\frac{\mu(n)}n\cdot2\Re\frac{nx^{\rho_1/n}}{\rho_1\log x}=-\mu(n)\,\frac{2x^{1/(2n)}}{|\rho_1|\log x}\cos\Bigl(\frac{\gamma_1}n\log x-\arg\rho_1\Bigr).
 \]
-非负振幅为 $|\mu(n)|\frac{2x^{1/(2n)}}{|\rho_1|\log x}$（$\mu(n)=0$ 时该项不存在），对数频率为 $\gamma_1/n$。不带前置负号的那个式子是「零点和」本身，不是进入 $\pi_0$ 的实际贡献，二者不能混用。
+非负振幅为 $|\mu(n)|\frac{2x^{1/(2n)}}{|\rho_1|\log x}$（$\mu(n)=0$ 时该项不存在），对数角频率为 $\gamma_1/n$。不带前置负号的那个式子是“零点和”本身，不是进入 $\pi_0$ 的实际贡献，二者不能混用。
 
 (b) $x=200$ 处，对同一对零点 $\rho_1,\bar\rho_1$ 的主项振幅，有 $n=1$ 约 $0.37744$，$n=2$ 约 $0.10037$（即约 $0.377$ 与 $0.100$）。$n=2$ 的振幅只有 $x^{1/4}$ 量级且频率减半，在画面尺度下表现为缓慢的小起伏，主要的阶梯刻画来自 $n=1$ 的零点项。这只是单对零点主项振幅的对比，不是全部 $n=1$ 与 $n=2$ 贡献和的严格比较；高阶 $n\ge2$ 项仍是精确公式的一部分，程序照常计入。
+
+\Sol{20.5}{同一个零点的三种几何表现}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~20.5 对应单元。
+
+(a) 第一幅图中横坐标是实部，纵坐标是虚部。$\Re\zeta=0$ 与 $\Im\zeta=0$ 在 $(1/2,\gamma_1)$ 相交。因 $\xi=A\zeta$ 且 $A(\rho_1)\ne0$，换用 $\xi$ 仍在同一点相交，切线方向可以改变。
+
+第二幅图以 $t$ 为横坐标。$Z(t)=e^{i\vartheta(t)}\zeta(1/2+it)$ 为实数，乘上的相位因子不为零，故图像经过 $(\gamma_1,0)$。习题 19.5 的迭代就是在求这个横坐标。
+
+第三幅图把 $w(t)=X(t)+iY(t)=\zeta(1/2+it)$ 放在高度 $t$。到高度轴的距离为 $\sqrt{X^2+Y^2}=|w|=|Z|$，所以空间轨迹经过 $(0,0,\gamma_1)$。沿高度轴投影后，所有这类点都落在同一个原点，静态投影不能单独给出它们的高度或数目。
+
+(b) 写 $\zeta(s)=(s-\rho)^m a(s)$，其中 $a(\rho)\ne0$。令 $u=t-\gamma$，则
+\[
+ w(\gamma+u)=i^m a(\rho)u^m+O(u^{m+1}),\qquad
+ Z(\gamma+u)=c u^m+O(u^{m+1}).
+\]
+这里 $c=e^{i\vartheta(\gamma)}i^m a(\rho)$ 非零，且因 $Z$ 实值而为实数。故奇重时 $Z$ 变号，投影沿相反的两条切向半射线靠近和离开原点。偶重时 $Z$ 不变号，投影从同一切向一侧靠近又退回。两种情况下空间轨迹都到达高度轴。若 $m>1$，投影在该处的速度为零，方向要从第一个非零项读出。
+
+(c) 同号可对应没有零点、一个偶重零点或两个单零点。严格异号由连续性保证至少有一个零点，仍可能有三个单零点或一个三重零点。要证明没有漏计，还须把互不相交的变号区间与独立总数对照，见习题 19.9。
 
 \end{document}

@@ -4,7 +4,7 @@ import BookExamples.S1a_PrimeCount
 import BookExamples.S4a_Xi
 
 /-!
-# 收尾：怎样检查一个形式化证明
+# 收尾：怎样检查一个形式化证明（本书第 22.8 节）
 
 “某定理已经形式化证明”这类说法，至少要检查三件事：
 
@@ -31,8 +31,8 @@ namespace BookExamples.Checking
   primeCounting_100_kernel：[propext, Classical.choice, Quot.sound]
   primeCounting_100_native：[propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
 
-前三条是 Lean 的标准公理（命题外延性、选择公理、商的可靠性），对应普通数学默认使用的公理，
-几乎所有基于 mathlib 的证明都依赖它们。`native_decide` 的证明多出 `Lean.ofReduceBool`：
+第一行所列的三条是 Lean 的标准公理（命题外延性、选择公理、商的可靠性），对应普通数学默认使用的公理，
+各证明实际用到的公理可能不同。`native_decide` 的证明多出 `Lean.ofReduceBool`：
 计算由编译后的程序完成、没有经内核检查，Lean 只是承认它的结果，
 因此要额外信任编译器与运行时。各条公理的详细解释见例题 1（S1a_PrimeCount.lean）的开头。 -/
 
@@ -54,6 +54,11 @@ namespace BookExamples.Checking
 -- 结论 Re s = 1/2 在证明中根本没有用到。
 theorem vacuous (s : ℂ) (h1 : 1 < s.re) (h2 : riemannZeta s = 0) : s.re = 1 / 2 :=
   absurd h2 (riemannZeta_ne_zero_of_one_le_re h1.le)
+
+-- 对读第 22.8.1 节。第一行显示两个前提，第二行的公理列表里却没有它们。
+-- 与例题 8 的等价定理比较，公理相同，陈述的意义却截然不同。
+#check vacuous
+#print axioms vacuous
 
 /-! ## 例三：名字像函数方程、实际几乎平凡的定理
 

@@ -1,0 +1,262 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黎曼猜想知识谱系图 · 交互推导版</title>
+<link rel="stylesheet" href="katex/katex.min.css">
+<script defer src="katex/katex.min.js"></script>
+<script defer src="katex/contrib/auto-render.min.js"></script>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152f42;--sea:#006f69;--line:#d7e1de;--pale:#eef6f3}
+body{margin:0;color:var(--ink);font:16px/1.8 system-ui,sans-serif;height:100vh;height:100dvh;display:flex;flex-direction:column}
+header,nav,#tools{display:flex;align-items:center;gap:8px}
+header{background:var(--ink);color:white;padding:12px 22px;gap:16px}
+strong,h2{font-family:"Songti SC",serif;font-size:22px;letter-spacing:.04em}
+header span{font-size:13px;color:#9de6d9}
+header small{margin-left:auto}header a{color:white;margin-left:10px}
+main{flex:1;display:grid;grid-template-columns:1fr clamp(430px,36vw,650px);min-height:0}
+#wrap{position:relative;background:#f5f7f6;min-width:0;min-height:0;overflow:hidden}
+#map{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
+#map:active{cursor:grabbing}
+.hot,.hotl{cursor:pointer;fill:transparent;stroke:transparent}
+.hot:hover,.hotl:hover,.sel,.hot:focus-visible,.hotl:focus-visible{fill:#ffc42840;stroke:#bc6200;stroke-width:1.6}
+.nb{stroke:var(--sea);stroke-dasharray:4 2;stroke-width:1.5;fill:#1ca88213}
+#tools{position:absolute;left:12px;bottom:12px;box-shadow:0 2px 12px #112b3817;background:white;border-radius:7px;gap:0}
+aside{display:flex;flex-direction:column;min-height:0;min-width:0;border-left:1px solid var(--line)}
+nav{padding:10px 16px;border-bottom:1px solid var(--line);background:#fafbf9}
+button,.link{font:inherit;font-size:14px;background:white;color:var(--sea);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer;text-decoration:none}
+button:hover,.link:hover,.row:hover{background:var(--pale)}
+#wide{margin-left:auto;color:white;background:var(--sea)}
+#panel{overflow:auto;padding:20px clamp(16px,2vw,36px) 56px;overflow-wrap:anywhere;scrollbar-gutter:stable;outline:none}
+.big #wrap{display:none}.big main{display:block}.big aside{height:100%;max-width:930px;margin:auto;border-right:1px solid var(--line)}
+h2{line-height:1.5;margin:6px 0 10px}h3,summary{color:var(--sea);font-weight:650;font-size:16px;margin:20px 0 6px}
+p{margin:8px 0 12px}summary{cursor:pointer}
+small,footer,.meta{font-size:13px;color:#536a76}
+header small{color:#c6dbdf}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{background:var(--pale);color:var(--sea);border-radius:5px;padding:2px 7px}
+.row{display:flex;gap:14px;align-items:center;color:var(--ink);text-decoration:none;padding:10px 4px;border-bottom:1px solid var(--line);line-height:1.55}
+.row i{color:var(--sea);font:14px ui-monospace,monospace}
+.row:after{content:'›';margin-left:auto;color:var(--sea)}
+.block{background:var(--pale);padding:12px 14px;border-radius:8px;margin:10px 0}
+.warn{background:#fff6e6;border-left:3px solid #c47b20;padding:10px 14px}
+.katex-display{overflow:auto;padding:5px 0;margin:.4em 0;text-align:left}
+.katex-display>.katex{text-align:left}
+.katex{font-size:1.1em}
+:not(.katex-display)>.katex{display:inline-block;vertical-align:middle;max-width:100%;overflow-x:auto;padding:2px 0}
+details{border-top:1px solid var(--line);margin-top:16px}
+ol{padding-left:24px}li{margin:10px 0}li::marker,b{color:var(--sea);font-weight:650}
+.refs{display:flex;flex-wrap:wrap;gap:6px}
+footer{margin-top:26px}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);color:white;background:var(--ink);border-radius:8px}
+#msg:not(:empty){padding:7px 14px}
+@media(max-width:850px){
+ main{grid-template-columns:100%;grid-template-rows:36% 64%}
+ header{padding:8px 12px;gap:8px}strong{font-size:17px}header small{font-size:12px}header span{display:none}
+ aside{border-top:1px solid var(--line)}nav{padding:6px 10px;gap:4px}button{padding:5px 8px}
+ #tools{left:4px;bottom:4px;flex-direction:column}#panel{padding-top:12px}h2{font-size:20px}
+}
+</style>
+<header><strong>黎曼猜想知识谱系图</strong><span>交互推导版　/　第 16 章</span><small>A3 下载<a download href="黎曼猜想知识谱系图-A3.pdf">PDF</a><a download href="黎曼猜想知识谱系图-A3.svg">SVG</a></small></header>
+<main>
+<div id="wrap">%%SVG%%
+<div id="tools"><button id="zin" aria-label="放大图形">＋</button><button id="zout" aria-label="缩小图形">−</button><button id="zreset">全图</button></div></div>
+<aside><nav><button id="back">← 返回</button><button id="home">目录</button><button id="share">复制链接</button><button id="wide">展开阅读</button></nav>
+<div id="panel" tabindex="-1"></div></aside>
+</main>
+<div id="msg" role="status"></div>
+<script>
+const DATA = %%DATA%%;
+const PROOF = %%PROOF%%;   // 证明要点：{plain: [...]} 为公开，{salt, iv, iter, ct} 为加密；无则为 null
+let PROOFS = PROOF && PROOF.plain ? PROOF.plain : null;
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function unlock(pw) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64d(PROOF.salt), iterations:PROOF.iter, hash:'SHA-256'},
+    base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64d(PROOF.iv)}, key, b64d(PROOF.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+function lockBox() {
+  if (!PROOF || PROOFS) return '';
+  return `<div id="lock">推导需密码阅读：<input id="pw" type="password" autocomplete="off"><button id="pwgo">解锁</button> <span class="err" id="pwerr"></span></div>`;
+}
+function bindLock() {
+  const b = document.getElementById('pwgo'); if (!b) return;
+  const go = async () => {
+    const pw = document.getElementById('pw').value; if (!pw) return;
+    try { PROOFS = await unlock(pw);
+          render(); }
+    catch (e) { document.getElementById('pwerr').textContent = '密码不对'; }
+  };
+  b.addEventListener('click', go);
+  document.getElementById('pw').addEventListener('keydown', ev => { if (ev.key === 'Enter') go(); });
+}
+const BOXES = %%BOXES%%;
+const VB0 = %%VB%%;
+const svg = document.getElementById('map');
+const NS = 'http://www.w3.org/2000/svg';
+const hot = document.createElementNS(NS, 'g');
+svg.appendChild(hot);
+const rects = {};
+const $ = id=>document.getElementById(id);
+const panel=$('panel'), {nodes,edges,labels}=DATA;
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const pad=i=>String(i+1).padStart(2,'0');
+function target(id,b,title,kind){
+  const r=document.createElementNS(NS,'rect');
+  for(const [i,key] of ['x','y','width','height'].entries()) r.setAttribute(key,b[i]);
+  for(const [key,value] of Object.entries({rx:3,class:kind,role:'button',tabindex:0,'aria-label':title.replaceAll('$','')})) r.setAttribute(key,value);
+  const tip=document.createElementNS(NS,'title');
+  tip.textContent=r.getAttribute('aria-label');
+  r.append(tip);
+  r.onclick=ev=>{if(!moved||ev.detail===0) go(id)};
+  r.onkeydown=ev=>{if(['Enter',' '].includes(ev.key)){ev.preventDefault();go(id)}};
+  hot.append(r);rects[id]=r;
+}
+for(const [k,n] of Object.entries(nodes))target('n-'+k,BOXES[k],n.title,'hot');
+for(const l of labels)target(l.id,l.box,l.title,'hotl');
+
+const row=i=>`<a class="row" href="#R${i+1}"><i>${pad(i)}</i>${esc(edges[i].name)}</a>`;
+const nodeLink=k=>`<a class="link" href="#n-${k}">${esc(nodes[k].title)}</a>`;
+function directory(){
+  return `<div class="meta"><span class="badge">16 个节点</span>34 个公式标注 · 28 条关系</div>
+  <h2>从哪里开始？</h2>
+  <p>点击图中的公式看推导，点击函数框查定义和相邻关系。拖动平移，用滚轮或双指缩放。长公式可左右滑动。</p>
+  <div class="block">初读可沿这条线索追问素数怎样与零点相连。
+    ${[7,11,21,22,0].map(row).join('')}</div>
+  <h3>全部关系</h3>${edges.map((_,i)=>row(i)).join('')}
+  <h3>按对象查找</h3><div class="refs">${Object.keys(nodes).map(nodeLink).join('')}</div>
+  <h3>怎样读图</h3>实线包括书内证明和文献引用。虚线涉及 RH 及其等价表述。§ 表示正文节号。
+  ${Object.values(DATA.状态).map(s=>'<p>'+esc(s)+'</p>').join('')}`;
+}
+function nodePage(k){
+  rects['n-'+k].classList.add('sel');
+  const n=nodes[k], links=[];
+  edges.forEach((e,i)=>{
+    if(e.a!==k&&e.b!==k)return;
+    rects['n-'+(k===e.a?e.b:e.a)].classList.add('nb');
+    links.push(row(i));
+  });
+  return `<div class="meta">正文 ${n.secs.join('、')}</div><h2>${esc(n.title)}</h2><div class="block">${esc(n.def)}</div><p>${esc(n.role)}</p><h3>相关推导 · ${links.length}</h3>${links.join('')}`;
+}
+// 只调整展示的断行，剪贴板保留原式。
+function displayFormula(i,formula){
+  let f=esc(formula);
+  if(i===21||i===22){
+    f=f.replace('-\\lim','\\\\ &{}-\\lim').replace('-\\log','\\\\ &{}-\\log');
+    return '\\begin{aligned}&'+f+'\\end{aligned}';
+  }
+  if(i===13&&formula.length>65)return '\\begin{aligned}&'+f.replace('=','\\\\ &{}=')+'\\end{aligned}';
+  return f;
+}
+function resourceURL(path){
+  if(location.hostname==='lichengtong123.github.io' && path.endsWith('/README.md')){
+    return 'https://github.com/lichengtong123/lichengtong-RH/tree/main/'+path.slice(3,-10);
+  }
+  return path;
+}
+function lesson(i,l){
+  const e=edges[i], p=PROOFS?.[i], d=p?.detail;
+  const group=labels.filter(x=>x.e===i);
+  for(const x of group)rects[x.id].classList.add(l&&x!==l?'nb':'sel');
+  for(const k of [e.a,e.b])rects['n-'+k].classList.add(group.length?'nb':'sel');
+  const parts=d?.steps.slice();
+  if(parts&&l?.id==='L24')parts.push(...parts.splice(0,3));
+  const order=e.formula.map((_,j)=>j);
+  if(group.indexOf(l)===1)order.unshift(order.splice(1,1)[0]);
+  const secs=[...new Set([...(l?.secs||[]),...e.secs])].join('、');
+  const refs=e.sources.map(([text,url])=>url?`<a class="link" target="_blank" rel="noopener" href="${encodeURI(resourceURL(url))}">${esc(text)} ↗</a>`:`<p>${esc(text)}</p>`);
+  return `<div class="meta"><span class="badge">关系 ${pad(i)} / 28</span>正文 ${secs}</div>
+   <h2>${esc(e.name)}</h2>
+   ${l?'<b>'+esc(l.title)+'</b><p>'+esc(l.expl)+'</p>':''}
+   <div class="block">${order.map(j=>`<div>$$${displayFormula(i,e.formula[j])}$$<button data-copy="${j}">复制 LaTeX</button> <small>长式可横滑</small></div>`).join('')}</div>
+   <small>${esc(DATA.状态[e.st])}</small>
+   ${p?`<h3>适用条件</h3>${esc(d.condition)}<p>${esc(d.meaning)}</p>
+   ${p.status?'<p class="warn">'+esc(p.status)+'</p>':''}
+   <details><summary>证明要点</summary><ol>${p.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol></details>
+   <details open class="steps"><summary>分步推导 · ${d.steps.length} 步</summary>
+   ${parts.map(([t,s],j)=>`<section><b>${pad(j)}　${esc(t)}</b><p>${esc(s)}</p></section>`).join('')}
+   </details><p class="warn"><b>容易忽略的地方</b><br>${esc(d.caution)}</p>`:lockBox()}
+   <h3>对照阅读</h3>正文 ${secs} ${i===22?' · 定理 '+DATA.jTheorems.join(' 与附录 I 定理 '):''}
+   <div class="refs">${refs.join('')}</div>
+   <h3>两端的对象</h3><div class="refs">${nodeLink(e.a)}${nodeLink(e.b)}</div>
+   ${d?.before.length?'<h3>回看基础</h3>'+d.before.map(row).join(''):''}
+   ${d?.after.length?'<h3>接着推导</h3>'+d.after.map(row).join(''):''}`;
+}
+let route='',trail=[],restore=0;
+function go(id){if(route===id)panel.scrollTop=0;else location.hash=id}
+function render(){
+  Object.values(rects).forEach(r=>r.classList.remove('sel','nb'));
+  const l=labels.find(x=>x.id===route);
+  const i=l?l.e:/^R\d+$/.test(route)?Number(route.slice(1))-1:-1;
+  const k=route.slice(2);
+  panel.innerHTML=(edges[i]?lesson(i,l):route.startsWith('n-')&&Object.hasOwn(nodes,k)?nodePage(k):directory())+
+    '<footer>《素数计数与黎曼猜想》 · 第 16 章<br>文字与图形采用 CC BY-NC-SA 4.0 许可</footer>';
+  if(window.renderMathInElement)renderMathInElement(panel,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});
+  else $('msg').textContent='公式库加载失败，暂时显示 LaTeX 原文';
+  bindLock();
+  for(const el of panel.querySelectorAll('.katex-display')){
+    el.tabIndex=0;
+    el.title='长公式可左右滑动';
+  }
+  panel.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(edges[i].formula[b.dataset.copy]));
+  panel.focus({preventScroll:true});panel.scrollTop=restore;restore=0;
+  $('back').disabled=!trail.length&&!route;
+}
+let timer;
+async function copy(s){
+  try{await navigator.clipboard.writeText(s);$('msg').textContent='已复制';clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',1800)}
+  catch{prompt('请复制以下内容',s)}
+}
+$('share').onclick=()=>copy(location.href);
+$('home').onclick=()=>go('');
+$('wide').onclick=()=>{$('wide').textContent=document.body.classList.toggle('big')?'返回图谱':'展开阅读'};
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('big'))$('wide').click()});
+$('back').onclick=()=>go(trail.at(-1)?.id||'');
+window.onhashchange=()=>{
+  const id=location.hash.slice(1);
+  if(trail.at(-1)?.id===id)restore=trail.pop().top;
+  else trail.push({id:route,top:panel.scrollTop});
+  route=id;render();
+};
+window.addEventListener('load',()=>{route=location.hash.slice(1);render()});
+let vb = VB0.slice();
+function setVB() { svg.setAttribute('viewBox', vb.join(' ')); }
+function zoom(f, cx, cy) {
+  const nw = Math.min(Math.max(vb[2] * f, VB0[2] / 12), VB0[2] * 1.2), nh = nw * VB0[3] / VB0[2];
+  if (cx === undefined) { cx = vb[0] + vb[2] / 2; cy = vb[1] + vb[3] / 2; }
+  vb = [cx - (cx - vb[0]) * nw / vb[2], cy - (cy - vb[1]) * nh / vb[3], nw, nh]; setVB();
+}
+function toSVG(ev) { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+const wrap = document.getElementById('wrap');
+wrap.addEventListener('wheel', ev => { ev.preventDefault(); const p = toSVG(ev); zoom(ev.deltaY > 0 ? 1.15 : 1 / 1.15, p.x, p.y); }, {passive:false});
+const points=new Map();
+let moved=false,start;
+function pose(){
+  const [a,b=a]=points.values();
+  return {clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)};
+}
+svg.onpointerdown=e=>{
+  if(!points.size){start=[e.clientX,e.clientY];moved=false}
+  else moved=true;
+  points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  e.target.setPointerCapture(e.pointerId);
+};
+svg.onpointermove=e=>{
+  if(!points.has(e.pointerId))return;
+  if(!moved&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<4)return;
+  moved=true;
+  const a=pose(),p=toSVG(a);
+  points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const b=pose();
+  if(a.d&&b.d)zoom(a.d/b.d,p.x,p.y);
+  const q=toSVG(b);vb[0]+=p.x-q.x;vb[1]+=p.y-q.y;setVB();
+};
+svg.onlostpointercapture=svg.onpointerup=svg.onpointercancel=e=>points.delete(e.pointerId);
+$('zin').onclick=()=>zoom(1/1.4);
+$('zout').onclick=()=>zoom(1.4);
+$('zreset').onclick=()=>{vb=VB0.slice();setVB()};
+</script></html>

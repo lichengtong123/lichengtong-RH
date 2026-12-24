@@ -8,3 +8,5 @@
 *.xdv
 *.fls
 *.fdb_latexmk
+# 本地修改备份
+_备份-*/

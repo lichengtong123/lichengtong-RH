@@ -1,0 +1,7 @@
+python-flint 0.9.0
+160 bits: m(600) = 341 ; m(610) = 348
+J in (3433.6, 3433.8); Q > -0.6; U < 2.446
+Turing test passed: 9.4 > 2.446
+224 bits: m(600) = 341 ; m(610) = 348
+J in (3433.6, 3433.8); Q > -0.6; U < 2.446
+Turing test passed: 9.4 > 2.446

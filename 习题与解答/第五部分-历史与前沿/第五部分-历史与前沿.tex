@@ -12,7 +12,25 @@
 \setCJKmonofont[ItalicFont=Songti SC]{Songti SC}
 \usepackage{amsmath,amssymb,mathtools}
 \usepackage{booktabs,array,enumitem,fancyhdr,xcolor}
-\usepackage{listings}
+\usepackage{listings,needspace}
+\usepackage{tikz}
+\newcommand{\go}[1]{\hyperlink{q:#1}{\textcolor[HTML]{185583}{#1}}}
+\newcommand{\video}[2]{\href{https://lichengtong123.github.io/lichengtong-RH/videos/#1.html}{\textcolor[HTML]{185583}{#2}}}
+\newcommand{\leanlink}[2]{\href{https://github.com/lichengtong123/lichengtong-RH/blob/main/\%E5\%91\%BD\%E9\%A2\%98\%E7\%9A\%84\%E5\%BD\%A2\%E5\%BC\%8F\%E5\%8C\%96\%E9\%AA\%8C\%E8\%AF\%81-Lean4/BookExamples/#1.lean}{\textcolor[HTML]{185583}{#2}}}
+\usepackage{graphicx}
+% 图号沿用习题编号，与正文图号分开。
+\newcommand{\exerciseplot}[3]{%
+  \par\addvspace{.8em}\noindent
+  \begin{minipage}{\linewidth}
+    \centering\hypertarget{plot:#1}{}#2\par\smallskip
+    \begin{minipage}{.94\linewidth}\small
+      \textbf{习题图 #1}\quad #3
+    \end{minipage}
+  \end{minipage}\par\addvspace{.65em}}
+% 在图上用正文字体排印中文标注，坐标由绘图程序写入 插图/fig-编号-zh.tex，以图宽为单位。
+\newcommand{\zhplot}[2]{\begingroup
+  \sbox0{\includegraphics[#1]{插图/fig-#2.pdf}}\setlength{\unitlength}{\wd0}%
+  \makebox[\wd0][l]{\rlap{\copy0}\begin{picture}(0,0)\fontsize{7.8}{9.4}\selectfont\input{插图/fig-#2-zh.tex}\end{picture}}\endgroup}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
 \externaldocument[B-]{书稿标签}
@@ -38,14 +56,14 @@
 
 % ---------- 题目、提示、解答的统一格式 ----------
 \newcommand{\Q}[3]{%
-  \par\addvspace{1.1em}\noindent
+  \par\Needspace{6\baselineskip}\addvspace{1.1em}\noindent
   \hypertarget{q:#1}{}\textbf{习题 #1}\quad\textbf{#3}\hfill{\small #2}\par
   \nopagebreak\smallskip}
 \newcommand{\Hint}[1]{%
   \par\addvspace{0.8em}\noindent
   \hypertarget{h:#1}{}\textbf{#1}\quad{\small（\hyperlink{q:#1}{题目}\ $\cdot$\ \hyperlink{s:#1}{解答}）}\quad}
 \newcommand{\Sol}[2]{%
-  \par\addvspace{1.2em}\noindent
+  \par\Needspace{6\baselineskip}\addvspace{1.2em}\noindent
   \hypertarget{s:#1}{}\textbf{习题 #1\quad #2}\hfill{\small（\hyperlink{q:#1}{题目}）}\par
   \nopagebreak\smallskip}
 \newcommand{\toHint}[1]{\hfill{\small\hyperlink{h:#1}{提示}\ $\cdot$\ \hyperlink{s:#1}{解答}}}
@@ -61,7 +79,7 @@
   framerule=0.3pt,rulecolor=\color{gray!60},xleftmargin=1em,xrightmargin=1em,
   breaklines=true,showstringspaces=false}
 
-\newcommand{\versiondate}{2026 年 11 月 13 日（修订）}
+\newcommand{\versiondate}{2026 年 12 月 24 日（增订，22 题，5 幅图）}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small《素数计数与黎曼猜想》参考习题 · 第五部分}
@@ -95,21 +113,31 @@
   \item \textbf{题目、提示、解答分开。}
     建议先独立思考，再看提示，最后对照解答。题目、提示与解答之间可点击题号互相跳转。
   \item \textbf{书内编号。}
-    题中「第~\bref{sec:subconvexity}~节」「式~(\bref{eq:asymmetric_fe_alt})」等编号均自动取自当前书稿；书稿改版后重新编译本文件，编号随之更新。
+    题中“第~\bref{sec:subconvexity}~节”“式~(\bref{eq:asymmetric_fe_alt})”等编号均自动取自当前书稿；书稿改版后先运行同目录的“更新书稿标签”脚本，再编译本文件两遍，编号随之更新。
   \item \textbf{固定题号。}
     每题编号（如 22.3）一经发布不再改动；删去的题号留空，不由新题顶替，新题接续编号。反馈时请注明题号。
   \item \textbf{本部分的性质。}
-    第~\bref{ch:riemann_original_interpretation}~章是 Riemann 原稿的译稿与解读，第~\bref{ch:contemporary_research}~章介绍前沿研究，二者都以前文已证的结果为基础。因此本部题目主要是：对照原稿核算其中的公式与常数，以及用前文工具复算前沿结论中可以初等检验的部分；另有若干子问辨析结论的逻辑强度。前沿定理本身的证明不在练习范围内。
+    第~\bref{ch:riemann_original_interpretation}~章是 Riemann 原稿的译稿与解读，第~\bref{ch:contemporary_research}~章比较传统途径并追踪两条近期证明路线，二者都以前文已证的结果为基础。因此本部题目主要是：对照原稿核算其中的公式与常数，以及用前文工具复算前沿结论中可以初等检验的部分；另有若干子问辨析结论的逻辑强度。第~\bref{ch:contemporary_research}~章中写出完整推导的部分（如第~\bref{sec:von_koch_frontier}~节的单侧判据、两条路线中的演算）也可作为练习；正文标为“引用”的技术结论不在练习范围内。
   \item \textbf{主选与可选。}
-    星级表示完成难度，不等于题目的作用。初读时建议以理解性的子问为主；以下为可选延伸：习题 21.3 的高精度积分与整函数展开的控制，21.4(b) 的尾部修正，21.6 的截断比较，22.3(c) 的尾部估计，22.4(c) 的有限域编程枚举，22.5 的完整统计实验。
+    星级表示完成难度，不等于题目的作用。初读时建议以理解性的子问为主；以下为可选延伸：习题 21.3 的高精度积分与整函数展开的控制，21.4(b) 的尾部修正，21.6 的截断比较，22.3(c) 的尾部估计，22.4(c) 的有限域编程枚举，22.5 的完整统计实验，22.9(e)、22.13(b) 的数值实验。
+  \item \textbf{第 22 章的建议顺序。}
+    建议先读下一页的自学路线。传统途径与统计规律可单独选读，最后用 22.8 与 22.16 核对各类结论的逻辑强度。
   \item \textbf{数值。}
-    参考值用 Python 的 \texttt{mpmath} 计算（浮点，非区间认证）；「$\approx$」表示四舍五入。涉及零点的题使用 \texttt{mpmath.zetazero} 给出的前 $1000$ 个零点。
+    参考值用 Python 的 \texttt{mpmath} 计算（浮点，非区间认证）；“$\approx$”表示四舍五入。涉及零点的题使用 \texttt{mpmath.zetazero} 给出的前 $1000$ 个零点。
 \end{itemize}
 
-本次修订（2026 年 10 月 24 日）依据读者审查意见改正了习题 22.4、22.6、22.8 的题设或解答中的错误，补充了 21.3、21.4、21.5、21.6、22.1、22.3、22.5、22.7 的条件与说明，并为 22.8 增加两个讨论子问；2026 年 11 月 13 日首轮逐题复核后，进一步校订了 21.2、21.3、21.4、21.5、22.1、22.2、22.3、22.5、22.7、22.8 的收敛域、尾部上界、偏差定义、实验说明与逻辑分类。
-
-本部分已完成首轮逐题复核。发现错误或表述不清，请在配套仓库的 Issues 中注明题号与具体位置。
-
+\clearpage
+\section*{自学路线}
+点击蓝色题号可跳到题目。建议先写下自己的判断，遇到困难再看提示，最后对照解答。
+\begin{center}\small
+\begin{tabular}{@{}p{3.1cm}p{6.1cm}p{5.4cm}@{}}
+\toprule 学习目标 & 建议顺序 & 做完后应能回答的问题\\\midrule
+原稿与现代证明 & \go{21.1}、\go{21.2}、\go{21.3}、\go{21.4}、\go{21.5}、\go{21.6} & 从零点乘积到素数计数，哪些步骤需要补证？\\[5pt]
+误差与零点 & \go{22.2}、\go{22.1}、\go{22.9}、\go{22.13} & 单侧界如何排除零点？短区间上能推出什么？\\[5pt]
+两条证明路线 & \go{22.10}、\go{22.14}、\go{22.11}、\go{22.12}、\go{22.15} & 重数怎样增加约束？上下界在哪里矛盾？\\[5pt]
+传统途径与统计 & \go{22.3}、\go{22.4}、\go{22.7}、\go{22.5}、\go{22.6} & 统计规律能决定每个零点的位置吗？\\[5pt]
+核验与阅读 & \go{22.8}、\go{22.16} & 已核验的定理与目标陈述是否一致？\\
+\bottomrule\end{tabular}\end{center}
 \tableofcontents
 
 % ============================================================
@@ -118,13 +146,13 @@
 \addcontentsline{toc}{part}{一、题目}
 % ============================================================
 
-\section*{第 \bref{ch:riemann_original_interpretation} 章\quad Riemann 原稿解读}
+\Needspace{10\baselineskip}\section*{第 \bref{ch:riemann_original_interpretation} 章\quad Riemann 原稿解读}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:riemann_original_interpretation} 章\quad }{}Riemann 原稿解读}
 
 \Q{21.1}{\lvI}{原稿记号的换算}
 \begin{enumerate}
   \item 把原稿的 $\Pi(s-1)$、$\Pi(\frac s2-1)$、$\Pi(\frac s2)$ 换成 $\Gamma$，并验证原稿的 $\xi(t)=\Pi(\frac s2)(s-1)\pi^{-s/2}\zeta(s)$（$s=\frac12+ti$）就是本书的 $\Xi(t)$。
-  \item 对零点 $\rho=\beta+i\gamma$，原稿的根为 $\alpha=(\rho-\frac12)/i$。若存在假想的零点 $\rho=0.6+20i$，求相应的 $\alpha$。原稿所说「根的虚部在 $\frac12i$ 与 $-\frac12i$ 之间」在本书坐标中是什么条件？
+  \item 对零点 $\rho=\beta+i\gamma$，原稿的根为 $\alpha=(\rho-\frac12)/i$。若存在假想的零点 $\rho=0.6+20i$，求相应的 $\alpha$。原稿所说“根的虚部在 $\frac12i$ 与 $-\frac12i$ 之间”在本书坐标中是什么条件？
   \item 原稿常数 $\log\xi(0)$ 对应本书的哪个量？它与本书的 $\log\xi(0)=-\log2$ 是否相同？
 \end{enumerate}
 \toHint{21.1}
@@ -145,7 +173,7 @@
   \]
   其中 $\psi(x)=\sum_{n\ge1}e^{-n^2\pi x}$。
   \item 用数值积分在 $t=0$、$10$、$\gamma_1$ 处计算右端，与 $\Xi(0)\approx0.4971208$、$\Xi(10)\approx0.0379679$ 及 $\Xi(\gamma_1)=0$ 比较。
-  \item 原稿说 $\xi(t)$「按 $t^2$ 的幂展开为极度快速收敛的级数」。由这一表示说明为何只出现 $t^2$ 的幂，以及为何展开对一切 $t$ 收敛。
+  \item 原稿说 $\xi(t)$“按 $t^2$ 的幂展开为极度快速收敛的级数”。由这一表示说明为何只出现 $t^2$ 的幂，以及为何展开对一切 $t$ 收敛。
 \end{enumerate}
 \toHint{21.3}
 
@@ -160,16 +188,16 @@
 
 \Q{21.5}{\lvI}{原稿的非周期项与 Gauss 的观察}
 \begin{enumerate}
-  \item 原稿用 $(-1)^\mu$（$\mu$ 为无平方因子数 $m$ 的素因子个数）写反演。列出 $m\le12$ 的系数，说明它与 Möbius 函数的关系，以及为什么非周期项中没有 $m=4$、却有 $+\frac16\Li(x^{1/6})$。
+  \item 原稿用 $(-1)^\mu$（$\mu$ 为无平方因子数 $m$ 的素因子个数）写反演。列出 $m\le12$ 的系数，说明它与 Möbius 函数的关系，以及为什么非周期项中没有 $m=4$、却有 $+\frac16\li(x^{1/6})$（原稿写作 $\mathrm{Li}$）。
   \item 已知
   \[
     \begin{aligned}
-    &\pi(10^5)=9592,&&\Li(10^5)\approx9628.76,&&R(10^5)\approx9587.43,\\
-    &\pi(10^6)=78498,&&\Li(10^6)\approx78626.50,&&R(10^6)\approx78527.40.
+    &\pi(10^5)=9592,&&\Li(10^5)\approx9628.76,&&\mathcal R(10^5)\approx9587.43,\\
+    &\pi(10^6)=78498,&&\Li(10^6)\approx78626.50,&&\mathcal R(10^6)\approx78527.40.
     \end{aligned}
   \]
-  这里 $\Li$ 是本书的偏移积分 $\li-\li(2)$；$R(x)$ 是标准的 Riemann $R$ 函数，对应原稿的非周期项 $\sum_{m\ge1}\frac{\mu(m)}m\li(x^{1/m})$（原稿的 $\mathrm{Li}$ 即本书的主值 $\li$；数值计算采用等价的绝对收敛 Gram 级数，可调用 \texttt{mpmath.riemannr}）。比较两种近似的误差；$R$ 与精确反演公式中止于 $\nu(x)$ 的有限主项有何不同？
-  \item 原稿说「$F(x)=\Li(x)$ 给出的值稍大」。这一判断在什么意义下正确，在什么意义下不能推广？
+  这里 $\Li$ 是本书的偏移积分 $\li-\li(2)$；$\mathcal R(x)$ 是标准的 Riemann $\mathcal R$ 函数，对应原稿的非周期项 $\sum_{m\ge1}\frac{\mu(m)}m\li(x^{1/m})$（原稿的 $\mathrm{Li}$ 即本书的主值 $\li$；数值计算采用等价的绝对收敛 Gram 级数，可调用 \texttt{mpmath.riemannr}）。比较两种近似的误差；$\mathcal R$ 与精确反演公式中止于 $\nu(x)$ 的有限主项有何不同？
+  \item 原稿说“$F(x)=\Li(x)$ 给出的值稍大”。这一判断在什么意义下正确，在什么意义下不能推广？
 \end{enumerate}
 \toHint{21.5}
 
@@ -177,13 +205,15 @@
 \begin{enumerate}
   \item 对有限个根，证明 $\frac{\dd}{\dd x}\bigl[\li(x^{1/2+i\alpha})+\li(x^{1/2-i\alpha})\bigr]=\dfrac{2x^{-1/2}\cos(\alpha\log x)}{\log x}$（$\alpha$ 实）。为什么这里 $1/\rho$ 的权重消失了？
   \item 原稿按 $|\alpha|$ 递增求和，本书按 $\gamma=\Re\alpha$ 对称截断。设 $|\Im\alpha|<\frac12$，证明 $|\alpha|-\Re\alpha=\dfrac{(\Im\alpha)^2}{|\alpha|+\Re\alpha}$，并说明两种截断只在边界附近相差 $O(\log T)$ 个零点。
-  \item 原稿说改变排序后级数「可以收敛到任意的实数值」。这与第三部分习题 14.3 的哪一点相应？
+  \item 原稿说改变排序后级数“可以收敛到任意的实数值”。这与第三部分习题 14.3 的哪一点相应？
+
+  \item 从解析延拓、零点乘积、求和次序、积分常数和 Möbius 反演五方面，说明把原稿的思路写成现代证明各须核对什么。
 \end{enumerate}
 \toHint{21.6}
 
 % ------------------------------------------------------------
-\section*{第 \bref{ch:contemporary_research} 章\quad 当代前沿研究简介}
-\addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:contemporary_research} 章\quad }{}当代前沿研究简介}
+\Needspace{10\baselineskip}\section*{第 \bref{ch:contemporary_research} 章\quad 黎曼猜想的证明探索与近期进展}
+\addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:contemporary_research} 章\quad }{}黎曼猜想的证明探索与近期进展}
 
 \Q{22.1}{\lvII}{凸性界的指数}
 设 $F(s)=(s-1)\zeta(s)$，$\delta>0$ 固定；Stirling 渐近在 $|t|\to\infty$ 时使用。
@@ -203,6 +233,7 @@ Ingham 估计为 $N(\sigma,T)\ll_\sigma T^{3(1-\sigma)/(2-\sigma)}(\log T)^5$。
 \toHint{22.2}
 
 \Q{22.3}{\lvII}{Li 系数 $\lambda_1$、$\lambda_2$}
+Li 判据在第~\bref{sec:rh_criteria_spectrum}~节只作简述，精确陈述见第~\bref{sec:rh-equivalents-catalog}~节的判据目录。
 \begin{enumerate}
   \item 证明 $|1-1/\rho|=1\iff\Re\rho=\frac12$；写 $1-1/\rho=e^{i\theta_\rho}$，说明 RH 下共轭配对后 $\lambda_n=\sum_{\gamma>0}2(1-\cos n\theta_\rho)\ge0$。
   \item 证明 $\lambda_1=\sum_\rho1/\rho=-b_0$，由第三部分习题 10.3 得 $\lambda_1\approx0.0230957$。
@@ -212,12 +243,12 @@ Ingham 估计为 $N(\sigma,T)\ll_\sigma T^{3(1-\sigma)/(2-\sigma)}(\log T)^5$。
 \toHint{22.3}
 
 \Q{22.4}{\lvI}{有限域上的黎曼猜想：一个具体例子}
-考虑 $\mathbb F_5$ 上的椭圆曲线 $C:\ y^2=x^3+x+1$（亏格 $g=1$）。
+考虑 $\mathbb F_5$ 上的椭圆曲线 $C:\ y^2=x^3+x+1$（亏格 $g=1$）。可对照第~\bref{sec:rh_criteria_spectrum}~节“为什么特别关注有限域”与附录第~\bref{sec:app-stepanov-curve-rh}~节。
 \begin{enumerate}
   \item 计算 $N_1=\#C(\mathbb F_5)$（含无穷远点）。
   \item 对 $g=1$，$P_C(u)=1-au+qu^2=(1-\alpha_1u)(1-\alpha_2u)$，$a=q+1-N_1$。这里 $\alpha_j$ 是 $P_C$ 的倒数根（Frobenius 特征值），$P_C$ 的根是 $u_j=\alpha_j^{-1}$。求 $P_C$ 与 $\alpha_j$，验证 $|\alpha_j|=\sqrt5$、$|u_j|=1/\sqrt5$；令 $u=5^{-s}$，验证相应零点满足 $\Re s=\frac12$。
   \item 由 $N_n=q^n+1-(\alpha_1^n+\alpha_2^n)$ 预测 $N_2=\#C(\mathbb F_{25})$。（选做：编程在 $\mathbb F_{25}$ 中枚举核对。）
-  \item 这个例子中「零点位于临界线」由什么保证？为什么不能照搬到经典 $\zeta$？
+  \item 这个例子中“零点位于临界线”由什么保证？为什么不能照搬到经典 $\zeta$？
 \end{enumerate}
 \toHint{22.4}
 
@@ -225,8 +256,8 @@ Ingham 估计为 $N(\sigma,T)\ll_\sigma T^{3(1-\sigma)/(2-\sigma)}(\log T)^5$。
 对前 $1000$ 个零点，令 $d_n=\frac1{2\pi}\log\frac{\gamma_n}{2\pi}$。
 \begin{enumerate}
   \item 计算归一化相邻间距 $\delta_n=d_n(\gamma_{n+1}-\gamma_n)$（$n=1,\dots,999$）的平均值与最小值。
-  \item 对 $a=0.25,0.5,1$，统计「每个零点平均有多少个更高的零点满足 $d_n(\gamma_m-\gamma_n)<a$」（对 $n=1,\dots,1000$ 平均，$m$ 只取表内的 $n<m\le1000$），与 $\int_0^ag(u)\dd u$（$g(u)=1-(\frac{\sin\pi u}{\pi u})^2$）及独立随机点（Poisson）的预测 $a$ 比较。
-  \item 正文强调「对关联」与「相邻间距」不是同一统计量，且统计规律不约束单个零点的实部。结合 (a)(b) 说明这两点。
+  \item 对 $a=0.25,0.5,1$，统计“每个零点平均有多少个更高的零点满足 $d_n(\gamma_m-\gamma_n)<a$”（对 $n=1,\dots,1000$ 平均，$m$ 只取表内的 $n<m\le1000$），与 $\int_0^ag(u)\dd u$（$g(u)=1-(\frac{\sin\pi u}{\pi u})^2$）及独立随机点（Poisson）的预测 $a$ 比较。
+  \item 正文强调“对关联”与“相邻间距”不是同一统计量，且统计规律不约束单个零点的实部。结合 (a)(b) 说明这两点。
 \end{enumerate}
 \toHint{22.5}
 
@@ -234,39 +265,127 @@ Ingham 估计为 $N(\sigma,T)\ll_\sigma T^{3(1-\sigma)/(2-\sigma)}(\log T)^5$。
 \begin{enumerate}
   \item 利用 $|\zeta(\frac12+it)|=|Z(t)|$，数值计算 $M_1(100)=\frac1{100}\int_0^{100}Z(t)^2\dd t$。
   \item 与 $\log T$ 及更精确的 $\log\frac T{2\pi}+2\gamma_E-1$ 比较。$M_1(T)\sim\log T$ 在 $T=100$ 处为什么还不准？
-  \item 由 $M_1$ 能对「$|\zeta(\frac12+it)|$ 取大值的 $t$ 所占比例」得到什么上界？为什么单靠这一个矩不能确定 $|\zeta|$ 的典型大小或完整分布？
+  \item 由 $M_1$ 能对“$|\zeta(\frac12+it)|$ 取大值的 $t$ 所占比例”得到什么上界？为什么单靠这一个矩不能确定 $|\zeta|$ 的典型大小或完整分布？
 \end{enumerate}
 \toHint{22.6}
 
-\Q{22.7}{\lvI}{算术级数中的素数}
+\Q{22.7}{\lvI}{特征的正交性与算术级数中的素数}
+记 $\psi(x;4,a)=\sum_{n\le x,\,n\equiv a\ (4)}\Lambda(n)$，$\psi(x,\chi)=\sum_{n\le x}\chi(n)\Lambda(n)$，$\pi(x;4,a)$ 为不超过 $x$ 且模 $4$ 余 $a$ 的素数个数。
 \begin{enumerate}
   \item 写出模 $4$ 的两个 Dirichlet 特征，验证正交关系 $\psi(x;4,a)=\frac12\sum_\chi\overline{\chi(a)}\psi(x,\chi)$（$a=1,3$）。
-  \item 已知 $\psi(10^5;4,1)\approx50071.5$，$\psi(10^5;4,3)\approx49969.0$，而 $\pi(10^5;4,1)=4783<\pi(10^5;4,3)=4808$。解释为什么 $\psi$ 与 $\pi$ 的大小关系相反。
+  \item 第~\bref{sec:grh}~节对一般模 $Q$ 使用 $\mathbf 1_{n\equiv1\pmod Q}=\frac1{\varphi(Q)}\sum_{\xi\bmod Q}\xi(n)$。证明这一等式，并取 $Q=5$：写出模 $5$ 的四个特征（$2$ 是模 $5$ 的原根），对 $n=1,2,3,4,5$ 逐一核对。
+  \item （选做）已知 $\psi(10^5;4,1)\approx50071.5$，$\psi(10^5;4,3)\approx49969.0$，而 $\pi(10^5;4,1)=4783<\pi(10^5;4,3)=4808$。解释为什么 $\psi$ 与 $\pi$ 的大小关系相反。（这一 Chebyshev 偏差的讨论已从正文移至配套《传统研究途径补充阅读》。）
 \end{enumerate}
 \toHint{22.7}
 
-\Q{22.8}{\lvI}{各类结果的逻辑强度}
-第~\bref{ch:contemporary_research}~章强调，下列结果「不构成统一的证明进度」。对每一条分几个方面判断（这些方面不是互斥的格子，同一条可以同时属于几类）：结论类型（定理、猜想或模型预测）；所用前提（无条件还是以 RH 为前提）；适用范围（有限高度、渐近还是全称）；来源与发表状态（如预印本）；对经典 RH 的意义。
+\Q{22.8}{\lvII}{各类结果的逻辑强度}
+第~\bref{ch:contemporary_research}~章强调，下列结果“不构成统一的证明进度”。对每一条分几个方面判断（这些方面不是互斥的格子，同一条可以同时属于几类）：结论类型（定理、猜想或模型预测）；所用前提（无条件还是以 RH 为前提）；适用范围（有限高度、渐近还是全称）；来源与发表状态（如预印本）；对经典 RH 的意义。经典 RH 现已有经核验的形式化证明（第~\bref{sec:rh-formal-2026}~节），这里的“意义”指该结果本身能推出什么，不是 RH 现在的状态。
 \begin{enumerate}
   \item Platt--Trudgian：高度 $3\times10^{12}$ 以下的零点全在临界线上；
   \item Pratt 等：临界线上零点的比例超过 $\frac5{12}$；
-  \item Alp\"oge--Furman：预印本 v2 报告单零点且在临界线上的比例下极限超过 $67.25\%$；
+  \item Alp\"oge--Furman 等：2026 年预印本报告，临界线上单零点所占比例的下极限超过 $2/3$（分母按重数计）；
   \item Bourgain：$\zeta(\frac12+it)\ll_\varepsilon|t|^{13/84+\varepsilon}$；
   \item Rodgers--Tao：$\Lambda_{\mathrm{dBN}}\ge0$；
   \item Montgomery 1973 年的原始对关联定理；
   \item Keating--Snaith 的矩预测 $M_k(T)\sim c_k(\log T)^{k^2}$；
-  \item Weil：有限域上曲线的黎曼猜想。
+  \item Weil：有限域上曲线的黎曼猜想；
+  \item 拟黎曼猜想：两份预印本分别报告 $\zeta$ 在 $\Re s>\frac78$、$\Re s>\frac{11}{12}$ 中无零点；
+  \item Guth--Maynard：固定 $\frac{17}{30}<\theta<1$，区间 $(x,x+x^\theta]$ 中素数个数渐近于 $x^\theta/\log x$；
+  \item Alp\"oge 与 Claude 的 Lean 4 材料，及次日 Lean FRO 与 Mathlib Initiative 的联合声明；
+  \item OpenAI 关于 Dedekind $\zeta$ 函数的预印本及其公开代码。
 \end{enumerate}
-再讨论两个问题：(i) 为什么有限域上的几何结构能强制全部零点的位置，而增长界与有限统计只能提供不同类型的约束？请联系本书的函数方程、整函数与显式公式说明。(ii) 若一份形式化证书以若干解析结果为假设，它实际核验了什么，又引用了什么？（不要求运行任何证明助理。）
+\textbf{讨论。}为什么有限域上的几何结构能强制全部零点的位置，而增长界与有限统计只能提供不同类型的约束？请联系本书的函数方程、整函数与显式公式说明。形式化核验另见习题 22.16。
 \toHint{22.8}
 
+\Q{22.9}{\lvIII}{单侧判据的四个步骤}
+沿用第~\bref{sec:von_koch_frontier}~节的命题与证明：固定 $\frac12<\theta<1$，设充分大的 $x$ 都满足 $\psi(x)-x\le Cx^\theta$，令 $g(x)=Cx^\theta+x-\psi(x)\ge0$（已增大 $C$ 覆盖有限区间）。
+\begin{enumerate}
+  \item 对 $\Re s>1$ 证明式~(\bref{eq:rh-one-sided})，并说明最后一项为什么带正号。
+  \item 说明右端在 $s=1$ 处的奇点可去；再由 $(1-2^{1-\sigma})\zeta(\sigma)=\eta(\sigma)=\sum_{n\ge1}(-1)^{n-1}n^{-\sigma}$ 证明 $0<\sigma<1$ 时 $\zeta(\sigma)<0$。由此说明右端在每个实点 $s>\theta$ 附近解析。
+
+  \item 令 $F(s)=\int_1^\infty g(x)x^{-s-1}\dd x$，设其收敛横坐标为 $\sigma_c$。若 $\sigma_c>\theta$，取略大于 $\sigma_c$ 的实数 $a$，求 $(-1)^nF^{(n)}(a)$。利用 (b) 与 Taylor 展开证明积分还能在某个 $a-r<\sigma_c$ 收敛，从而导出矛盾。
+  \item 若 $\rho$（$\Re\rho>\theta$）是 $\zeta$ 的 $k$ 重零点，求右端在 $\rho$ 处的留数。为什么这与积分在 $\Re s>\theta$ 内解析相矛盾？证明第三步为什么必须用到 $g\ge0$？
+  \item 数值上，$2\le x\le10^7$ 时 $(\psi(x)-x)/\sqrt x$ 介于约 $-1.41$ 与 $0.71$ 之间（计入跳跃点左极限，另计区间外的 $2^-$；最低值在 $x=2$ 的左侧，$x\ge1000$ 时下限约 $-0.80$）。这能否代替命题的条件？（可选延伸，参看习题图 22.9。）
+\end{enumerate}
+\toHint{22.9}
+
+\Q{22.10}{\lvI}{惰性素数的权重}
+第~\bref{sec:inert-route}~节用二次特征 $\chi_d$ 挑出惰性素数。
+\begin{enumerate}
+  \item 列出 $p\le50$（$p\ne7$）的 $\chi_7(p)$，指出其中的惰性素数。用附录第~\bref{sec:app-inert}~节的多项式 $X^2-X+2$ 对 $p=3$ 与 $p=11$ 核对。
+  \item 证明正文给出的 $\Lambda(p^j)(1-\chi_d(p^j))$ 的分情形公式，并写出 $n\le30$ 中使 $\Lambda(n)(1-\chi_7(n))\ne0$ 的 $n$ 及其值。
+  \item 正文取 $Q=18480$，$d\equiv9239\pmod Q$。验证 $Q=2^4\cdot3\cdot5\cdot7\cdot11$，$9239\equiv7\pmod{16}$，$9239\equiv-1\pmod{1155}$，从而 $d\equiv3\pmod4$。为什么 $\gcd(9239,Q)=1$ 保证这样的素数 $d$ 有无穷多个？$Q$ 的素因子在 $\mathbb Q(\sqrt{-d})$ 中分裂还是惰性？
+\end{enumerate}
+\toHint{22.10}
+
+\Q{22.11}{\lvII}{整数模型、Gram 行列式与消去主项}
+对照第~\bref{ch:contemporary_research}~章“从次数限制到整数大小限制”及第~\bref{sec:inert-route}~节最后两小节。
+\begin{enumerate}
+  \item 设整数 $A\ne0$，互异素数 $p_1,\dots,p_k$ 都满足 $p_j^m\mid A$。证明 $m\sum_j\log p_j\le\log|A|$。若 $2^2,3^2,5^2$ 都整除 $A$，$|A|$ 至少多大？去掉 $A\ne0$ 会怎样？
+  \item 取 $u=(1,2,2)$，$v=(2,0,1)$。计算 Gram 行列式与 $\sin^2\alpha$；用 Cauchy--Binet 公式把它写成三个 $2\times2$ 子式的平方和，并与 Hadamard 上界 $\|u\|^2\|v\|^2$ 比较。若每个子式都被正整数 $M$ 整除，下界变成什么？
+  \item 由 $nm\operatorname{rem}\le(n-D)h+(3D+n)\mathcal E+2\delta$（$h,\mathcal E,\delta\ge0$，$D/2\le n\le D$）推出 $m\operatorname{rem}\le7\mathcal E+4\delta/D$。为什么不必知道 $h$，却必须知道两边出现的是同一个 $h$？
+\end{enumerate}
+\toHint{22.11}
+
+\Q{22.12}{\lvII}{表格、数位与尺度比较}
+对照第~\bref{sec:digit-route}~节与附录第~\bref{sec:app-digits}~节。
+\begin{enumerate}
+  \item 两行记录为 $(e_1,2,5)$ 与 $(e_2,2,7)$。写出张量 $T$ 的非零位置；追加一列“后两列之和”后，新张量的非零位置是什么？只看各列的总和能否恢复每一行？
+  \item 证明整数矩阵模素数 $q$ 后的秩不超过它在 $\mathbb Q$ 上的秩，并用 $\begin{pmatrix}1&1\\1&1+q\end{pmatrix}$ 说明不等号可以严格。
+  \item 取 $q=3$。分别求 $y=77$ 与 $y=86$ 的第 $2$ 位三进制数字 $\lfloor y/9\rfloor\bmod3$，说明低位进位怎样改变读数。
+  \item 设 $A=\lfloor\sqrt{\log m}\rfloor$，$C\ge\log q$。证明 $q^{m+A}\le q^m\exp(C\sqrt{\log m})$；取 $q=3$，$m=3^{10}$ 核对。
+  \item 第~\bref{sec:digit-route}~节比较 $b=m^\nu$ 与 $C\sqrt{\log m}$。取 $\nu=0.15$，$C=2$，记 $u=\log m$，求 $e^{0.15u}=2\sqrt u$ 的较大的根，并说明证明为什么只需要“充分大时”的比较。
+
+  \item 对照正文中的 P、U、L。若 (e) 给出的尺度门槛只适用于 L，而 U 还要求另一个门槛，该怎样选尺度？
+\end{enumerate}
+\toHint{22.12}
+
+\Q{22.13}{\lvII}{误差界与短区间}
+对照第~\bref{ch:contemporary_research}~章“误差界给出了什么”一小节。
+\begin{enumerate}
+  \item 证明 $\psi(x)-\theta(x)=O(\sqrt x)$，再由正文的部分求和公式说明：$\psi$ 的误差 $O(\sqrt x\log^2x)$ 为什么在 $\pi$ 中变成 $O(\sqrt x\log x)$。
+  \item Schoenfeld 在 RH 下给出显式界：$|\psi(x)-x|<\frac1{8\pi}\sqrt x\log^2x$（$x\ge73.2$），$|\pi(x)-\li(x)|<\frac1{8\pi}\sqrt x\log x$（$x\ge2657$）。分别从上述起点算到 $10^7$，在区间端点及跳跃点的点值、区间内可取的左极限中求两个归一化误差的最大值，与 $1/(8\pi)$ 比较。另比较 $2657$ 的左极限与点值。
+  \item 取 $x=10^6$，$h=10^4$（$=x^{2/3}$）与 $h=10^3$（$=\sqrt x$），计算 $\pi(x+h)-\pi(x)$ 与 $\li(x+h)-\li(x)$。用 (b) 的两端误差界能否保证区间内有素数？对 $h=x^{2/3}$，分别用渐近近似和原来的两端界估算误差小于主项的较大交点。
+\end{enumerate}
+\toHint{22.13}
+
 % ============================================================
+
+\Q{22.14}{\lvII}{重数为什么能提供更多条件}
+设 $P$ 是域上的非零多项式，$\deg P\le D$，互异的 $a_1,\ldots,a_r$ 都至少是 $m$ 重根，$m\ge1$。
+\begin{enumerate}
+\item 证明 $mr\le D$。在特征零的域上，用导数写出一个点所给的 $m$ 个消失条件。为什么在正特征下用整除来表述更稳妥？
+\item 取 $D=11$，有四个指定点。分别要求每点消失一次、两次、三次，哪些情形允许非零解？构造例子。
+\item 把多项式整除换成整数整除。若 Gram 行列式写成整数子式的平方和，且每个子式均被 $M$ 整除，要从中得到下界还缺什么条件？
+\end{enumerate}
+\toHint{22.14}
+
+\Q{22.15}{\lvII}{两条路线的矛盾分别在哪里}
+对照正文图~\bref{fig:routes-rh} 与习题 22.9--22.12。把第~\bref{sec:inert-route}、\bref{sec:digit-route}~节标明引用的结果作为已知。
+\begin{enumerate}
+\item 假设有零点 $\beta+i\gamma$，$\beta=1/2+\Delta$，$\Delta>0$。若一项偏差的尺度为 $X^{\beta-1}$，乘以 $\sqrt X$ 后是什么量级？为什么这还不足以断言总和异常？
+\item 第一条路线中，若原函数与扭转函数在同一点有相同重数的零点，对数导数之差会怎样？排除这种干扰后，取怎样的 $\varepsilon$ 才能针对原零点使用单侧判据？
+\item 第二条路线中，说明 P、U、L 如何给同一张表的增量 $G$ 规定不相容的上下界。若上下界各自在无穷多个尺度成立，是否一定矛盾？
+\item 遮住习题图 22.15 的最后一行，分别说出两条路线在哪里使用了“所有充分大”和“任意大”。
+\end{enumerate}
+\toHint{22.15}
+
+\Q{22.16}{\lvII}{怎样阅读一份形式化核验报告}
+阅读第~\bref{sec:rh-formal-2026}~节。以下是练习用的报告摘记，无须安装软件。
+\begin{enumerate}
+\item 甲说“项目可以重新编译，内核接受了定理 $P\to Q$”。能否据此宣布 $Q$ 已无条件成立？分别说明复现、陈述核对、公理检查与同行评议回答什么问题。
+\item 乙给出证明“若 $\Re s>1$ 且 $\zeta(s)=0$，则 $\Re s=1/2$”。解释它为何可以通过检查，又为何不能证明 RH。若对任意满足条件的函数作全称陈述，还需核对什么？
+\item 有报告以 $(s-1)\zeta_K(s)$ 表述结论。为什么在开临界带内乘上 $s-1$ 不改变零点重数？取 $K=\mathbb Q$ 后还须检查哪一步？
+\item 对照习题 22.8(k)(l)，列出两组材料各自的核验范围。能否把一组材料的独立核验结论直接移用于另一组？
+\end{enumerate}
+\toHint{22.16}
+
 \newpage
 \part*{二、提示}
 \addcontentsline{toc}{part}{二、提示}
 % ============================================================
 
-\subsection*{第 21 章}
+\Needspace{10\baselineskip}\subsection*{第 21 章}
 \Hint{21.1}(a) $\Pi(z)=\Gamma(z+1)$，$\Pi(\frac s2)=\frac s2\Gamma(\frac s2)$。(b) $\alpha=\gamma-i(\beta-\frac12)$。(c) 原稿的 $\xi$ 以 $t$ 为变量，$t=0$ 对应 $s=\frac12$。
 
 \Hint{21.2}(b) $-2\pi in$ 的主辐角为 $-\frac\pi2$。(c) $i^{s-1}+(-i)^{s-1}=2\cos\frac{\pi(s-1)}2=2\sin\frac{\pi s}2$；再用余元公式。
@@ -279,7 +398,9 @@ Ingham 估计为 $N(\sigma,T)\ll_\sigma T^{3(1-\sigma)/(2-\sigma)}(\log T)^5$。
 
 \Hint{21.6}(a) $\frac{\dd}{\dd x}\li(x^\rho)=\frac{x^{\rho-1}}{\log x}$。(b) $|\alpha|^2-(\Re\alpha)^2=(\Im\alpha)^2$；再用引理~\bref{lem:zero-local}。
 
-\subsection*{第 22 章}
+(d) 试从最后的计数函数倒推，逐步追问每个等号的依据。
+
+\Needspace{10\baselineskip}\subsection*{第 22 章}
 \Hint{22.1}(c) $\sigma=\frac12$ 是 $-\delta$ 与 $1+\delta$ 的中点。
 
 \Hint{22.2}(b) 比较 $T^{3(1-\sigma_0)/(2-\sigma_0)}(\log T)^5$ 与 $N(T)\asymp T\log T$。
@@ -292,17 +413,35 @@ Ingham 估计为 $N(\sigma,T)\ll_\sigma T^{3(1-\sigma)/(2-\sigma)}(\log T)^5$。
 
 \Hint{22.6}(a) 用 \texttt{mpmath.siegelz} 分段求积。(b) $\int_0^T|\zeta(\frac12+it)|^2\dd t=T\log\frac T{2\pi}+(2\gamma_E-1)T+O(T^{1/2+\varepsilon})$。
 
-\Hint{22.7}(b) 奇素数的平方都 $\equiv1\pmod4$。
+\Hint{22.7}(b) 若 $n$ 可逆且 $n\not\equiv1$，取一个 $\xi_1(n)\ne1$ 的特征，把求和中的每个 $\xi$ 换成 $\xi_1\xi$。(c) 奇素数的平方都 $\equiv1\pmod4$。
 
-\Hint{22.8}对照第~\bref{ch:contemporary_research}~章引言末段列出的几类结果，但不要求每条只归一类。(d) 注意 RH $\Rightarrow$ Lindelöf。(ii) 参看第~\bref{ch:contemporary_research}~章关于形式化核验的一节。
+\Hint{22.8}对照第~\bref{ch:contemporary_research}~章的传统途径比较表与章末文献表，但不要求每条只归一类。(d) 注意 RH $\Rightarrow$ Lindelöf。(j) 对照第~\bref{ch:contemporary_research}~章“误差界给出了什么”中短区间的例子。另见习题 22.16。
 
+\Hint{22.9}(a) $\int_n^\infty x^{-s-1}\dd x=n^{-s}/s$。(b) $\zeta'/\zeta=-\frac1{s-1}+O(1)$，$\frac1s=1-(s-1)+\cdots$。(c) 解析函数非负系数的 Taylor 展开（Landau 型论证）。
+
+\Hint{22.10}(a) 模 $7$ 的非零平方剩余为 $1,2,4$。(b) $\chi_d$ 完全乘法：$\chi_d(p^j)=\chi_d(p)^j$。(c) Dirichlet 定理；附录第~\bref{sec:app-inert}~节证明 $\bigl(\frac{-d}p\bigr)=\bigl(\frac pd\bigr)$，$p=2$ 看 $d\bmod8$。
+
+\Hint{22.11}(b) $\langle u,v\rangle=4$；子式取自 $3\times2$ 矩阵 $(u\ v)$。(c) 舍去非正的第一项后除以 $n$，用 $3D/n\le6$。
+
+\Hint{22.12}(b) 模 $q$ 下非零的 $r$ 阶子式，其整数值也非零。(c) $77=72+5$，$86=72+14$。(e) 牛顿法或二分法，初值取 $u=13$。
+
+(f) 先固定常数，再取两个门槛的最大值。
+
+\Hint{22.13}(a) $\psi(x)-\theta(x)=\sum_{k\ge2}\theta(x^{1/k})$，只有 $k\le\log_2x$ 的项非零。(b) 从 $2657$ 起算时不计 $2657^-$。(c) 先分别写出两个端点的误差，再令 $x=10^k$ 数值求根。
 % ============================================================
+
+\Hint{22.14}互异根的一次因子两两互素。在模 $p$ 的域中，试对 $X^p$ 求普通导数。平方和要有正下界，先排除全零。
+
+\Hint{22.15}(a) 先算指数。(b) 比较两个对数导数的留数。(c) 固定度量和常数后才选尺度。试把两组尺度分别取成偶数与奇数。
+
+\Hint{22.16}把目标写在纸上，圈出量词与所有前提。检查前提能否满足，再查结论是否覆盖整个目标范围。可对读配套 Lean 栏目的 S4b 和 S5。
+
 \newpage
 \part*{三、解答}
 \addcontentsline{toc}{part}{三、解答}
 % ============================================================
 
-\subsection*{第 21 章}
+\Needspace{10\baselineskip}\subsection*{第 21 章}
 
 \Sol{21.1}{原稿记号的换算}
 (a) $\Pi(s-1)=\Gamma(s)$，$\Pi(\frac s2-1)=\Gamma(\frac s2)$，$\Pi(\frac s2)=\Gamma(\frac s2+1)=\frac s2\Gamma(\frac s2)$。于是
@@ -325,7 +464,7 @@ $\Pi(\frac s2)(s-1)\pi^{-s/2}\zeta(s)=\frac12s(s-1)\pi^{-s/2}\Gamma(\frac s2)\ze
 $2\sin(\pi s)\Gamma(s)\zeta(s)=2(2\pi)^s\sin\frac{\pi s}2\,\zeta(1-s)$，即
 $\zeta(s)=\dfrac{(2\pi)^s\zeta(1-s)}{2\cos(\pi s/2)\Gamma(s)}$。由余元公式 $\Gamma(s)\Gamma(1-s)=\frac{\pi}{2\sin(\pi s/2)\cos(\pi s/2)}$，
 $\frac1{2\cos(\pi s/2)\Gamma(s)}=\frac{\sin(\pi s/2)\Gamma(1-s)}{\pi}$，得
-$\zeta(s)=2^s\pi^{s-1}\sin\frac{\pi s}2\Gamma(1-s)\zeta(1-s)$，即式~(\bref{eq:asymmetric_fe_alt})。以上先在 $\Re s<0$ 且避开 $\sin$、$\cos$、$\Gamma$ 因子的零点与极点处约分，再按亚纯恒等式推广到全平面；「全平面」并不表示每个因子在每一点都有限。
+$\zeta(s)=2^s\pi^{s-1}\sin\frac{\pi s}2\Gamma(1-s)\zeta(1-s)$，即式~(\bref{eq:asymmetric_fe_alt})。以上先在 $\Re s<0$ 且避开 $\sin$、$\cos$、$\Gamma$ 因子的零点与极点处约分，再按亚纯恒等式推广到全平面；“全平面”并不表示每个因子在每一点都有限。
 
 \Sol{21.3}{原稿的 $\xi(t)$ 积分表示}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~21.3 对应单元。
@@ -369,16 +508,20 @@ $1000$ & $0.0055952$ & $0.0057752$ \\
 \]
 $J_0$ 完整公式中的常数是 $-\log2$，不是 $\Delta$；$\Delta$ 是从以 $s=\frac12$ 为基点的因子换到以 $s=0$ 为基点的因子时产生的归一化差。若保留旧基点的常数 $\log\xi(\frac12)$ 而漏掉 $\Delta$，$J_0$ 的公式就差一个固定常数 $\Delta$；经有限 Möbius 反演，$\pi_0$ 的公式差 $\Delta\sum_{n\le\nu(x)}\mu(n)/n$。以误用公式减正确公式为差值，上述差均取负号；$\pi_0$ 的偏差只在 $\nu(x)$ 固定的区间内为常数，且不随所取零点个数改变，增加零点无法消除它。显式公式是恒等式，常数必须精确，而不是可调的拟合参数；所以不能因为它小就略去。这里取对数时要沿用书中的分支与共轭配对约定，不能用逐项任意的主值对数代替无穷乘积的解析对数。
 
+本题比较的是乘积的两种归一化。若从导数反求 $J_0$，还要确定积分常数。这个常数为何恰为 $-\log 2$，见附录~\bref{app:J-constant} 及第三部分习题 14.8。
+
 \Sol{21.5}{原稿的非周期项与 Gauss 的观察}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~21.5 对应单元。
 
 (a) $m=1,\dots,12$ 的 $\mu(m)$ 依次为 $1,-1,-1,0,-1,1,-1,0,0,1,-1,0$。对无平方因子 $m$，$\mu(m)=(-1)^{\omega(m)}$，正是原稿的 $(-1)^\mu$；有平方因子的 $m$（$4,8,9,12$）不出现。$6=2\cdot3$ 有两个素因子，系数为 $+\frac16$。
 
-(b) $x=10^5$：$\Li-\pi\approx36.8$，$R-\pi\approx-4.6$；$x=10^6$：$\Li-\pi\approx128.5$，$R-\pi\approx29.4$。$R$ 吸收了 $-\frac12\li(\sqrt x)$ 等缓变项，误差明显更小；剩余部分并非单独的零点贡献，还包括 $R$ 与有限主项之差及常数、积分修正。
+(b) $x=10^5$：$\Li-\pi\approx36.8$，$\mathcal R-\pi\approx-4.6$；$x=10^6$：$\Li-\pi\approx128.5$，$\mathcal R-\pi\approx29.4$。$\mathcal R$ 吸收了 $-\frac12\li(\sqrt x)$ 等缓变项，误差明显更小；剩余部分并非单独的零点贡献，还包括 $\mathcal R$ 与有限主项之差及常数、积分修正。
 
-本题数值采用绝对收敛的 Gram 级数 $R(x)=1+\sum_{k\ge1}(\log x)^k/[k\,k!\,\zeta(k+1)]$。原稿的无穷 Möbius 表达需要另行说明收敛方式，不可任意重排。精确反演公式~(\bref{eq:explicit_pi}) 中的主项则止于 $\nu(x)=\lfloor\log_2x\rfloor$。二者数值接近但不相同：$x=10^5$ 时 $R\approx9587.4317$，有限主项 $\approx9587.4965$；$x=10^6$ 时分别约为 $78527.3994$ 与 $78527.3466$。
+本题数值采用绝对收敛的 Gram 级数 $\mathcal R(x)=1+\sum_{k\ge1}(\log x)^k/[k\,k!\,\zeta(k+1)]$。原稿的无穷 Möbius 表达需要另行说明收敛方式，不可任意重排。精确反演公式~(\bref{eq:explicit_pi}) 中的主项则止于 $\nu(x)=\lfloor\log_2x\rfloor$。二者数值接近但不相同：$x=10^5$ 时 $\mathcal R\approx9587.4317$，有限主项 $\approx9587.4965$；$x=10^6$ 时分别约为 $78527.3994$ 与 $78527.3466$。
 
-(c) 在 Gauss 等人比较过的较大取样点上（以及远超此范围的现代计算中）确有 $\pi(x)<\li(x)$；这是原稿所说的 $\mathrm{Li}$，即本书的主值 $\li$。偏差的一个系统来源是 $\frac12\li(\sqrt x)$，但它不单独决定每个取样点的符号。这不是对一切 $x$ 的断言：Littlewood 证明 $\pi(x)-\li(x)$ 无穷多次变号（这一定理不依赖 RH），所以「稍大」不能推广为对所有充分大 $x$ 成立的结论（第三部分习题 14.5）。
+(c) 在 Gauss 等人比较过的较大取样点上（以及远超此范围的现代计算中）确有 $\pi(x)<\li(x)$；这是原稿所说的 $\mathrm{Li}$，即本书的主值 $\li$。偏差的一个系统来源是 $\frac12\li(\sqrt x)$，但它不单独决定每个取样点的符号。这不是对一切 $x$ 的断言：Littlewood 证明 $\pi(x)-\li(x)$ 无穷多次变号（这一定理不依赖 RH），所以“稍大”不能推广为对所有充分大 $x$ 成立的结论（第三部分习题 14.5）。
+
+\exerciseplot{21.5}{\includegraphics[width=.96\linewidth]{插图/fig-21-5.pdf}}{$100\le x\le10^6$ 中 $\Li(x)-\pi(x)$（蓝）与 $\mathcal R(x)-\pi(x)$（红），横轴取对数。虚线 $\frac12\li(\sqrt x)$ 大致跟随蓝线的中轴：$\Li$ 的系统偏高主要来自这一项，$\mathcal R$ 已把它扣除，剩余起伏还涉及零点项、有限主项与 $\mathcal R$ 的差别、常数及积分修正。}
 
 \Sol{21.6}{密度中的周期项与求和次序}
 (a) $\li(x^\rho)=\Ei(\rho\log x)$，$\frac{\dd}{\dd x}\Ei(\rho\log x)=\frac{e^{\rho\log x}}{\rho\log x}\cdot\frac\rho x=\frac{x^{\rho-1}}{\log x}$。$\rho=\frac12\pm i\alpha$ 两项相加：$\frac{x^{-1/2}(x^{i\alpha}+x^{-i\alpha})}{\log x}=\frac{2x^{-1/2}\cos(\alpha\log x)}{\log x}$。由 $\Ei'(w)=e^w/w$ 与 $w=\rho\log x$，链式法则带来的因子 $\rho$ 与 $w$ 中的 $\rho$ 精确相消；这里不用任何大参数渐近。所以当 $\alpha$ 为实数（这对零点在临界线上）时，密度中每对零点的权重相同；一般 $\beta\ne\frac12$ 时模长还有不同的 $x^{\beta-1}$ 因子。计数中的 $1/|\rho|$ 只是 $\li(x^\rho)$ 渐近主项的尺度，不是完整函数的精确外部权重。
@@ -389,7 +532,16 @@ $J_0$ 完整公式中的常数是 $-\log2$，不是 $\Delta$；$\Delta$ 是从�
 
 (c) 第三部分习题 14.3(a) 证明的是 $\sum|x^\rho/\rho|$ 发散。Riemann 重排定理说：若某个实级数收敛但不绝对收敛，重排可以把它的和改成任意实数。这解释了为什么求和次序必须固定，所以本书把对称高度截断作为显式公式的一部分。但要严格证明原稿这句话，还须对所讨论的具体实级数逐一核实重排定理的条件；关于计数级数的结论也不能自动转移到它的导数级数上。这里只把原稿的陈述与本书已严格建立的范围并列说明。
 
-\subsection*{第 22 章}
+(d) 可以把原稿与现代证明按以下五个问题对读。
+\begin{enumerate}
+\item 原级数只在 $\Re s>1$ 绝对收敛。移到临界带前，须构造亚纯延拓并交代 $s=1$ 的极点怎样处理。
+\item 知道全部零点还不能直接写出函数。例如乘以 $e^{as+b}$ 不改变零点。须对 $\xi$ 使用增长估计和整函数分解，再用对称性和基点值确定剩余因子。
+\item 零点项不能任意重排。先按 $|\Im\rho|\le T$ 截断，按重数计入共轭项，再按证明所允许的方式令 $T$ 趋于无穷。配对本身并不证明极限存在。
+\item 对数导数丢掉了常数。恢复 $J_0$ 时须固定分支并用边界条件确定 $-\log 2$，不能从图形吻合反推常数，见附录~\bref{app:J-constant}。
+\item 最后用 $\pi_0(x)=\sum_{n\le\lfloor\log_2x\rfloor}\mu(n)J_0(x^{1/n})/n$。超过上限时 $x^{1/n}<2$，故和式有限。在素数幂处左右极限分别满足反演，取平均即得半权约定。
+\end{enumerate}
+
+\Needspace{10\baselineskip}\subsection*{第 22 章}
 
 \Sol{22.1}{凸性界的指数}
 (a) $|\zeta(1+\delta+it)|\le\zeta(1+\delta)$，$|s-1|\le\delta+|t|$，故 $|F|\ll_\delta|t|+2$。
@@ -404,6 +556,7 @@ $J_0$ 完整公式中的常数是 $-\log2$，不是 $\Delta$；$\Delta$ 是从�
 (b) $\frac{N(\sigma_0,T)}{N(T)}\ll T^{\frac{3(1-\sigma_0)}{2-\sigma_0}-1}(\log T)^4\to0$（指数为负）：实部大于这个固定 $\sigma_0$ 的零点所占比例趋于零。不能再让 $\sigma_0$ 不加控制地趋于 $\frac12$，从而断言全部离线零点都只占零比例。上界本身仍随 $T$ 增长，不排除无穷多个离线零点；RH 要求 $N(\sigma_0,T)=0$。
 
 \Sol{22.3}{Li 系数 $\lambda_1$、$\lambda_2$}
+{\small\noindent\textbf{对读}\quad 学习笔记第 10 篇第 5 节直接算出 $\lambda_1$ 并估计零点表的尾项，第 7 节证明全部系数非负可推出 RH。\par}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~22.3 对应单元。
 
 (a) $|1-1/\rho|=|\rho-1|/|\rho|=1\iff\rho$ 到 $0$ 与到 $1$ 等距 $\iff\Re\rho=\frac12$。RH 下 $1-1/\bar\rho=\overline{e^{i\theta_\rho}}=e^{-i\theta_\rho}$，一对共轭零点贡献 $(1-e^{in\theta})+(1-e^{-in\theta})=2(1-\cos n\theta)\ge0$。
@@ -415,6 +568,7 @@ $J_0$ 完整公式中的常数是 $-\log2$，不是 $\Delta$；$\Delta$ 是从�
 (d) 判据要求对一切 $n$ 成立；有限多个系数为正不能覆盖其余的 $n$。离线零点在哪个 $n$ 开始显现，取决于它的具体位置及其他项，无法预先断定。Li 系数涉及全部零点，有限高度验证只涉及一定高度以下的零点：二者都是有限检验，但检验的对象不同。
 
 \Sol{22.4}{有限域上的黎曼猜想：一个具体例子}
+{\small\noindent\textbf{对读}\quad 学习笔记第 15 篇第 3.1 节从曲线的分子零点解释平方根尺度。\par}
 (a) 先核对曲线光滑：短 Weierstrass 型 $y^2=x^3+ax+b$ 的判别式 $-16(4a^3+27b^2)$，此处为 $-16\cdot31\equiv4\pmod5$，不为零。$x=0,1,2,3,4$ 时 $x^3+x+1\equiv1,3,1,1,4\pmod5$；$3$ 不是平方数，其余各给 $2$ 个 $y$。仿射点 $8$ 个，加无穷远点，$N_1=9$。
 
 (b) $a=5+1-9=-3$，$P_C(u)=1+3u+5u^2$。$\alpha_{1,2}=\frac{-3\pm i\sqrt{11}}2$（满足 $\alpha_1+\alpha_2=-3$，$\alpha_1\alpha_2=5$），$|\alpha_j|^2=\frac{9+11}4=5$。$P_C$ 的根是倒数根的倒数 $u_j=\alpha_j^{-1}=\frac{-3\mp i\sqrt{11}}{10}$，$|u_j|=5^{-1/2}$；$|5^{-s}|=5^{-\Re s}$，故 $\Re s=\frac12$。
@@ -424,10 +578,12 @@ $J_0$ 完整公式中的常数是 $-\log2$，不是 $\Delta$；$\Delta$ 是从�
 (d) 本例是一个二次多项式，可以直接算出 $|\alpha_j|=\sqrt5$，这与椭圆曲线的 Hasse 界 $|a|\le2\sqrt q$ 一致（$|{-3}|\le2\sqrt5$）。一般的结构解释来自曲线的几何：$\alpha_j$ 是 Frobenius 在相应上同调上的特征值，其模长由 Weil 定理强制为 $\sqrt q$；理解本例不需要先掌握上同调。经典 $\zeta$ 不是某条有限域曲线的 zeta 函数，没有现成的空间与 Frobenius 作用可以照搬。
 
 \Sol{22.5}{零点的对关联：数值实验}
+{\small\noindent\textbf{对读}\quad 学习笔记第 15 篇第 4 节说明统计上的吻合为何不能当作 RH 的证明。\par}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~22.5 对应单元。
 
 (a) 共 $999$ 个间距，平均值 $\approx0.999$（归一化使平均间距约为 $1$）；最小值 $\approx0.138$。
 
+\Needspace{10\baselineskip}
 (b)
 \begin{center}
 \small
@@ -441,11 +597,15 @@ $1$ & $0.553$ & $0.549$ & $1$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-小距离处远少于 Poisson 预测，呈现「排斥」，与 $g(u)\approx\frac{\pi^2u^2}3$（$u\to0$）的趋势一致；$a=1$ 时与 $\int_0^1g$ 很接近。三档的有序对数目分别为 $7$、$73$、$553$，除以 $1000$ 即表中数值。这里只计正向差，与半侧积分对应，不乘 $2$。低处零点个数少、局部密度变化大，靠近最高样本处窗外的伙伴不可见，小 $a$ 的计数又只有几个到几十个对；所以这只是探索性的比较，不附带置信结论。Odlyzko 的高处数据吻合得好得多。
+小距离处远少于 Poisson 预测，呈现“排斥”，与 $g(u)\approx\frac{\pi^2u^2}3$（$u\to0$）的趋势一致；$a=1$ 时与 $\int_0^1g$ 很接近。三档的有序对数目分别为 $7$、$73$、$553$，除以 $1000$ 即表中数值。这里只计正向差，与半侧积分对应，不乘 $2$。低处零点个数少、局部密度变化大，靠近最高样本处窗外的伙伴不可见，小 $a$ 的计数又只有几个到几十个对；所以这只是探索性的比较，不附带置信结论。Odlyzko 的高处数据吻合得好得多。
 
 (c) (a) 研究排序后相邻零点的距离；(b) 统计所有零点对，二者描述不同的分布。这些统计公式只使用纵坐标 $\gamma$：在纵坐标数据不变时，单独改变某些零点的实部不会改变这些统计量。所以这类纵坐标实验不能单独证明 RH，也不约束单个零点的实部。这并不是说真实零点的统计与实部在所有理论关系中都无关，也不是说增加或改变零点不会影响统计。
 
+\exerciseplot{22.5}{\includegraphics[width=.96\linewidth]{插图/fig-22-5.pdf}}{前 $1000$ 个零点的对关联累计计数（每个零点平均拥有的更高伙伴数，蓝色阶梯）与 $\int_0^ag(u)\dd u$（红）及 Poisson 预测 $a$（虚线）的比较。竖线标出 (b) 的三档 $a$。小 $a$ 处的排斥清晰可见；$a$ 较大时样本顶端缺少窗外伙伴，计数略低。}
+
 \Sol{22.6}{二阶矩 $M_1(T)$}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~22.6(a) 对应单元。
+
 (a) $M_1(100)\approx2.956$。
 
 (b) $\log100\approx4.605$，而 $\log\frac{100}{2\pi}+2\gamma_E-1\approx2.922$，后者与数值相近。主项 $\log T$ 与次项 $-\log2\pi+2\gamma_E-1\approx-1.68$ 在 $T=100$ 处同量级，所以 $M_1\sim\log T$ 只描述 $T\to\infty$ 的首阶行为。
@@ -454,23 +614,31 @@ $1$ & $0.553$ & $0.549$ & $1$ \\
 \[
   \frac1T\,\mathrm{meas}\bigl\{0\le t\le T:\ |\zeta(\tfrac12+it)|\ge A\bigr\}\le\frac{M_1(T)}{A^2}.
 \]
-例如 $M_1(100)\approx2.956$，取 $A=10$，$|\zeta|\ge10$ 的点所占比例不超过约 $3.0\%$。所以 $M_1$ 相对于 $A^2$ 很小时，大值点确实只占小比例，这是对「大多数点」的一种单向控制。但一个矩不能确定中位数、分位数或峰值出现的位置：少数大值可以显著抬高均方，所以较大的 $M_1$ 不说明大多数点都大。高阶矩对大值更敏感，各阶矩合起来才更细地刻画分布。
+例如 $M_1(100)\approx2.956$，取 $A=10$，$|\zeta|\ge10$ 的点所占比例不超过约 $3.0\%$。所以 $M_1$ 相对于 $A^2$ 很小时，大值点确实只占小比例，这是对“大多数点”的一种单向控制。但一个矩不能确定中位数、分位数或峰值出现的位置：少数大值可以显著抬高均方，所以较大的 $M_1$ 不说明大多数点都大。高阶矩对大值更敏感，各阶矩合起来才更细地刻画分布。
 
-\Sol{22.7}{算术级数中的素数}
+\Sol{22.7}{特征的正交性与算术级数中的素数}
+{\small\noindent\textbf{对读}\quad 学习笔记第 19 篇第 4 节说明从本原特征到诱导特征时，哪些 Euler 因子发生了变化。\par}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~22.7 对应单元。
 
 (a) $\chi_0(n)=1$（$n$ 奇），$0$（$n$ 偶）；$\chi_1(n)=1,-1,0$ 分别对应 $n\equiv1,3$ 与 $n$ 偶。$\psi(x,\chi_0)+\psi(x,\chi_1)=2\psi(x;4,1)$，$\psi(x,\chi_0)-\psi(x,\chi_1)=2\psi(x;4,3)$；由 $\overline{\chi_1(3)}=-1$ 即为所给公式。
 
-(b) 奇素数的平方都 $\equiv1\pmod4$，它们在 $\psi(x;4,1)$ 中合计贡献 $\theta(\sqrt x)-\log2$，其渐近量级为 $\sqrt x$。精确地说，要比较的是对数权重 $\theta$，不能仅由两个 $\pi$ 值推出差额：$\theta(10^5;4,1)\approx49739.695$，$\theta(10^5;4,3)\approx49945.001$，差约 $-205.31$；而 $\psi$ 的差约 $+102.55$。奇素数平方的贡献约 $293.54$，另有更高次幂的贡献，正是它们把 $\theta$ 的负差翻成了 $\psi$ 的正差。去掉素数幂后，$\theta(x;4,3)>\theta(x;4,1)$ 与 $\pi$ 一致。
+(b) 记 $G=(\mathbb Z/Q\mathbb Z)^\times$，$S(n)=\sum_\xi\xi(n)$。$n$ 与 $Q$ 不互素时每项为 $0$；$n\equiv1$ 时每项为 $1$，和为 $\varphi(Q)$。若 $n$ 可逆而 $n\not\equiv1$，有限交换群的特征能区分元素，可取 $\xi_1(n)\ne1$。$\xi\mapsto\xi_1\xi$ 只是重排全部特征，故 $S(n)=\xi_1(n)S(n)$，从而 $S(n)=0$。
 
-这种「模 $4$ 余 $3$ 的素数偏多」（Chebyshev 偏差）与 $\pi(x)<\li(x)$ 都含有素数平方修正造成的偏移，这是二者的共同结构；但长期偏差的完整分析还要考虑相应 $L$ 函数零点的贡献，本例不能证明一般的偏好。
+$Q=5$：$2^0,2^1,2^2,2^3\equiv1,2,4,3$。令 $\xi_k(2^j)=i^{kj}$（$k=0,1,2,3$），$\xi_k(5)=0$。则 $S(1)=4$；$S(2)=\sum_ki^k=0$；$S(4)=\sum_k(-1)^k=0$；$S(3)=\sum_k(-i)^k=0$；$S(5)=0$。除以 $\varphi(5)=4$，恰为 $n\equiv1\pmod5$ 的示性函数。第~\bref{sec:grh}~节用它把同余条件化成各 $L$ 函数的组合。
+
+(c) 奇素数的平方都 $\equiv1\pmod4$，它们在 $\psi(x;4,1)$ 中合计贡献 $\theta(\sqrt x)-\log2$，其渐近量级为 $\sqrt x$。精确地说，要比较的是对数权重 $\theta$，不能仅由两个 $\pi$ 值推出差额：$\theta(10^5;4,1)\approx49739.695$，$\theta(10^5;4,3)\approx49945.001$，差约 $-205.31$；而 $\psi$ 的差约 $+102.55$。奇素数平方的贡献约 $293.54$，另有更高次幂的贡献，正是它们把 $\theta$ 的负差翻成了 $\psi$ 的正差。去掉素数幂后，$\theta(x;4,3)>\theta(x;4,1)$ 与 $\pi$ 一致。
+
+这种“模 $4$ 余 $3$ 的素数偏多”（Chebyshev 偏差）与 $\pi(x)<\li(x)$ 都含有素数平方修正造成的偏移，这是二者的共同结构；但长期偏差的完整分析还要考虑相应 $L$ 函数零点的贡献，本例不能证明一般的偏好。
 
 \Sol{22.8}{各类结果的逻辑强度}
+{\small\noindent\textbf{对读}\quad 学习笔记第 12 篇第 2 节分析有限验证的量词，第 21 篇第 8 节对读 (k)、(l) 两组材料。\par}
+下面所说“对经典 RH 的意义”，指每个结果本身能推出什么。即使 RH 已有证明，(a)--(j) 中没有一条能单独推出它。
+
 (a) 已发表的定理（经区间算术认证），无条件，范围是有限高度：排除该范围内的反例，不涉及更高处。
 
 (b) 已发表的无条件定理，渐近比例下界（$\liminf_{T\to\infty}$ 意义下，并非每个有限 $T$ 都已验证同一比例）：不能推到 $100\%$，更不排除零密度的例外。
 
-(c) 作者报告的无条件渐近结果，来源是预印本：按正文的态度，在完成同行评议前单列。即使成立，也仍是比例结论；它针对的是「单零点且在临界线上」，与只计临界线零点的比例、或按重数计的总零点数都不能混用。
+(c) 作者报告的无条件渐近结果，来源是预印本：按正文的态度，在完成同行评议前单列。即使成立，也仍是比例结论；它针对的是“单零点且在临界线上”，与只计临界线零点的比例、或按重数计的总零点数都不能混用。
 
 (d) 已发表的无条件定理（临界线上 $|t|\to\infty$ 的亚凸界）。RH 蕴含更强的 Lindelöf 界，从而蕴含这一界：RH $\Rightarrow$ Lindelöf $\Rightarrow$ 指数 $\frac{13}{84}+\varepsilon$ 的界。反过来，无条件地证明这一亚凸界并没有证明 RH。
 
@@ -482,8 +650,175 @@ $1$ & $0.553$ & $0.549$ & $1$ \\
 
 (h) 已发表的无条件定理，适用于相应有限域曲线的全部零点：经典 RH 的类比，说明几何结构可以强制零点位置，但不蕴含经典 RH。
 
-(i) 在有限域情形，曲线、它的点数以及作用于相应空间的 Frobenius 都有实际的构造，零点是有限个特征值的倒数，模长由几何性质一次性全部确定（习题 22.4）。经典情形中，函数方程只给出零点集的对称性，整函数理论与 Hadamard 乘积把 $\xi$ 与零点联系起来，显式公式把零点与素数联系起来，但它们都没有提供这样一个「迫使特征值落在圆上」的结构。增长界控制的是函数值的大小，只能间接限制零点；有限统计只用到有限个纵坐标。它们给出的是不同类型的约束，都不能逐一确定每个零点的位置。
+(i) 预印本（由模型生成、未经同行评议的稿件），声称的是无条件、全称的零点自由半平面。若成立，它首次给出固定宽度 $\theta<1$ 的无零点区域（第~\bref{sec:quasi_rh}~节），由对称性把零点限制在 $\frac18\le\Re s\le\frac78$；但这仍不是 RH，离 $\Re s=\frac12$ 还差一段固定宽度。
 
-(ii) 证明助理的内核核验的是：从所列的假设出发，按形式系统的规则推出了结论，推理中没有漏洞。被当作假设引入的解析结果（例如某种对关联估计或零点计数渐近式）本身没有在证书中核验，仍是引用。外部搜索若只负责寻找由内核复核的证书，无须额外信任搜索程序；未由内核复核的区间计算或搜索结论，则须另行交代核验方式。所以要同时检查：形式化的命题是否忠实表达了原来的数学命题，假设中引用了什么，它们各自的证明状态如何。若把 RH 本身当作假设，得到的只是以 RH 为前提的结论。
+(j) 已发表的无条件渐近定理。由 RH 可推出 $h=x^{\theta}$（$\theta>\frac12$）的短区间渐近式（习题 22.13），所以它无条件地取得了 RH 推论的一部分，但不能反推 RH。
+
+(k) 作者发布的 Lean 4 形式化证明与社区联合声明：声明报告独立编译、陈述比对与多个检查器复核，确认所证命题为 Mathlib 的经典 \texttt{RiemannHypothesis}，未增加额外假设。这是对经典 RH 的全称、无条件证明的核验，但不是期刊同行评议；声明的范围不能自动扩展到作者另述的 GRH。精简提纲用于理解数学思路（第~\bref{sec:inert-route}~节）。
+
+(l) 预印本与代码：先证一般数域定理，再取 $K=\mathbb Q$ 导出 Mathlib 的 \texttt{RiemannHypothesis}（第~\bref{sec:digit-route}~节）。上述联合声明针对第一组材料，不能移用到这里。第二组材料另有 A.~V.~Sutherland 的\href{https://math.mit.edu/~drew/erh/}{独立核验页}：据 2026 年 12 月 14 日更新的报告，他重新构建了第 384 族的指定版本，比对了五条形式陈述，其中包括 \texttt{RiemannHypothesis} 与一般数域定理，并用多种检查器重放，全部通过。形式陈述是否准确表达论文的主张，该页说明不在这项检查之内。本书未独立重编译该项目，也不把预印本的发布当作同行评议结论。正文把 P、U、L 三项列为引用的输入。
+
+\textbf{讨论。}在有限域情形，曲线、它的点数以及作用于相应空间的 Frobenius 都有实际的构造，零点是有限个特征值的倒数，模长由几何性质一次性全部确定（习题 22.4）。经典情形中，函数方程只给出零点集的对称性，整函数理论与 Hadamard 乘积把 $\xi$ 与零点联系起来，显式公式把零点与素数联系起来，但它们都没有提供这样一个“迫使特征值落在圆上”的结构。增长界控制的是函数值的大小，只能间接限制零点；有限统计只用到有限个纵坐标。它们给出的是不同类型的约束，都不能逐一确定每个零点的位置。
+
+\Sol{22.9}{单侧判据的四个步骤}
+{\small\noindent\textbf{对读}\quad 学习笔记第 14 篇第 4 节用图比较单侧与双侧误差界。\par}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~22.9 对应单元。
+
+(a) $\Re s>1$ 时三部分分别为 $C\int_1^\infty x^{\theta-s-1}\dd x=\frac C{s-\theta}$，$\int_1^\infty x^{-s}\dd x=\frac1{s-1}$，以及
+\[
+  \int_1^\infty\psi(x)x^{-s-1}\dd x=\sum_n\Lambda(n)\int_n^\infty x^{-s-1}\dd x=\frac1s\sum_n\frac{\Lambda(n)}{n^s}=-\frac1s\frac{\zeta'}\zeta(s),
+\]
+交换求和与积分由绝对收敛保证。$g$ 中 $\psi$ 带负号，再与 $-\zeta'/\zeta$ 的负号相乘，所以最后一项是 $+\frac{\zeta'(s)}{s\zeta(s)}$。
+
+(b) $s=1$ 附近 $\frac{\zeta'}\zeta(s)=-\frac1{s-1}+\gamma_E+O(s-1)$，$\frac1s=1-(s-1)+O((s-1)^2)$，故 $\frac{\zeta'}{s\zeta}=-\frac1{s-1}+O(1)$，与 $\frac1{s-1}$ 相消，奇点可去。$0<\sigma<1$ 时 $\eta(\sigma)$ 是各项绝对值递减的交错级数，首项为 $1$，故 $\eta(\sigma)>0$；而 $2^{1-\sigma}>1$，$1-2^{1-\sigma}<0$，所以 $\zeta(\sigma)<0$，$\zeta$ 在 $(\theta,1)$ 上无零点。$\sigma>1$ 时 $\zeta(\sigma)>1$。故除 $1$ 外，实轴 $s>\theta$ 上没有对数导数的极点。在 $1$ 处可去的是右端整体，对数导数本身仍有极点。
+
+(c) 由 (a) 知 $\sigma_c\le1$。假设 $\sigma_c>\theta$。由 (b)，右端在以 $\sigma_c$ 为中心、半径为某个 $R>0$ 的圆盘内解析。沿实轴从右向左用解析延拓的唯一性，它在圆盘中 $\Re s>\sigma_c$ 的部分等于 $F$。
+
+取 $a=\sigma_c+R/4$，$r=R/2$。以 $a$ 为中心的 Taylor 级数至少在半径 $3R/4$ 内收敛，因而可以算到 $a-r=\sigma_c-R/4$。记延拓为 $\widetilde F$。取 $0<2\delta<a-\sigma_c$，因 $(\log x)^n\ll_{n,\delta}x^\delta$，在 $|s-a|<\delta$ 内可用横坐标 $a-2\delta$ 处的收敛积分控制求导。于是
+\[
+ (-1)^n F^{(n)}(a)=\int_1^\infty g(x)x^{-a-1}(\log x)^n\dd x\ge0.
+\]
+向左展开时两个负号相消，各项非负，故用单调收敛定理得
+\[
+ \widetilde F(a-r)=\sum_{n=0}^\infty\frac{(-r)^nF^{(n)}(a)}{n!}
+ =\int_1^\infty g(x)x^{-a-1}e^{r\log x}\dd x
+ =\int_1^\infty g(x)x^{-(a-r)-1}\dd x.
+\]
+左端有限，右端便在收敛横坐标左边收敛，矛盾。仅有解析延拓不足以得出原积分收敛，关键是非负性允许把求和移入积分。
+
+(d) $k$ 重零点处 $\frac{\zeta'}\zeta(s)=\frac k{s-\rho}+O(1)$，所以 $\frac{\zeta'}{s\zeta}$ 在 $\rho$ 的留数为 $k/\rho\ne0$；由 (b)，$\rho$ 不是实数，另两项在 $\rho$ 处解析。第三步已证积分在 $\Re s>\theta$ 内收敛，因而在那里解析，并由唯一性等于右端，右端却在 $\rho$ 有极点，矛盾。若 $g$ 变号，(c) 中部分和未必逐点单调，因而不能照搬该论证。
+
+(e) 不能。命题要求所有充分大的 $x$ 都满足上界，而有限计算只覆盖 $x\le10^7$，对更大的 $x$ 没有约束；要得到 RH，还须对每个 $\theta>\frac12$ 成立。数值只说明在所查范围内，偏差远小于 RH 所允许的 $\sqrt x\log^2x$ 量级（习题 22.13(b)）。
+
+\exerciseplot{22.9}{\zhplot{width=.98\linewidth}{22-9}}{左：$10\le x\le10^7$ 中 $(\psi(x)-x)/\sqrt x$ 在各对数分段内的取值范围（含跳跃点左极限），红线为 $\pm\log^2x/(8\pi)$。右：$8\pi|\psi(x)-x|/(\sqrt x\log^2x)$ 的分段样本最大值，在 $74\le x\le10^7$ 的样本中均小于 $1$，最大值约 $0.92$ 出现在 $x\approx97$ 附近。}
+
+\Sol{22.10}{惰性素数的权重}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~22.10 对应单元。
+
+(a) $p\bmod7$ 为 $1,2,4$ 时 $\chi_7(p)=1$，为 $3,5,6$ 时 $\chi_7(p)=-1$：
+\begin{center}
+\small
+\begin{tabular}{@{}c*{14}{c}@{}}
+\toprule
+$p$ & $2$ & $3$ & $5$ & $11$ & $13$ & $17$ & $19$ & $23$ & $29$ & $31$ & $37$ & $41$ & $43$ & $47$ \\
+\midrule
+$\chi_7(p)$ & $+$ & $-$ & $-$ & $+$ & $-$ & $-$ & $-$ & $+$ & $+$ & $-$ & $+$ & $-$ & $+$ & $-$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+惰性素数为 $3,5,13,17,19,31,41,47$。模 $3$ 时 $X^2-X+2$ 在 $0,1,2$ 处取 $2,2,1$，无根，故 $3$ 惰性；模 $11$ 时 $5^2-5+2=22$、$7^2-7+2=44$ 都被 $11$ 整除，两根为 $5,7$，故 $11$ 分裂。
+
+(b) $\chi_d$ 完全乘法，$\chi_d(p^j)=\chi_d(p)^j$。$\chi_d(p)=-1$ 时 $1-(-1)^j$ 在 $j$ 奇时为 $2$、偶时为 $0$；$\chi_d(p)=1$ 时为 $0$；$p=d$ 时 $\chi_d(d^j)=0$，权重为 $\log d$。$n\le30$ 中非零的有：$n=3,5,13,17,19,27$ 的 $2\log3,2\log5,2\log13,2\log17,2\log19,2\log3$，以及 $n=7$ 的 $\log7$。$9,25$ 是惰性素数的偶次幂，$2,4,8,16,11,23,29$ 来自分裂素数，权重都为零。
+
+(c) $18480=16\cdot1155$，$1155=3\cdot5\cdot7\cdot11$。$9239=16\cdot577+7$，$9239=8\cdot1155-1$。故 $d\equiv7\pmod{16}$，特别地 $d\equiv3\pmod4$ 且 $d\equiv7\pmod8$。$9239$ 为奇数，且模 $3,5,7,11$ 都余 $-1$，所以与 $Q$ 互素；由 Dirichlet 定理，剩余类 $9239\bmod Q$ 中有无穷多个素数 $d$。对 $p=3,5,7,11$，$-d\equiv1\pmod p$，故 $\bigl(\frac{-d}p\bigr)=1$，这些素数分裂；$d\equiv7\pmod8$ 时 $2$ 也分裂（附录第~\bref{sec:app-inert}~节）。所以 $Q$ 的每个素因子都满足 $\chi_d(p)=1$，在 $1-\chi_d$ 的加权下贡献为零。这只是由所给同余条件推出的事实，正文与提纲还有其他理由要求这些条件。
+
+\Sol{22.11}{整数模型、Gram 行列式与消去主项}
+{\small\noindent\textbf{对读}\quad 学习笔记第 30 篇第 3 节用一组整数向量比较整除下界与长度上界，第 5 节说明为什么要求 $n\ge D/2$。\par}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~22.11 对应单元。
+
+(a) 互异素数的幂两两互素，故 $\prod_jp_j^m\mid A$；$A\ne0$ 时 $|A|\ge\prod_jp_j^m$，取对数即得。$2^2\cdot3^2\cdot5^2=900$，所以 $|A|\ge900$。若去掉 $A\ne0$，$A=0$ 被任何整数整除，不等式失去意义；实际构造中的“非退化”定理正是用来保证这一点。
+
+(b) $\langle u,u\rangle=9$，$\langle v,v\rangle=5$，$\langle u,v\rangle=4$，Gram 行列式 $=45-16=29$，$\sin^2\alpha=29/45$。$(u\ v)$ 的三个 $2\times2$ 子式为 $\det\begin{pmatrix}1&2\\2&0\end{pmatrix}=-4$、$\det\begin{pmatrix}1&2\\2&1\end{pmatrix}=-3$、$\det\begin{pmatrix}2&0\\2&1\end{pmatrix}=2$，平方和 $16+9+4=29$，与 Cauchy--Binet 一致。由于两向量线性无关，至少一个子式非零，行列式 $\ge1$；Hadamard 上界为 $45$。若每个子式都被 $M$ 整除，平方和至少为 $M^2$，于是 $M^2\le\det\le\|u\|^2\|v\|^2$。例如把 $u,v$ 都乘以 $3$，各子式乘以 $9$，Gram 矩阵的每一项也乘以 $9$，其二阶行列式乘以 $81$。于是 $81\le81\cdot29=2349\le81\cdot45=3645$。行列式与上界的比仍是 $29/45$。要制造矛盾，必须在控制向量大小的同时获得额外的整除性。
+
+(c) $n\le D$ 且 $h\ge0$，故 $(n-D)h\le0$，可舍去。除以 $n$：
+\[
+  m\operatorname{rem}\le\Bigl(\frac{3D}n+1\Bigr)\mathcal E+\frac{2\delta}n\le7\mathcal E+\frac{4\delta}D ,
+\]
+用了 $n\ge D/2$。第一项的系数 $(n-D)$ 在 $n\le D$ 时非正，这一步依赖上下界中的 $h$ 相同：若上界含 $nh$ 而下界含 $Dh'$，$h'\ne h$，就会留下 $nh-Dh'$，它的符号与大小都不受控制。
+
+\Sol{22.12}{表格、数位与尺度比较}
+{\small\noindent\textbf{对读}\quad 学习笔记第 30 篇末节给出附录第~\bref{sec:app-digits}~节、本题与正文第~\bref{sec:digit-route}~节的阅读次序。\par}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~22.12 对应单元。
+
+(a) $T_{e_1,2,5}=T_{e_2,2,7}=1$，其余为 $0$。追加和列后为 $(e_1,2,5,7)$ 与 $(e_2,2,7,9)$。只看各列总和（第二列 $4$、第三列 $12$）不能区分这两行与 $(e_1,2,7)$、$(e_2,2,5)$ 的组合，张量保留了同一行内各值的对应。
+
+(b) 若模 $q$ 下有一个非零的 $r$ 阶子式，则相应的整数子式不是 $q$ 的倍数，当然不为零，故 $\mathbb Q$ 上的秩至少为 $r$。所给矩阵的行列式为 $q$：在 $\mathbb Q$ 上秩为 $2$，模 $q$ 后两行相同，秩为 $1$。
+
+(c) $\lfloor77/9\rfloor=8$，$8\bmod3=2$；$\lfloor86/9\rfloor=9$，$9\bmod3=0$。两者都是 $72$ 加低位部分，但 $14$ 比 $9$ 大，向第 $2$ 位进了一位，读数由 $2$ 变成 $0$。
+
+(d) $q^{m+A}=q^me^{A\log q}$，而 $A\log q\le\sqrt{\log m}\,\log q\le C\sqrt{\log m}$。$q=3$，$m=3^{10}=59049$：$\log m\approx10.986$，$\sqrt{\log m}\approx3.315$，$A=3$；取 $C=\log3$，右端多出的因子 $3^{3.315}\approx38.1\ge3^3=27$。
+
+(e) $f(u)=e^{0.15u}-2\sqrt u$ 的根约为 $u\approx0.271$ 与 $u\approx13.229$（$m\approx5.6\times10^5$）。$u\ge13.230$ 时 $b>C\sqrt{\log m}$，且差距随 $u$ 增大而无界（$\nu\log m$ 线性增长，$\log\sqrt{\log m}$ 只按 $\log\log m$ 增长）。证明只要求在任意大的允许尺度上取到这种优势，所以只需比较充分大时的增长阶；具体常数决定的只是从哪里开始。
+
+(f) P 在反设下提供任意大的允许尺度。先按正文的依赖顺序固定度量、常数和所需余量，再把 U、L 的门槛换算到同一尺度参数上，记为 $X_U,X_L$。由 P 选择一个超过 $\max(X_U,X_L)$ 的允许尺度。随后用 L 构造表，逐条检查它满足 U 的假设，才可应用 U。若先选尺度再改常数，门槛可能随之增大。习题 22.15 将在同一张表上完成最后的比较。
+
+\Sol{22.13}{误差界与短区间}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~22.13 对应单元。
+
+(a) $\psi(x)-\theta(x)=\sum_{2\le k\le\log_2x}\theta(x^{1/k})\le\theta(\sqrt x)+\log_2x\cdot\theta(x^{1/3})=O(\sqrt x)$。设 $\theta(t)=t+E(t)$，$E(t)=O(\sqrt t\log^2t)$。代入
+$\pi(x)=\frac{\theta(x)}{\log x}+\int_2^x\frac{\theta(t)}{t\log^2t}\dd t$：主项部分合起来是 $\int_2^x\frac{\dd t}{\log t}$ 加一个常数，即 $\Li(x)$ 加常数；端点项的误差 $E(x)/\log x=O(\sqrt x\log x)$；积分中的误差绝对值 $\ll\int_2^x\frac{\sqrt t\log^2t}{t\log^2t}\dd t=O(\sqrt x)$。所以总误差 $O(\sqrt x\log x)$，少了一个对数。
+
+(b) 用筛法列出素数及素数幂。遇到 $p^j$，先记录 $\psi$ 的左极限，再加 $\log p$。只有 $j=1$ 时 $\pi$ 才增加 $1$。把两侧的误差分别除以该点的 $\sqrt x\log^2 x$ 或 $\sqrt x\log x$，再与区间端点一起比较。样本最大值分别约为 $0.036530$（$97^-$）和 $0.038980$（$2659^-$），都小于 $1/(8\pi)\approx0.039789$。
+
+特别地，$\pi(2657^-)=383$，$\pi(2657)=384$。相应比值从约 $0.040835$ 降到 $0.038374$。前者表明紧靠 $2657$ 左边有不满足该界的点，但它不属于题设区间。有限计算不能代替对全部 $x$ 的证明。
+
+(c) 记 $A(t)=\sqrt t\log t/(8\pi)$，$\Delta_h f=f(x+h)-f(x)$。在 (b) 的条件下，由三角不等式
+\[
+ |\Delta_h\pi-\Delta_h\li|<A(x+h)+A(x).
+\]
+因此若 $\Delta_h\li>A(x+h)+A(x)$，便有 $\Delta_h\pi>0$。在 $x=10^6$ 时计算得
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule $h$ & $\Delta_h\pi$ & $\Delta_h\li$ & $A(x+h)+A(x)$\\\midrule
+$10^4$ & 753 & 723.563 & 1102.543\\
+$10^3$ & 75 & 72.380 & 1099.718\\\bottomrule
+\end{tabular}
+\end{center}
+两个下界都为负，故这一估计不能保证区间内有素数，尽管实际计数都为正。
+
+当 $h=o(x)$ 时，$A(x+h)+A(x)\sim2A(x)$，且由积分中值定理 $\Delta_h\li\sim h/\log x$。取 $h=x^{2/3}$，近似比较化为 $x^{1/6}>\log^2x/(4\pi)$。令 $x=10^k$，较大交点约为 $k=9.4645$。若直接计算 $\Delta_h\li-A(x+h)-A(x)$，在 $9.46<k<9.47$ 内二分，得 $k\approx9.4657$。两数均为数值估算。尤其 $A(x+h)>A(x)$，不能把 $2A(x)$ 当作严格上界。
+
+要得到渐近式还须相对误差趋于零。上述误差界与主项的比渐近于 $\sqrt x\log^2x/(4\pi h)$。取 $h=x^{2/3}$ 时它趋于零，取 $h=\sqrt x$ 时它反而增大，只说明这一估计不够。
+
+\exerciseplot{22.13}{\includegraphics[width=.96\linewidth]{插图/fig-22-13.pdf}}{短区间素数个数与 $\li(x+h)-\li(x)$ 之比，$10^4\le x\le10^7$。在取样点分别取 $h=\lfloor x^{2/3}\rfloor$（蓝）和 $h=\lfloor\sqrt x\rfloor$（红）。较短区间的比值起伏更大，图形只作有限范围的比较。}
+
+\Sol{22.14}{重数为什么能提供更多条件}
+{\small\noindent\textbf{对读}\quad 学习笔记第 30 篇第 1 节在七元域中构造三个二重根，并说明为什么不能先把 $X^7$ 换成 $X$。\par}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~22.14 对应单元。
+
+(a) 至少 $m$ 重的定义是 $(X-a_j)^m\mid P$。不同一次因子的幂互素，故其乘积也整除 $P$。写成
+\[
+ P(X)=\prod_{j=1}^r(X-a_j)^m Q(X),\qquad Q\ne0.
+\]
+两边取次数得 $\deg P=mr+\deg Q\ge mr$。非零条件保证这里可以比较次数。
+
+在特征零时，把 $P(a_j+Y)$ 按 $Y$ 展开，前 $m$ 个系数为 $P^{(k)}(a_j)/k!$，$0\le k<m$。所以要同时令 $P(a_j),P'(a_j),\ldots,P^{(m-1)}(a_j)$ 为零。在特征 $p$ 时 $p!=0$。例如 $X^p$ 的普通一阶及更高阶导数全为零，但原点的重数只有 $p$。直接检查 $P(a_j+Y)$ 的前 $m$ 个系数是否全为零对任何特征都有效。
+
+(b) 一次时只需 $4$ 次，两次时只需 $8$ 次，分别取上式中 $Q=1$ 即可。三次时需要至少 $12$ 次，超过 $11$，故只能取零多项式。再看自由度：次数不超过 $11$ 的多项式有 $12$ 个系数，要求四点各消失两次后，余因子 $Q$ 次数至多 $3$，还剩 $4$ 个自由系数。
+
+(c) 互异素数对应互素因子，$p_j^m\mid A$ 且 $A\ne0$ 给出 $m\sum_j\log p_j\le\log|A|$。若子式为 $D_j=M b_j$，$b_j$ 为整数，则
+\[
+ \det G=\sum_j D_j^2=M^2\sum_j b_j^2 .
+\]
+要推出 $\det G\ge M^2$，还须有至少一个 $b_j\ne0$，即相应向量组满列秩。若同时证明 $\det G<M^2$，两个界便不相容。这里的练习只说明重数怎样加强限制。实际证明还要构造非退化的对象、证明整除性并控制大小。
+
+\Sol{22.15}{两条路线的矛盾分别在哪里}
+{\small\noindent\textbf{对读}\quad 学习笔记第 30 篇末节说明从行列式估计到惰性素数的单侧界还差哪些步骤。\par}
+\emph{对照阅读：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~22.15--22.16 单元。该单元只列核对要点，没有计算。
+
+(a) $X^{1/2}X^{\beta-1}=X^\Delta$ 随 $X$ 无界增长。这是单项的尺度。同一项还有相位，同一和中还有别的项，可能出现抵消。选取权重、控制扭转或寻找共同保留正偏差的区间，正是为了把单项信息变成对整个和的控制。
+
+(b) 若 $F(s)=(s-\rho)^k a(s)$，$a(\rho)\ne0$，则 $F'/F=k/(s-\rho)+a'/a$。扭转函数若也有 $k$ 重零点，作差后极点的主部消失。因此第一条路线还须按正文的条件选择扭转，使待检测的零点不被抵消。
+
+取 $0<\varepsilon<\Delta$，令 $\theta=1/2+\varepsilon$，于是 $\beta>\theta$。对所需高度与扭转满足条件的情形，若对所有充分大的 $y$ 有 $R(y)\le y^{\theta-1}$，正文引用的解析判据就排除该区域中的目标零点。这里用的是加权和的判据，习题 22.9 解释了相近的非负性原理，二者涉及的函数不同。
+
+(c) 先固定 U 的度量 $H,J$，由 L 确定构造所需常数，再确定不依赖尺度的上界 $B_0$。假设离线零点存在，P 给出任意大的可用尺度。选到超过 L 所需门槛的一个尺度后，L 构造的表满足 $G\ge B_0+1$，而 U 对这张符合条件的表给出 $G\le B_0$。同一实数不能同时满足两式。若更换度量或表，两个数可能不同，就没有矛盾。
+\input{插图/fig-22-15.tex}
+(d) 第一条路线要把最终成立的单侧界交给解析判据，只在一列点上成立不够。第二条路线中，P 只要能给出任意大的可用尺度，L 在每个充分大的允许尺度上都有构造，故必能选到共同尺度。若两边仅各有无穷多个尺度，一边全为偶数、另一边全为奇数就可能永无交集。
+
+\Sol{22.16}{怎样阅读一份形式化核验报告}
+{\small\noindent\textbf{对读}\quad 学习笔记第 13 篇第 8 节讨论公理清单与跨理论证明，第 19 篇第 4 节比较两组材料的适用范围，第 21 篇第 8 节示范怎样逐步阅读核验报告。\par}
+(a) 甲核验的是蕴含式。要得到 $Q$ 还须给出 $P$ 的证明。即使 $P$ 就是 $Q$，$Q\to Q$ 仍然有完全合法的证明。读报告时可以按下列次序逐项记录。
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{复现。}核对工具链、库版本与源码版本，在给定环境中能否重建项目。构建成功本身没有说明最终命题的数学含义。
+\item \textbf{陈述。}展开定义，核对变量的范围、量词、前提和例外。若采用另一种定义，须核对两个方向的等价证明。
+\item \textbf{证明项与公理。}内核按声明的环境检查证明项。查看 \texttt{\#print axioms} 的输出，分清基础公理、另加的公理及占位证明所引入的 \texttt{sorryAx}。还须读定理类型，因为写在箭头左边的前提不会作为新增公理列出。
+\item \textbf{同行评议。}核对发表和评审记录。内核检查、独立重编译与期刊评审各有自己的证据。
+\end{enumerate}
+(b) Euler 乘积说明 $\Re s>1$ 时 $\zeta(s)\ne0$。两个前提不可能同时成立，因而可以由矛盾推出所写结论。这个练习对应 \leanlink{S5_Checking}{S5 中的 \texttt{vacuous}}。真正需要判断的开临界带没有被覆盖。对形如“任意满足条件的 $F$ 都有性质 $Q$”的陈述，还须构造或指定目标函数，验证它满足全部条件。
+
+(c) 若 $\zeta_K(s)=(s-\rho)^m a(s)$ 且 $a(\rho)\ne0$，则 $0<\Re\rho<1$ 保证 $(\rho-1)a(\rho)\ne0$。所以乘积仍恰有 $m$ 重零点。取有理数域后，须核对所用函数与经典 $\zeta$ 的识别，再把结论与目标陈述逐项比对。可阅读 \leanlink{S4b_CriticalStrip}{S4b 中的等价证明}，留意它如何排除平凡零点并处理临界带边界。证明两个表述等价，本身没有证明其中任何一个成立。
+
+(d) 按本书所引材料，第一组联合声明的对象是其指明的版本和经典 RH 陈述，不能外推到其他数域。第二组可查 Sutherland 的核验页（见习题 22.8(l)）。例如，在报告中找到提交号 \texttt{0a7d702ba75d}，再看 \texttt{\#print axioms} 的结果。五个定理都只依赖 \texttt{propext}、\texttt{Classical.choice} 和 \texttt{Quot.sound}。对有理数域，目标陈述就是 Mathlib 的经典 RH；对一般数域，还须自行核对陈述中 $\zeta_K$ 的定义。两项核验各有对象，不能互相移用。书中对预印本的数学解读也不等同于独立重编译。记录时宜写明“谁、对哪个版本、核对了哪条陈述、使用哪些检查器、结论覆盖什么范围”。这些信息有一项缺失，就把该项列为待查。
 
 \end{document}

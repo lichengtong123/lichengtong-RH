@@ -1,0 +1,25 @@
+\begin{tikzpicture}[font=\small,>=stealth]
+\begin{scope}[x=7cm,y=.083cm]
+\fill[ink!10] (.5672,0) -- plot[domain=0:40,samples=90] ({1-.3/ln(\x+2)},\x) -- (1,40)--(1,0)--cycle;
+\draw[->] (.44,0)--(1.09,0) node[right] {$\sigma$};
+\draw[->] (.44,0)--(.44,45) node[above] {$|t|$};
+\draw[gray,densely dashed] (.5,0) node[below,black] {$\frac12$}--(.5,40);
+\draw[gray] (1,0) node[below,black] {$1$}--(1,40);
+\draw[ink,thick] plot[domain=0:40,samples=90] ({1-.3/ln(\x+2)},\x);
+\draw[warm,densely dashed] (.44,30) node[left] {$T$}--(1,30);
+\fill[warm] ({1-.3/ln(32)},30) circle (1.6pt);
+\draw[ink,->] (.735,20) node[left] {无零点}--(.95,20);
+\node at (.76,-9.5) {(a) 自由区随高度变窄};
+\end{scope}
+\begin{scope}[shift={(9.7,0)},x=.235cm,y=.142cm]
+\foreach \y in {5,10,15,20}{\draw[gray!25] (0,\y)--(20,\y);\node[left] at (0,\y) {$\y$};}
+\foreach \x in {5,10,15,20}\node[below] at (\x,0) {$\x$};
+\draw[->] (0,0)--(21.5,0) node[right] {$v=\log T$};
+\draw[->] (0,0)--(0,26);
+\draw[ink,thick] plot[domain=4.2:20,samples=70] (\x,{100/\x}) node[right] {$u/v$};
+\draw[warm,thick,dashed] (0,0)--(20,20) node[right] {$v$};
+\draw[gray,densely dotted] (10,0)--(10,10);
+\fill (10,10) circle (1.7pt); \node[right] at (10,2.4) {$v=\sqrt u$};
+\node at (10,-5.6) {(b) 两项的指数，$u=100$};
+\end{scope}
+\end{tikzpicture}

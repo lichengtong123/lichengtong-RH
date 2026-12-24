@@ -2,9 +2,9 @@ import Mathlib.NumberTheory.PrimeCounting
 import Mathlib.Tactic.NormNum.Prime
 
 /-!
-# 第 1 阶段 · 例题 1：π(100) = 25（本书第 1、2 章）
+# 第 1 阶段 · 例题 1：素数计数与素性判定——三种计算验证方法（本书第 1、2 章）
 
-书中给出素数计数函数 π(x) 的数值表，其中 π(100) = 25。本例用三种方式让 Lean 核验这一事实，
+书中给出素数计数函数 π(x) 的数值表，其中 π(100) = 25。本例用两种方法验证这一等式，再用第三种方法判定单个数的素性，
 借此认识形式化陈述的写法，以及“计算也能作为证明”时应当信任什么。
 
 ## 形式化陈述
@@ -38,7 +38,7 @@ mathlib 中 π(n) 写作 `Nat.primeCounting n`，定义为不超过 n 的素数�
 
   'BookExamples.PrimeCount.primeCounting_100_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-这三条是 Lean 的标准公理，几乎所有基于 mathlib 的证明都依赖它们：
+这三条是 Lean 的标准公理，具体用到哪几条取决于证明：
 
 * `propext`（命题外延性）：两个命题若互相蕴含（P ↔ Q），就是同一个命题（P = Q）。
 * `Quot.sound`（商的可靠性）：在某个等价关系下等价的两个元素，它们的等价类相等。
@@ -46,7 +46,7 @@ mathlib 中 π(n) 写作 `Nat.primeCounting n`，定义为不超过 n 的素数�
 * `Classical.choice`（选择公理）：已知一个类型非空，就可以从中取出一个元素。
   由它可以推出排中律（P 或非 P），也就是允许使用反证法。
 
-它们大致对应普通数学默认使用的公理（含选择公理）。只依赖这三条，说明证明没有额外的假设。
+它们大致对应普通数学默认使用的公理（含选择公理）。只列出这三条，说明证明未依赖其他公理。定理还有哪些前提，要另读它的陈述。
 
 `native_decide` 的输出多出一条：
 
@@ -79,7 +79,7 @@ theorem prime_97 : Nat.Prime 97 := by
 theorem not_prime_91 : ¬ Nat.Prime 91 := by
   norm_num
 
--- 查看三种证明各自依赖的公理。把光标放在下面某一行上，InfoView 的 Messages 显示输出；
+-- 查看两种计数证明和一个素性证明各自依赖的公理。把光标放在下面某一行上，InfoView 的 Messages 显示输出；
 -- 输出的含义见文件开头的说明。
 -- 第一行：只有三条标准公理。
 #print axioms primeCounting_100_kernel

@@ -2,7 +2,7 @@ import Mathlib.NumberTheory.LSeries.RiemannZeta
 import Mathlib.NumberTheory.LSeries.Nonvanishing
 
 /-!
-# 第 1 阶段 · 例题 2：黎曼猜想的 Lean 陈述（本书第 11 章）
+# 第 1 阶段 · 例题 2：黎曼猜想的 Lean 陈述（本书第 11、22 章）
 
 本例不证明新的定理，只学习怎样读一条形式化陈述，并认识 mathlib 的几条约定。
 
@@ -45,7 +45,7 @@ example : RiemannHypothesis ↔
 
 /-- 书中的陈述：临界带内的零点实部都等于 1/2。
 `def` 给一个对象起名字；`RHBook : Prop` 表示它是一个命题（Prop），
-`:=` 后面是这个命题的内容。定义一个命题并不等于证明它：黎曼猜想至今未被证明。 -/
+`:=` 后面是这个命题的内容。本例只定义命题。例题 8 证明两种陈述等价。现代证明及核验范围见本书第 22.8 节。 -/
 def RHBook : Prop :=
   ∀ s : ℂ, riemannZeta s = 0 → 0 < s.re → s.re < 1 → s.re = 1 / 2
 
@@ -74,5 +74,9 @@ example : Complex.Gamma 0 = 0 := Complex.Gamma_zero
 说的正是约定值不为零。 -/
 example : riemannZeta 1 ≠ 0 :=
   riemannZeta_ne_zero_of_one_le_re (by simp)
+
+-- 展开 Mathlib 的定义，对照上面的 RHBook。输出的是命题的内容。
+#print RiemannHypothesis
+#print RHBook
 
 end BookExamples

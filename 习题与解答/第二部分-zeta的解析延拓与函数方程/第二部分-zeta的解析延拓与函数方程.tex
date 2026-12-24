@@ -12,7 +12,23 @@
 \setCJKmonofont[ItalicFont=Songti SC]{Songti SC}
 \usepackage{amsmath,amssymb,mathtools}
 \usepackage{booktabs,array,enumitem,fancyhdr,xcolor}
-\usepackage{listings}
+\usepackage{listings,needspace}
+\usepackage{graphicx,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{lineblue}{HTML}{165F98}
+\definecolor{lineorange}{HTML}{BF481E}
+% 图号沿用习题编号，与正文图号分开。
+\newcommand{\exerciseplot}[3]{%
+  \par\addvspace{.8em}\noindent
+  \begin{minipage}{\linewidth}
+    \centering\hypertarget{plot:#1}{}#2\par\smallskip
+    \begin{minipage}{.94\linewidth}\small
+      \textbf{习题图 #1}\quad #3
+    \end{minipage}
+  \end{minipage}\par\addvspace{.65em}}
+
+\newcommand{\stepx}[1]{\par\Needspace{3\baselineskip}\noindent\textbf{#1}\enspace\ignorespaces}
+\newcommand{\goq}[1]{\hyperlink{q:#1}{#1}}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
 \externaldocument[B-]{书稿标签}
@@ -37,17 +53,17 @@
 
 % ---------- 题目、提示、解答的统一格式 ----------
 \newcommand{\Q}[3]{%
-  \par\addvspace{1.1em}\noindent
+  \par\Needspace{5\baselineskip}\addvspace{1em}\noindent
   \hypertarget{q:#1}{}\textbf{习题 #1}\quad\textbf{#3}\hfill{\small #2}\par
   \nopagebreak\smallskip}
 \newcommand{\Hint}[1]{%
-  \par\addvspace{0.8em}\noindent
+  \par\Needspace{3\baselineskip}\addvspace{.7em}\noindent
   \hypertarget{h:#1}{}\textbf{#1}\quad{\small（\hyperlink{q:#1}{题目}\ $\cdot$\ \hyperlink{s:#1}{解答}）}\quad}
 \newcommand{\Sol}[2]{%
-  \par\addvspace{1.2em}\noindent
+  \par\Needspace{5\baselineskip}\addvspace{1.1em}\noindent
   \hypertarget{s:#1}{}\textbf{习题 #1\quad #2}\hfill{\small（\hyperlink{q:#1}{题目}）}\par
   \nopagebreak\smallskip}
-\newcommand{\toHint}[1]{\hfill{\small\hyperlink{h:#1}{提示}\ $\cdot$\ \hyperlink{s:#1}{解答}}}
+\newcommand{\toHint}[1]{\hfill\mbox{\small\hyperlink{h:#1}{提示}\ $\cdot$\ \hyperlink{s:#1}{解答}}}
 
 \setlist{itemsep=2pt,topsep=3pt,leftmargin=2.2em}
 \setlist[enumerate,1]{label=(\alph*)}
@@ -60,7 +76,7 @@
   framerule=0.3pt,rulecolor=\color{gray!60},xleftmargin=1em,xrightmargin=1em,
   breaklines=true,showstringspaces=false}
 
-\newcommand{\versiondate}{2026 年 11 月 13 日（修订）}
+\newcommand{\versiondate}{2026 年 12 月 24 日（增订，共 24 题）}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small《素数计数与黎曼猜想》参考习题 · 第二部分}
@@ -94,33 +110,65 @@
   \item \textbf{题目、提示、解答分开。}
     建议先独立思考，再看提示，最后对照解答。题目、提示与解答之间可点击题号互相跳转。
   \item \textbf{书内编号。}
-    题中「定理~\bref{thm:reflection}」「式~(\bref{eq:asymmetric_fe_alt})」「第~\bref{sec:riemann_first_method}~节」等编号均自动取自当前书稿；书稿改版后重新编译本文件，编号随之更新。
+    题中“定理~\bref{thm:reflection}”“式~(\bref{eq:asymmetric_fe_alt})”“第~\bref{sec:riemann_first_method}~节”等编号均自动取自当前书稿；书稿改版后先更新本目录的标签文件，再重新编译本文件，编号随之更新。
   \item \textbf{固定题号。}
     每题编号（如 9.3）一经发布不再改动；删去的题号留空，不由新题顶替，新题接续编号。反馈时请注明题号。
   \item \textbf{与第一部分的联系。}
     个别题目用到第一部分习题的结论（如由第一部分习题 4.2 的解析表示展开得到的 $\zeta(1+u)=1/u+\gamma_E+O(u)$），题中会注明。
   \item \textbf{主选与可选。}
-    星级表示完成难度，不等于题目的作用。初读时建议先做主选题；习题 7.2、7.3、9.3、9.6 为可选延伸，供希望深入的读者选做。
+    星级表示完成难度，不等于题目的作用。初读时建议先做主选题；习题 7.2、7.3、9.3、9.6 为可选延伸，各题中标明延伸的小问也可留到第二遍阅读。
   \item \textbf{数值。}
-    数值题的参考值用 Python 的 \texttt{mpmath} 计算（常规高精度计算，不是区间认证）；「$\approx$」表示四舍五入。
+    数值题的参考值用 Python 的 \texttt{mpmath} 计算（常规高精度计算，不是区间认证）；“$\approx$”表示四舍五入。
 \end{itemize}
 
 \noindent\textbf{修订备忘：}
 \begin{itemize}
   \item 2026 年 10 月 23 日：依据早期审查意见改正了习题 7.1 的题设与 8.2 的论证，补充了 7.4、8.1、9.1、9.5 等题的关键理由，统一 Euler 常数记号为 $\gamma_E$，并新增习题 9.7（Riemann 第二法）。
   \item 2026 年 11 月 13 日：完成第 7–9 章全部 14 题的首轮逐题复核与数值重算，同步最新书稿编号，改引 7.2 的 Gauss 极限定理，修正 9.7(b) 的数值与推导路线，补强 9.4(a) 等题的条件与表述细节。
+  \item 2026 年 12 月 21 日：增补 10 题及 6 幅习题图，细化解答，更新书内引用与复算材料。
+  \item 2026 年 12 月 24 日：补充解答与学习笔记的“对读”指引，统一引号，更新书内编号。
 \end{itemize}
 
 发现错误或表述不清，请在配套仓库的 Issues 中注明题号与具体位置。
 
+\newpage
 \tableofcontents
+\subsection*{自学路线与题号索引}
+下表按学习顺序排列，点击题号可进入题目。原题保留原编号，新题接续编号。每行先尝试独立推导，再用提示排查困难。解答右上角可返回题目。
+\begin{center}
+\renewcommand{\arraystretch}{1.38}
+\begin{tabular}{@{}ll@{}}
+\toprule
+学习目标 & 建议顺序\\
+\midrule
+从积分到极点与留数 & \goq{7.5} $\to$ \goq{7.6} $\to$ \goq{7.1} $\to$ \goq{7.7}\\
+公式与渐近估计 & \goq{7.4} $\to$ \goq{7.3} $\to$ \goq{7.2}\\
+从幂级数到单值性 & \goq{8.4} $\to$ \goq{8.5} $\to$ \goq{8.2} $\to$ \goq{8.6}\\
+收敛边界与自然边界 & \goq{8.1} $\to$ \goq{8.3}\\
+交错级数与初等延拓 & \goq{9.1} $\to$ \goq{9.8}\\
+两种全平面延拓 & \goq{9.9} $\to$ \goq{9.3} $\to$ \goq{9.10} $\to$ \goq{9.7}\\
+函数方程与特殊值 & \goq{9.5} $\to$ \goq{9.2} $\to$ \goq{9.6}\\
+边界与非平凡零点 & \goq{9.4} $\to$ \goq{9.11}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\subsection*{怎样检查自己是否读懂}
+\begin{itemize}
+\item 第 7 章：能否在算留数之前说明分母的零点为什么没有被分子消去？
+\item 第 8 章：能否举例区分级数发散、函数存在极点和延拓依赖路径？
+\item 第 9 章：把两法的原始收敛区域、整函数部分与极点来源各写一遍，再比较两种答案为何相同。
+\end{itemize}
+\noindent\textbf{衔接第一部分。} 习题 8.1 可先复习第一部分 4.2。习题 9.9 用到第一部分 3.3、4.5，习题 9.10 用到第一部分 4.4、4.5。第 8 章中借用的后文结论在题设内明确给出。
 
 % ============================================================
 \newpage
+\begingroup\linespread{1.12}\selectfont
+\setlist[enumerate,1]{label=(\alph*),itemsep=1pt,topsep=2pt}
 \part*{一、题目}
 \addcontentsline{toc}{part}{一、题目}
 % ============================================================
 
+\Needspace{8\baselineskip}
 \section*{第 \bref{ch:gamma_function} 章\quad $\Gamma$ 函数及其定义域的扩展}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:gamma_function} 章\quad }{}\texorpdfstring{$\Gamma$}{Γ} 函数及其定义域的扩展}
 
@@ -139,7 +187,7 @@
 \]
 用附录~\bref{app:weierstrass} 定理~\bref{thm:gauss-limit} 的 Gauss 极限形式
 $\Gamma(z)=\lim_{n\to\infty}\dfrac{n!\,n^z}{z(z+1)\cdots(z+n)}$（$\Re z>0$）
-证明它。（仓库「学习笔记」中《Γ 倍元公式的两种证明》给出另外两种证法。）
+证明它。（仓库“学习笔记”中《Γ 倍元公式的两种证明》给出另外两种证法。）
 \toHint{7.2}
 
 \Q{7.3}{\lvII}{$\chi(s)$ 在竖直方向的大小}
@@ -150,8 +198,8 @@ $\Gamma(z)=\lim_{n\to\infty}\dfrac{n!\,n^z}{z(z+1)\cdots(z+n)}$（$\Re z>0$）
 特别地，$|\chi(\tfrac12+it)|\to1$。（习题 9.5 将证明 $|\chi(\tfrac12+it)|=1$ 精确成立。）这里提前使用第~\bref{ch:riemann_zeta_continuation}~章的记号 $\chi$，题中已给出完整定义，只需第 7 章的工具；它是后文函数方程因子的预备计算。
 \toHint{7.3}
 
-\Q{7.4}{\lvII}{Stirling 公式的数值检验}
-（(a) 为基础计算；(b)(c) 涉及复参数的余元公式与误差解释。）
+\Q{7.4}{\lvI\,/\,\lvII}{Stirling 公式的数值检验}
+(a) 为基础计算，(b)(c) 要求从余元公式推导精确误差。
 \begin{enumerate}
   \item 对 $n=1,5,10,20$，计算 $n!\big/\bigl(\sqrt{2\pi n}\,(n/e)^n\bigr)$，并与 $1+\frac1{12n}$ 比较。
   \item 由余元公式证明：对实数 $t\ne0$，
@@ -159,15 +207,32 @@ $\Gamma(z)=\lim_{n\to\infty}\dfrac{n!\,n^z}{z(z+1)\cdots(z+n)}$（$\Re z>0$）
     \bigl|\Gamma(\tfrac12+it)\bigr|^2=\frac{\pi}{\cosh\pi t},\qquad
     \bigl|\Gamma(it)\bigr|^2=\frac{\pi}{t\sinh\pi t}.
   \]
-  \item 在 $t=1$ 与 $t=10$ 处，把 (b) 的精确值与推论~\bref{cor:stirling-vertical} 的主项 $2\pi|t|^{2\sigma-1}e^{-\pi|t|}$ 比较。误差为什么远小于推论所说的 $O(1/|t|)$？
+  \item 在 $t=1$ 与 $t=10$ 处，把 (b) 的精确值与推论~\bref{cor:stirling-vertical} 的主项 $2\pi|t|^{2\sigma-1}e^{-\pi|t|}$ 比较。记精确值为 $F$，主项为 $A$。为什么相对误差 $|A-F|/|F|$ 远小于推论所说的 $O(1/|t|)$？
 \end{enumerate}
 \toHint{7.4}
 
+\Q{7.5}{\lvII}{Euler 积分的收敛、解析性与递推}
+设 $x>0$ 时 $x^{s-1}=\exp((s-1)\log x)$。从 Euler 积分
+\[
+ G(s)=\int_0^\infty e^{-x}x^{s-1}\dd x
+\]
+出发，确定绝对收敛区域。证明 $G$ 在该区域内解析，写出 $G'(s)$。再证明递推关系并求 $G(n+1)$（整数 $n\ge0$）。每次交换求导与积分、舍去边界项时都说明理由。
+\toHint{7.5}
+
+\Q{7.6}{\lvII}{逐带延拓与全部极点的留数}
+只从右半平面内的 Euler 积分和递推式出发，构造 $\Gamma$ 在 $\Re s>-1,-2,\ldots$ 上的亚纯延拓。证明各次定义相容，确定全部极点、阶数和留数。最后用 $s=-5/2$ 检验你的公式。
+\toHint{7.6}
+
+\Q{7.7}{\lvII}{从余元公式到 $\Gamma$ 无零点}
+假定已知余元公式与习题 7.6 的结论。分别处理非整数、正整数和非正整数，证明 $\Gamma$ 在全平面没有零点。继而说明 $1/\Gamma$ 是整函数，并求它在 $s=-m$ 处的一次项。
+\toHint{7.7}
+
 % ------------------------------------------------------------
+\Needspace{8\baselineskip}
 \section*{第 \bref{ch:analytic_continuation_general} 章\quad 解析延拓的定义与唯一性}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:analytic_continuation_general} 章\quad }{}解析延拓的定义与唯一性}
 
-\Q{8.1}{\lvII}{收敛边界之外的部分和}
+\Q{8.1}{\lvII\,/\,\lvIII}{收敛边界之外的部分和}
 \begin{enumerate}
   \item 利用第一部分习题 4.2 的表示 $\zeta(s)=\frac{s}{s-1}-s\int_1^\infty\{x\}x^{-s-1}\dd x$ 与有限 Abel 求和，证明对 $\Re s>0$、$s\ne1$ 及正整数 $N$，
   \[
@@ -175,11 +240,12 @@ $\Gamma(z)=\lim_{n\to\infty}\dfrac{n!\,n^z}{z(z+1)\cdots(z+n)}$（$\Re z>0$）
   \]
   且最后一项的模不超过 $|s|N^{-\sigma}/\sigma$。
   \item 由此说明：$0<\sigma<1$ 时部分和的模满足 $\bigl|\sum_{n\le N}n^{-s}\bigr|\sim N^{1-\sigma}/|1-s|$；$\sigma=1$、$t\ne0$ 时部分和有界但不收敛（找出两条有不同极限的子列）。在这些点上失效的是级数，而不是 $\zeta$。
-  \item 取 $s=\rho_1$（第一个非平凡零点，$\rho_1\approx\tfrac12+14.134725i$；计算时用高精度零点，如 \texttt{mpmath.zetazero(1)}，而不是这 $6$ 位小数），对 $N=100,1000,10000$ 计算 $\sum_{n\le N}n^{-s}$ 与 $\sum_{n\le N}n^{-s}-\frac{N^{1-s}}{1-s}$ 的模。
+  \item （延伸）取 $s=\rho_1$（第一个非平凡零点，$\rho_1\approx\tfrac12+14.134725i$；计算时用高精度零点，如 \texttt{mpmath.zetazero(1)}，而不是这 $6$ 位小数），对 $N=100,1000,10000$ 计算 $\sum_{n\le N}n^{-s}$ 与 $\sum_{n\le N}n^{-s}-\frac{N^{1-s}}{1-s}$ 的模。
+  \item （延伸）对固定的 $s$，$\sigma>0$、$s\ne1$，证明 (a) 的积分余项为 $\tfrac12 N^{-s}+O_s(N^{-\sigma-1})$。解释 (c) 中的数值。
 \end{enumerate}
 \toHint{8.1}
 
-\Q{8.2}{\lvI}{极点不产生多值性}
+\Q{8.2}{\lvI\,/\,\lvII}{极点不产生多值性}
 $\zeta$ 延拓到的 $\CC\setminus\{1\}$ 不是单连通区域。可以使用第~\bref{ch:riemann_zeta_continuation}~章的结论作为前提：积分构造给出了 $\CC\setminus\{1\}$ 上的单值亚纯函数，并在 $\Re s>1$ 上与原来的 $\zeta$ 一致。
 \begin{enumerate}
   \item 说明为什么沿绕 $s=1$ 的不同路径作延拓，不会像 $\log z$ 那样得到不同的值；$s=1$ 附近的 Laurent 展开在这里说明什么，不说明什么？
@@ -191,13 +257,46 @@ $\zeta$ 延拓到的 $\CC\setminus\{1\}$ 不是单连通区域。可以使用第
 仿照第~\bref{sec:natural_boundary}~节的例子，证明 $f(z)=\sum_{n\ge0}z^{2^n}$ 以 $|z|=1$ 为自然边界。$f$ 满足函数关系 $f(z^2)=f(z)-z$；为什么这一关系不能像 $\Gamma(s)=\Gamma(s+1)/s$ 那样用来延拓（对照第~\bref{sec:fe_continuation_schema}~节）？
 \toHint{8.3}
 
+\Q{8.4}{\lvI}{几何级数能否在单位圆外表示同一个函数？}
+从 $f(z)=\sum_{n\ge0}z^n$ 出发，确定级数的收敛域，并给出函数在 $\CC\setminus\{1\}$ 上的解析延拓。解释延拓后 $f(2)$ 的值为何不等于普通部分和的极限。再用同样的区分解释 $\zeta(-1)=-1/12$。（此值由第 9 章的函数方程得到，推导见习题 9.2，此处作为已知。）
+\toHint{8.4}
+
+\Q{8.5}{\lvII}{重叠圆盘与解析延拓链}
+设 $f(z)=1/(1-z)$。求它在任意 $a\ne1$ 处的 Taylor 展开及收敛半径。从原点出发，依次以 $0,i,1+i,2+i,2$ 为中心，取半径 $3/4$ 的开圆盘。证明这些圆盘给出通往 $2$ 的延拓链。为什么相邻圆心不在对方圆盘内也无妨？
+\exerciseplot{8.5}{\begin{tikzpicture}[scale=2.1,>=Stealth,font=\small]
+\draw[->,gray](-1.15,0)--(3,0) node[right,black]{$\Re z$};
+\draw[->,gray](0,-1.1)--(0,1.98) node[above,black]{$\Im z$};
+\draw[dashed,lineorange] (0,0) circle(1);
+\foreach \x/\y in {0/0,0/1,1/1,2/1,2/0}{
+ \fill[lineblue,opacity=.12] (\x,\y) circle(.75);
+ \draw[lineblue] (\x,\y) circle(.75);
+ \fill (\x,\y) circle(.85pt);}
+\draw[->,lineblue,thick] (0,0)--(0,.93);
+\draw[->,lineblue,thick] (0,1)--(.93,1);
+\draw[->,lineblue,thick] (1,1)--(1.93,1);
+\draw[->,lineblue,thick] (2,1)--(2,.07);
+\node[below left]at(0,0){$0$};
+\node[above left]at(0,1){$i$};
+\node[above]at(1,1){$1+i$};
+\node[above]at(2,1){$2+i$};
+\node[below right]at(2,0){$2$};
+\draw[lineorange,very thick] (.96,-.04)--(1.04,.04) (.96,.04)--(1.04,-.04);
+\node[below right,lineorange]at(1,0){$1$};
+\end{tikzpicture}}{虚线圆是初始级数的收敛圆周。实线小圆的半径均为 $3/4$，沿箭头从 $0$ 到 $2$，在深色的重叠区域接续。叉号标出的极点不属于任何小圆盘。}
+\toHint{8.5}
+
+\Q{8.6}{\lvII}{单值函数与沿路径延拓的对数}
+从 $z=1$ 处取值为 $0$ 的对数函数元素出发，分别沿单位圆的上、下半圆延拓至 $-1$，求终值。再说明沿任意闭路延拓一周时对数的增量与绕数的关系。对照 $1/z$ 和习题 8.2 中的 $\log\zeta$，说明为何删去零点和极点仍须检查闭路积分。
+\toHint{8.6}
+
 % ------------------------------------------------------------
+\Needspace{8\baselineskip}
 \section*{第 \bref{ch:riemann_zeta_continuation} 章\quad $\zeta$ 函数的解析延拓与函数方程}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:riemann_zeta_continuation} 章\quad }{}\texorpdfstring{$\zeta$}{ζ} 函数的解析延拓与函数方程}
 
-\Q{9.1}{\lvI}{由 $\eta$ 计算 $\zeta(\tfrac12)$}
+\Q{9.1}{\lvI\,/\,\lvII}{由 $\eta$ 计算 $\zeta(\tfrac12)$}
 \begin{enumerate}
-  \item 计算 $\eta(\tfrac12)$ 的部分和 $P_N=\sum_{n\le N}(-1)^{n-1}n^{-1/2}$（$N=10,100,1000$），再计算相邻部分和的平均 $\tfrac12(P_N+P_{N+1})$。哪一种收敛快？为什么？
+  \item 计算 $\eta(\tfrac12)$ 的部分和 $P_N=\sum_{n\le N}(-1)^{n-1}n^{-1/2}$（$N=10,100,1000$），再计算相邻部分和的平均 $\tfrac12(P_N+P_{N+1})$。哪一种收敛快？试证明平均后的绝对误差为 $O(N^{-3/2})$。
   \item 由式~(\bref{eq:zeta_eta_continuation}) 求 $\zeta(\tfrac12)$。
 \end{enumerate}
 \toHint{9.1}
@@ -216,30 +315,31 @@ $\zeta$ 延拓到的 $\CC\setminus\{1\}$ 不是单连通区域。可以使用第
 \toHint{9.3}
 
 \Q{9.4}{\lvII}{为什么是 3--4--1}
-定理~\bref{thm:no-zero-on-one} 的证明用到 $3+4\cos\theta+\cos2\theta\ge0$。以下固定实数 $t\ne0$。
+考察定理~\bref{thm:no-zero-on-one} 中的系数选择。以下固定实数 $t\ne0$，取 $\sigma>1$。
 \begin{enumerate}
   \item 若只用 $1+\cos\theta\ge0$，同样的论证给出什么不等式？能否排除 $\zeta(1+it)=0$？
-  \item 解释 3--4--1 论证中 $|\zeta(\sigma+2it)|$ 一项为什么不会破坏结论。
+  \item 从 $2(1+\cos\theta)^2$ 出发自行构造 3--4--1 不等式，解释论证中 $|\zeta(\sigma+2it)|$ 一项为什么不会破坏结论。
   \item 取 $\sigma=1.05$、$1.01$ 与 $t=1$、$14.134725$，数值验证式~(\bref{eq:pnt-341})。
 \end{enumerate}
 \toHint{9.4}
 
-\Q{9.5}{\lvII}{$\chi(s)\chi(1-s)=1$}
+\Q{9.5}{\lvII\,/\,\lvIII}{$\chi(s)\chi(1-s)=1$}
 \begin{enumerate}
   \item 只用余元公式，由定义~(\bref{eq:chi_factor}) 直接证明 $\chi(s)\chi(1-s)=1$。这与把非对称函数方程连用两次有什么关系？
   \item 证明 $\chi(\bar s)=\overline{\chi(s)}$，并推出 $|\chi(\tfrac12+it)|=1$ 对一切实数 $t$ 精确成立。
-  \item 由 (b) 说明：在临界线上 $|\zeta(\tfrac12+it)|=|\zeta(\tfrac12-it)|$，且 $\zeta(\tfrac12+it)$ 与 $\zeta(\tfrac12-it)$ 只差一个模为 $1$ 的因子。第~\bref{ch:riemann_numerical_approximation}~章的 Hardy $Z$ 函数正是由此构造的。（连续相位 $\vartheta(t)$ 的构造为进阶内容。）
+  \item 由 (b) 说明：在临界线上 $|\zeta(\tfrac12+it)|=|\zeta(\tfrac12-it)|$，且 $\zeta(\tfrac12+it)$ 与 $\zeta(\tfrac12-it)$ 只差一个模为 $1$ 的因子。第~\bref{ch:riemann_numerical_approximation}~章的 Hardy $Z$ 函数正是由此构造的。
+  \item （延伸）选取连续相位 $\vartheta(0)=0$、$\chi(\tfrac12+it)=e^{-2i\vartheta(t)}$，证明 $Z(t)=e^{i\vartheta(t)}\zeta(\tfrac12+it)$ 为实数。为什么证明时应避免除以 $\zeta$？
 \end{enumerate}
 \toHint{9.5}
 
-\Q{9.6}{\lvIII}{$\zeta'(0)=-\tfrac12\log(2\pi)$}
+\Q{9.6}{\lvII}{$\zeta'(0)=-\tfrac12\log(2\pi)$}
 利用函数方程~(\bref{eq:asymmetric_fe_alt})、$\zeta(1+u)=\frac1u+\gamma_E+O(u)$（$u\to0$；由第一部分习题 4.2 的解析表示及其余项进一步展开得到），以及 $\Gamma'(1)=-\gamma_E$（第~\bref{subsec:gamma-poles}~节），求 $\zeta(s)$ 在 $s=0$ 处的 Taylor 展开到一次项，证明
 \[
   \zeta'(0)=-\frac12\log(2\pi).
 \]
 \toHint{9.6}
 
-\Q{9.7}{\lvI}{Riemann 第二法中的对称与极点分离}
+\Q{9.7}{\lvII}{Riemann 第二法中的对称与极点分离}
 记 $\omega(x)=\sum_{n\ge1}e^{-\pi n^2x}$，$H(s)=\int_1^\infty\bigl(x^{s/2-1}+x^{-(s+1)/2}\bigr)\omega(x)\dd x$。定理~\bref{thm:zeta-theta-integral} 给出
 \[
   \pi^{-s/2}\Gamma\Bigl(\frac s2\Bigr)\zeta(s)=\frac1{s(s-1)}+H(s).
@@ -247,16 +347,58 @@ $\zeta$ 延拓到的 $\CC\setminus\{1\}$ 不是单连通区域。可以使用第
 \begin{enumerate}
   \item 不重复正文的证明，直接从 $H$ 的积分核读出 $H(s)=H(1-s)$，并说明 $H$ 在实轴上与临界线上都取实值。
   \item （进阶）数值计算 $H(2)$ 与 $H(\tfrac12)$，由上式数值核对 $\zeta(2)\approx1.6449341$（即 $\pi^2/6$）与 $\zeta(\tfrac12)\approx-1.4603545$；再结合 $H(-1)=H(2)$ 与已知的 $\zeta(2)=\pi^2/6$ 精确求出 $\zeta(-1)$。
-  \item 右端在 $s=0$ 与 $s=1$ 都有极点，但 $\zeta$ 只在 $s=1$ 有极点。结合 $1/\Gamma(s/2)$ 的零点说明原因；并说明 $\zeta(-2n)=0$（$n\ge1$）如何由同一式读出。
+  \item 右端在 $s=0$ 与 $s=1$ 都有极点，但 $\zeta$ 只在 $s=1$ 有极点。结合 $1/\Gamma(s/2)$ 的零点说明原因；并说明 $\zeta(-2n)=0$（$n\ge1$）如何由同一式读出。再由对称性证明这些零点均为单零点。
 \end{enumerate}
 \toHint{9.7}
 
+\Q{9.8}{\lvII}{交错级数与分母附加零点的消除}
+记 $\eta(s)=\sum_{n\ge1}(-1)^{n-1}n^{-s}$，$D(s)=1-2^{1-s}$。
+\begin{enumerate}
+\item 对相邻奇偶项配对，证明 $\eta$ 在 $\Re s>0$ 解析，并在 $\Re s>1$ 证明 $\eta=D\zeta$。
+\item 求 $D$ 的所有零点 $s_k$。当 $s_k\ne1$ 时，从 $\eta$ 的前 $2N$ 项部分和出发，用 Riemann 和证明 $\eta(s_k)=0$。此步不得预设 $\zeta$ 已延拓。
+\item 求 $\eta/D$ 在附加零点的补值及在 $s=1$ 处的留数。这两种情形为何不同？
+\end{enumerate}
+\toHint{9.8}
+
+\Q{9.9}{\lvII}{第一法中的整函数与极点抵消}
+沿正文图~\bref{fig:hankel}(a) 的 Hankel 围道 $C$，固定小圆半径 $0<\varepsilon<2\pi$。取 $-\pi<\arg(-z)<\pi$，令
+\[
+ I(s)=\int_C\frac{(-z)^{s-1}}{e^z-1}\dd z.
+\]
+\begin{enumerate}
+\item 证明 $I$ 是整函数。说明这里为什么先固定半径。
+\item 在 $\Re s>1$ 内令 $\varepsilon\to0$，分别计算上下沿的贡献，证明 $I(s)=-2i\sin(\pi s)\Gamma(s)\zeta(s)$。
+\item 利用余元公式构造全平面上的亚纯延拓。逐一检验正整数处的表观极点，并求 $s=1$ 处的留数。
+\end{enumerate}
+\toHint{9.9}
+
+\Q{9.10}{\lvII}{从模反演到对称函数方程}
+沿用习题 9.7 的 $\omega$ 和 $H$。本题不预设该题给出的积分表示。
+\begin{enumerate}
+\item 在 $\Re s>1$ 内逐项积分，证明
+$\displaystyle\pi^{-s/2}\Gamma(s/2)\zeta(s)=\int_0^\infty x^{s/2-1}\omega(x)\dd x$。
+\item 在 $1$ 处分开积分，对左段使用模反演。算出两个初等积分，再作 $u=1/x$ 代换，导出习题 9.7 的公式。
+\item 给出紧集上的可积控制，证明 $H$ 为整函数。由此构造 $\zeta$ 的亚纯延拓并写出对称函数方程。为什么它与习题 9.9 的构造必然一致？
+\end{enumerate}
+\toHint{9.10}
+
+\Q{9.11}{\lvII}{非平凡零点的区域限制与四重对称性}
+从 Euler 乘积和函数方程出发，可使用习题 9.4 的边界无零点结论。
+\begin{enumerate}
+\item 分别检查 $\Re s>1$、$\Re s<0$ 以及两条边界线，证明非平凡零点都满足 $0<\Re s<1$。特别处理 $s=0,1$。
+\item 若 $\rho=\beta+i\gamma$ 是非平凡零点，证明 $\rho,\bar\rho,1-\rho,1-\bar\rho$ 都是同重数的零点。证明 $\gamma\ne0$。
+\item 哪两个变换分别对应关于实轴和临界线的反射？当 $\beta=1/2$ 时有几个不同的点？这些对称性能否推出黎曼猜想？
+\end{enumerate}
+\toHint{9.11}
+
 % ============================================================
 \newpage
+\endgroup
 \part*{二、提示}
 \addcontentsline{toc}{part}{二、提示}
 % ============================================================
 
+\Needspace{8\baselineskip}
 \subsection*{第 7 章}
 \Hint{7.1}(a) $\Gamma(s)=\Gamma(s+1)/s$。(c) 留数公式见定理~\bref{thm:gamma-meromorphic}；$\Gamma$ 在实轴上没有零点，故每个区间内不变号；跨过单极点时比较两侧。
 
@@ -266,13 +408,27 @@ $\zeta$ 延拓到的 $\CC\setminus\{1\}$ 不是单连通区域。可以使用第
 
 \Hint{7.4}(b) $\Gamma(\bar s)=\overline{\Gamma(s)}$；$\sin(\pi(\tfrac12+it))=\cosh\pi t$，$\sin(i\pi t)=i\sinh\pi t$；$\Gamma(1-it)=-it\,\Gamma(-it)$。
 
+\Hint{7.5}在 $x=1$ 处分开积分。紧集上若 $a\le\Re s\le b$，原点附近与无穷远处分别应选哪个指数？检验导数时多乘一个 $|\log x|$。
+
+\Hint{7.6}选择整数 $N$ 使 $\Re(s+N)>0$。比较第 $N$ 次和第 $N+1$ 次的定义。计算 $s=-m$ 处的留数时选 $N=m+1$，此时分子等于多少？
+
+\Hint{7.7}若 $s$ 不是整数，先检查 $\Gamma(1-s)$ 是否有限。若 $s=-m$，先把 $(s+m)\Gamma(s)$ 看成一个在该点解析且不为零的函数。
+
+\Needspace{8\baselineskip}
 \subsection*{第 8 章}
-\Hint{8.1}(a) 有限 Abel 求和：$\sum_{n\le N}n^{-s}=N\cdot N^{-s}+s\int_1^N\lfloor x\rfloor x^{-s-1}\dd x$。(c) 在零点处 $\zeta(\rho_1)=0$。
+\Hint{8.1}(a) 有限 Abel 求和：$\sum_{n\le N}n^{-s}=N\cdot N^{-s}+s\int_1^N\lfloor x\rfloor x^{-s-1}\dd x$。(c) 在零点处 $\zeta(\rho_1)=0$。(d) 从 $\{x\}$ 中减去每个单位区间上的平均值 $1/2$，再对余下的零均值函数取原函数。
 
 \Hint{8.2}(a) 第 8 章正文已指出：唯一性定理本身不保证沿不同区域链的延拓能拼成整体单值函数；这里的整体相容性来自第 9 章的整体构造。(b) 若 $e^L=\zeta$，$\zeta$ 能取零值吗？绕 $s=1$ 的小圆上，$\frac1{2\pi i}\oint\zeta'/\zeta\,\dd s$ 等于多少？
 
 \Hint{8.3}在 $2^k$ 次单位根 $\omega$ 处，$n\ge k$ 时 $\omega^{2^n}=1$。映射 $z\mapsto z^2$ 把单位圆盘映入自身。
 
+\Hint{8.4}先写有限几何和。分别考察 $z=1,-1,2$，比较级数与有理式各自的定义域。
+
+\Hint{8.5}把 $1-z$ 写成 $(1-a)-(z-a)$。相邻圆心的距离为 $1$，先检查中点，再考虑中点的一个小邻域。
+
+\Hint{8.6}沿路径连续追踪辐角，不能到终点才重新选主值。若 $e^L=f$，对等式求导可得什么？
+
+\Needspace{8\baselineskip}
 \subsection*{第 9 章}
 \Hint{9.1}交错级数的部分和在极限两侧来回摆动，相邻两项的平均抵消了主要的摆动。要得到误差阶，把 $\eta(\tfrac12)-\frac12(P_N+P_{N+1})$ 写成相邻项之差 $a_n-a_{n+1}$（$a_n=n^{-1/2}$）组成的交错级数。
 
@@ -288,15 +444,26 @@ $\zeta$ 延拓到的 $\CC\setminus\{1\}$ 不是单连通区域。可以使用第
 
 \Hint{9.7}(a) $s\mapsto1-s$ 使两个幂函数 $x^{s/2-1}$ 与 $x^{-(s+1)/2}$ 互换。(b) $\Gamma(1)=1$，$\Gamma(-\frac12)=-2\sqrt\pi$。(c) $1/\Gamma(s/2)$ 在 $s=0,-2,-4,\dots$ 有单零点，而右端在 $s=-2n$（$n\ge1$）处有限。
 
+\Hint{9.8}用 $(2j-1)^{-s}-(2j)^{-s}=s\int_{2j-1}^{2j}u^{-s-1}\dd u$。在 $s_k$ 处，前 $2N$ 项部分和可化为从 $N+1$ 到 $2N$ 的一段和。把自变量缩放到 $[1,2]$。
+
+\Hint{9.9}先在固定小圆和两条无穷射线上分别给出紧集控制。上沿的 $-z$ 从负实轴下方接近，辐角为 $-\pi$。检查 $s=1$ 时可直接算 $I(1)$。
+
+\Hint{9.10}逐项积分时先把 $s$ 换成 $\sigma=\Re s$ 检查绝对收敛。代换时同时追踪 $x^{-1/2}$、$\dd x$ 及上下限。最后只需比较 $s$ 与 $1-s$ 对积分核的作用。
+
+\Hint{9.11}在左半平面逐个检查 $\chi(s)$ 的因子。要排除 $0<s<1$ 内的实零点，考察交错级数按相邻项配对后的符号。比较重数时使用局部分解。
+
 % ============================================================
 \newpage
 \part*{三、解答}
 \addcontentsline{toc}{part}{三、解答}
 % ============================================================
 
+\Needspace{8\baselineskip}
 \subsection*{第 7 章}
 
 \Sol{7.1}{负半整数处的值与留数}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~7.1 对应单元。
+
 (a) $\Gamma(\tfrac52)=\tfrac32\cdot\tfrac12\Gamma(\tfrac12)=\tfrac34\sqrt\pi\approx1.32934$；
 $\Gamma(-\tfrac12)=\Gamma(\tfrac12)/(-\tfrac12)=-2\sqrt\pi\approx-3.54491$；
 $\Gamma(-\tfrac32)=\Gamma(-\tfrac12)/(-\tfrac32)=\tfrac43\sqrt\pi\approx2.36327$。
@@ -305,7 +472,10 @@ $\Gamma(-\tfrac32)=\Gamma(-\tfrac12)/(-\tfrac32)=\tfrac43\sqrt\pi\approx2.36327$
 
 (c) $\Res_{s=-1}\Gamma=-1$，$\Res_{s=-2}\Gamma=\tfrac12$。在实轴上，$\Gamma$ 在 $(-n-1,-n)$ 内连续、取实值且没有零点（定理~\bref{thm:gamma-no-zeros}），故符号不变；而在任意单极点 $-n$（$n\ge0$）的充分小去心邻域内，$(s+n)\Gamma(s)\to(-1)^n/n!\ne0$，故 $\Gamma(s)$ 与 $\frac{(-1)^n/n!}{s+n}$ 同号，即极点两侧符号相反（特别地 $n=0$ 时 $\Gamma$ 在 $(-1,0)$ 上为负，与 $(0,\infty)$ 上为正相反）。所以 $\Gamma$ 在相邻区间 $(-n-1,-n)$ 与 $(-n,-n+1)$ 上符号相反：在 $(-1,0)$ 上为负，$(-2,-1)$ 上为正，依此交替。(a) 中 $\Gamma(-\tfrac12)<0$、$\Gamma(-\tfrac32)>0$ 与此一致。
 
+\exerciseplot{7.1}{\includegraphics[width=.91\linewidth]{插图/fig-7-1.pdf}}{实轴上的 $\Gamma$ 函数。虚线表示单极点，各分支在极点处断开。纵轴仅显示 $[-6,6]$ 内的值。注意负半轴上靠近横轴的分支也不穿过横轴。}
+
 \Sol{7.2}{Legendre 倍元公式}
+{\small\noindent\textbf{对读}\quad 学习笔记第 03 篇用 Beta 积分和对数导数的配对给出另外两种证法。\par}
 记 $P_n(z)=z(z+1)\cdots(z+n)$。由于 $(s+k)(s+k+\tfrac12)=\tfrac14(2s+2k)(2s+2k+1)$，
 \[
   P_n(s)\,P_n\bigl(s+\tfrac12\bigr)=2^{-2n-2}\prod_{k=0}^{2n+1}(2s+k)=2^{-2n-2}P_{2n+1}(2s).
@@ -338,6 +508,7 @@ $\Gamma(s)\Gamma(s+\tfrac12)=2^{1-2s}\sqrt\pi\,\Gamma(2s)$。两端是亚纯函�
 \]
 即所求。$\sigma=\tfrac12$ 时主项为 $1$。
 
+\Needspace{16\baselineskip}
 \Sol{7.4}{Stirling 公式的数值检验}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~7.4 对应单元。
 
@@ -354,7 +525,12 @@ $20$ & $2.4329\times10^{18}$ & $1.004175$ & $1.004167$\\
 \bottomrule
 \end{tabular}
 \end{center}
-比值趋于 $1$，相对误差约为 $\frac1{12n}$。这源于定理~\bref{thm:stirling} 中的对数余项 $E_\Gamma$：可以证明 $E_\Gamma(s)=\frac1{12s}+O(|s|^{-3})$，因此表中比值为 $e^{E_\Gamma(n)}=1+\frac1{12n}+O(n^{-2})$，而定理~\bref{thm:stirling} 只给出 $|E_\Gamma(s)|=O(1/|s|)$ 的上界。
+记表中第三列为 $R_n$。因为 $n!=n\Gamma(n)$，定理~\bref{thm:stirling} 给出 $\log R_n=E_\Gamma(n)=O(1/n)$。若要解释第四列的系数，可以仅在正整数上多算一步。令 $d_n=\log R_n$，用 $(n+1)!=(n+1)n!$ 消去阶乘后得
+\[
+ d_n-d_{n+1}=(n+\tfrac12)\log(1+1/n)-1
+ =\frac1{12n^2}-\frac1{12n^3}+O(n^{-4}).
+\]
+最后一步把 $\log(1+u)$ 展开至 $u^4$ 再乘 $1/u+1/2$。注意 $1/(12n)-1/[12(n+1)]$ 的前两项相同。令 $r_n=d_n-1/(12n)$，则 $r_n-r_{n+1}=O(n^{-4})$。由 $r_n\to0$，对差分从 $n$ 求和到无穷，得 $r_n=O(n^{-3})$。最后取指数，$R_n=1+1/(12n)+O(n^{-2})$。这样只使用了正文的一阶估计和实变量 Taylor 展开。
 
 (b) $\Gamma(\tfrac12-it)=\overline{\Gamma(\tfrac12+it)}$，由余元公式
 $|\Gamma(\tfrac12+it)|^2=\Gamma(\tfrac12+it)\Gamma(\tfrac12-it)=\pi/\sin\bigl(\pi(\tfrac12+it)\bigr)=\pi/\cosh\pi t$。
@@ -368,11 +544,107 @@ $|\Gamma(it)|^2=\Gamma(it)\Gamma(-it)=\dfrac{\Gamma(it)\Gamma(1-it)}{-it}=\dfrac
   \bigl|\Gamma(\tfrac12+it)\bigr|^2=\frac{2\pi e^{-\pi|t|}}{1+q},\qquad
   \bigl|\Gamma(it)\bigr|^2=\frac{2\pi|t|^{-1}e^{-\pi|t|}}{1-q},
 \]
-与主项之比分别是 $1/(1+q)$ 与 $1/(1-q)$，故相对差（相对于精确值本身）分别为 $-q$ 与 $+q$（或者相对误差分别约为 $q/(1+q)$ 与 $q/(1-q)$），是指数级小量：$t=1$ 时 $q\approx0.0019$，$t=10$ 时由 $q/(1\pm q)$ 算得相对误差约为 $q\approx5.2\times10^{-28}$（不能由表中已舍入的 6 位数字相减得出）。推论中的 $O(1/|t|)$ 只是对一般 $\sigma$ 成立的上界，不说明实际误差的大小；在这两条特殊竖线上，余元公式把 $|\Gamma|^2$ 化成了初等函数，误差的结构因而一目了然。
+分别记这两个精确值为 $F_{1/2},F_0$，对应的分子为主项 $A_{1/2},A_0$。直接作商得 $A_{1/2}/F_{1/2}=1+q$，$A_0/F_0=1-q$，故
+\[
+ \frac{|A_{1/2}-F_{1/2}|}{F_{1/2}}
+ =\frac{|A_0-F_0|}{F_0}=q=e^{-2\pi|t|}.
+\]
+两者偏差方向相反，相对误差却完全相同。在 $t=1$ 时约为 $0.00187$，在 $t=10$ 时约为 $5.16\times10^{-28}$。后者须用精确公式计算，不能直接相减表中已舍入的小数。推论中的 $O(1/|t|)$ 只是对一般 $\sigma$ 成立的上界，不说明实际误差的大小；在这两条特殊竖线上，余元公式把 $|\Gamma|^2$ 化成了初等函数，误差的结构因而一目了然。
 
+\Sol{7.5}{Euler 积分的收敛、解析性与递推}
+\stepx{1. 找出限制来自哪一端。}
+记 $\sigma=\Re s$。因为 $|e^{it\log x}|=1$，被积函数的模为 $e^{-x}x^{\sigma-1}$。在 $(0,1]$ 上，$e^{-1}\le e^{-x}\le1$，故绝对收敛等价于 $\int_0^1x^{\sigma-1}\dd x$ 有限。若 $\sigma>0$，这个积分等于 $1/\sigma$。若 $\sigma=0$ 它对数发散，若 $\sigma<0$ 它按幂次发散。在 $[1,\infty)$ 上，$x^{\sigma-1}e^{-x/2}$ 有界，剩下的 $e^{-x/2}$ 可积。因此绝对收敛区域恰为 $\sigma>0$。
+
+\stepx{2. 把逐点收敛加强为紧集上的控制。}
+取右半平面内的紧集 $K$，选 $0<a\le\Re s\le b$ 对一切 $s\in K$ 成立。对固定 $x$，被积函数关于 $s$ 为整函数。它和关于 $s$ 的导数的模都不超过
+\[
+ (1+|\log x|)e^{-x}
+ \begin{cases}x^{a-1},&0<x\le1,\\ x^{b-1},&x>1.\end{cases}
+\]
+当 $0<x<1$ 时，指数越小幂越大，这说明了为何两端要分开。令 $x=e^{-u}$ 可算得
+$\int_0^1x^{a-1}|\log x|\dd x=\int_0^\infty ue^{-au}\dd u=1/a^2$。无穷远处仍由指数衰减保证收敛。故由定理~\bref{thm:param_integral}，$G$ 解析，且
+\[
+ G'(s)=\int_0^\infty e^{-x}x^{s-1}\log x\dd x .
+\]
+
+\stepx{3. 先在有限区间上分部积分。}
+对 $0<\varepsilon<R$，
+\[
+ \int_\varepsilon^R e^{-x}x^s\dd x
+ =[-e^{-x}x^s]_\varepsilon^R+s\int_\varepsilon^R e^{-x}x^{s-1}\dd x .
+\]
+两端边界项的模分别为 $e^{-\varepsilon}\varepsilon^\sigma$ 与 $e^{-R}R^\sigma$，在 $\sigma>0$ 时都趋于零。因此 $G(s+1)=sG(s)$。又 $G(1)=1$，反复使用递推式得 $G(n+1)=n!$。这就是 $\Gamma$ 函数的积分定义与阶乘之间的联系。
+
+\Sol{7.6}{逐带延拓与全部极点的留数}
+\stepx{1. 用已经知道的值定义新值。}
+沿用习题 7.5 的 $G$。当 $\Re s>0$ 时，$G(s)=G(s+1)/s$。右端只要 $\Re s>-1$ 且 $s\ne0$ 就有意义。再用一次递推关系，得到 $G(s+2)/[s(s+1)]$，这一次只要求 $\Re s>-2$ 并避开 $0,-1$。一般地，令
+\[
+ D_N=\{s:\Re s>-N\},\qquad
+ G_N(s)=\frac{G(s+N)}{\prod_{j=0}^{N-1}(s+j)},\quad N=0,1,\ldots .
+\]
+空积为 $1$，故 $G_0=G$。在 $D_N$ 内分子解析，分母只有有限个零点，故 $G_N$ 亚纯。
+
+\stepx{2. 检查重叠区域。}
+若 $s\in D_N$，则 $\Re(s+N)>0$，可以合法地对 $G(s+N)$ 使用原来的递推式。因此在分母非零处，
+\[
+ G_{N+1}(s)=\frac{(s+N)G(s+N)}{(s+N)\prod_{j=0}^{N-1}(s+j)}=G_N(s).
+\]
+在极点处这表示两者的 Laurent 展开相同。由于各半平面逐层包含，相邻定义相容便保证任意两次定义相容。每个 $s$ 都属于某个 $D_N$，于是得到全平面上的一个亚纯函数，记为 $\Gamma$。
+
+\stepx{3. 检查分母的零点是否被消去。}
+除非 $s$ 为非正整数，分母不会为零。在 $s=-m$（$m\ge0$）附近取 $N=m+1$。分母中只有因子 $s+m$ 消失，分子在该点等于 $G(1)=1$，所以这里确有单极点，且
+\[
+ \Res_{s=-m}\Gamma(s)
+ =\lim_{s\to-m}(s+m)\Gamma(s)
+ =\frac{1}{(-m)(-m+1)\cdots(-1)}
+ =\frac{(-1)^m}{m!}.
+\]
+$m=0$ 时分母为空积，所得留数为 $1$。最后取 $N=3$，有
+\[
+ \Gamma(-5/2)=\frac{\Gamma(1/2)}{(-5/2)(-3/2)(-1/2)}=-\frac{8\sqrt\pi}{15},
+\]
+与习题 7.1 的符号规律吻合。
+
+\exerciseplot{7.6}{\begin{tikzpicture}[x=2.65cm,y=1cm,>=Stealth,font=\small]
+\foreach \k/\shade in {-3/5,-2/10,-1/17,0/25}{
+ \fill[lineblue!\shade] (\k,-1.16) rectangle (\k+1,1.16);
+ \draw[gray,dashed] (\k,-1.16)--(\k,1.16);
+ \fill[lineorange] (\k,0) circle[radius=2pt] node[below right,black,inner sep=2pt] {$\k$};
+}
+\draw[->](-3.1,0)--(1.18,0) node[right]{$\Re s$};
+\draw[->] (0,-1.22)--(0,1.62) node[above]{$\Im s$};
+\foreach \k in {-3,-2,-1}{\draw[->,lineblue,thick] (\k+.52,.62)--(\k+1.43,.62) node[midway,above,fill=white,inner sep=1.5pt] {$+1$};}
+\foreach \k/\lab in {-3/{s},-2/{s+1},-1/{s+2},0/{s+3}}{\fill[lineblue] (\k+.5,.62) circle[radius=1.6pt] node[below,black]{$\lab$};}
+\foreach \k/\lab in {-3/{G_3},-2/{G_2},-1/{G_1},0/{G_0}}{\node at (\k+.5,-.78) {$\lab$};}
+\draw[->,thick,lineorange] (.55,-1.5)--(-2.6,-1.5) node[midway,below,black] {定义域逐步向左扩展};
+\end{tikzpicture}}{在 $-3<\Re s<-2$ 时，将自变量向右移三步即可使用 Euler 积分。各带内标出一种可用的表示，实轴上的点为极点，竖直虚线上的非实点仍可延拓。}
+
+\Sol{7.7}{从余元公式到 $\Gamma$ 无零点}
+\stepx{1. 非整数点。}
+当 $s\notin\mathbb Z$ 时，$s$ 与 $1-s$ 都不是非正整数，所以两个 $\Gamma$ 因子都是有限的。由余元公式
+\[
+ \Gamma(s)\Gamma(1-s)=\frac{\pi}{\sin\pi s}
+\]
+知其乘积非零，故每个因子都非零。这里先排除极点很重要，否则仅凭乘积不能排除零点与极点相消的可能。
+
+\stepx{2. 整数点。}
+若 $n\ge1$，则 $\Gamma(n)=(n-1)!\ne0$。非正整数都是单极点，当然也不是零点。三类点合在一起穷尽了复平面。
+
+\stepx{3. 取倒数时看局部展开。}
+令 $h_m(s)=(s+m)\Gamma(s)$，按可去奇点补值。习题 7.6 给出 $h_m(-m)=(-1)^m/m!\ne0$。所以 $1/h_m$ 在该点附近解析，且
+\[
+ \frac1{\Gamma(s)}=\frac{s+m}{h_m(s)}
+ =(-1)^m m!(s+m)+O((s+m)^2).
+\]
+把倒数在各 $-m$ 处补为零便得到整函数，所有这些零点均为单零点。特别地，$1/\Gamma(s/2)=s/2+O(s^2)$，这是习题 9.7 中消去原点极点的关键。
+
+\Needspace{8\baselineskip}
 \subsection*{第 8 章}
 
 \Sol{8.1}{收敛边界之外的部分和}
+{\small\noindent\textbf{对读}\quad 学习笔记第 04 篇末节找出边界线 $\Re s=1$（$s\ne1$）上部分和的全部聚点。\par}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~8.1 对应单元。
+
 (a) 有限 Abel 求和（$A(x)=\lfloor x\rfloor$，$A(N)=N$）：
 \[
   \sum_{n\le N}n^{-s}=N\cdot N^{-s}+s\int_1^N\lfloor x\rfloor x^{-s-1}\dd x
@@ -401,10 +673,25 @@ $10000$ & $7.071$ & $0.0050$\\
 \bottomrule
 \end{tabular}
 \end{center}
-部分和的模与 $\sqrt N/|1-\rho_1|$ 渐近等价，扣除显式的修正项后迅速趋于 $\zeta(\rho_1)=0$。剩余误差恰约为 $\tfrac12N^{-1/2}$，远小于 (a) 的粗略上界 $|s|N^{-1/2}/\sigma\approx28N^{-1/2}$。它的来源要用更高阶的 Euler--Maclaurin 展开说明：下一项为 $\tfrac12N^{-s}$，其模为 $\tfrac12N^{-1/2}$。这是补充解释，(a) 的粗界本身并不给出这个系数。
+部分和的模与 $\sqrt N/|1-\rho_1|$ 渐近等价，扣除显式的修正项后迅速趋于 $\zeta(\rho_1)=0$。余项的模约为 $\tfrac12N^{-1/2}$，这一系数并不是由 (a) 的上界直接得出的。
+
+(d) 令 $P(x)=\{x\}-1/2$，则 $s\int_N^\infty \tfrac12 x^{-s-1}\dd x=N^{-s}/2$。剩下的部分如何多得到一阶衰减？每个单位区间上 $P$ 的积分都是零。因为 $N$ 是整数，所以
+\[
+ Q(x)=\int_N^x P(u)\dd u
+ =\tfrac12\bigl(\{x\}^2-\{x\}\bigr),\qquad |Q(x)|\le1/8 .
+\]
+在有限区间分部积分，再令右端趋于无穷。下端 $Q(N)=0$，上端 $Q(x)x^{-s-1}\to0$。于是
+\[
+ \left|s\int_N^\infty P(x)x^{-s-1}\dd x\right|
+ =\left|s(s+1)\int_N^\infty Q(x)x^{-s-2}\dd x\right|
+ \le\frac{|s(s+1)|}{8(\sigma+1)}N^{-\sigma-1}.
+\]
+把平均项加回即得。令 $s=\rho_1$，则 $|N^{-s}|=N^{-1/2}$，故 (c) 右列乘以 $\sqrt N$ 后趋于 $1/2$。
+
+\exerciseplot{8.1}{\includegraphics[width=.96\linewidth]{插图/fig-8-1.pdf}}{部分和 $S_N=\sum_{n=1}^N n^{-s}$ 的轨迹，$1\le N\le10^4$。左图虚线为以 $\zeta(1+2i)$ 为圆心、半径为 $1/2$ 的圆。右图的螺旋向外扩张，标出的终点对应 $N=10^4$。扣除主项后的轨迹见配套复算单元。}
 
 \Sol{8.2}{极点不产生多值性}
-(a) 逻辑顺序是「整体构造保证全局相容，局部展开说明极点性质」，不能倒过来。
+(a) 逻辑顺序是“整体构造保证全局相容，局部展开说明极点性质”，不能倒过来。
 
 全局：第 9 章的积分构造直接给出 $\CC\setminus\{1\}$ 上的一个单值亚纯函数，它在 $\Re s>1$ 上等于原来的 $\zeta$。沿任何允许的路径作延拓，每一步得到的函数元素都与这个整体函数在重叠处一致（延拓唯一性），所以终点处的值就是整体函数在该点的值，与路径无关。仅凭唯一性定理不能得出这一点：第 8 章正文已指出，沿不同区域链的延拓未必能拼成整体单值函数，$\log z$ 就是例子。
 
@@ -418,17 +705,78 @@ $10000$ & $7.071$ & $0.0050$\\
 
 因此，第 5 章先在无零点的单连通半平面 $\Re s>1$ 上选定 $\log\zeta$ 的解析分支（备注~\bref{rem:log_zeta_branch}）。
 
-\Sol{8.3}{另一个自然边界}
-$|z|<1$ 时级数绝对收敛，$f$ 解析。取 $\omega=e^{2\pi ip/2^k}$。当 $n\ge k$ 时 $2^k\mid2^n$，$\omega^{2^n}=1$，故对 $0<r<1$，
+\Needspace{10\baselineskip}\Sol{8.3}{另一个自然边界}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~8.3 对应单元。
+
+对 $0<r<1$、$|z|\le r$，因 $2^n\ge n+1$，有 $|z^{2^n}|\le r^{n+1}$。右端的和为 $r/(1-r)$，由 Weierstrass 判别法，级数在单位圆盘的每个紧子集上一致收敛，故 $f$ 解析。取 $\omega=e^{2\pi ip/2^k}$。当 $n\ge k$ 时 $2^k\mid2^n$，$\omega^{2^n}=1$，故对 $0<r<1$，
 \[
   f(r\omega)=\sum_{n<k}(r\omega)^{2^n}+\sum_{n\ge k}r^{2^n}.
 \]
-前一部分有界；后一部分各项为正，对任意 $M$，前 $M$ 项之和在 $r\to1^-$ 时趋于 $M$，故 $|f(r\omega)|\to\infty$。与第~\bref{sec:natural_boundary}~节同样的论证说明 $\omega$ 不能跨越；形如 $e^{2\pi ip/2^k}$ 的点在单位圆上稠密，可跨越的边界点构成开集而不含这些点，只能为空集。
+前一部分有界；后一部分各项为正，对任意 $M$，前 $M$ 项之和在 $r\to1^-$ 时趋于 $M$，故 $|f(r\omega)|\to\infty$。与第~\bref{sec:natural_boundary}~节同样的论证说明 $\omega$ 不能跨越；相邻的 $2^k$ 次单位根的角间距为 $2\pi/2^k\to0$，故任意开圆弧中都含有这样的点，可跨越的边界点构成开集而不含这些点，只能为空集。
 
 函数关系：$f(z^2)=\sum_{n\ge0}z^{2^{n+1}}=f(z)-z$。用它延拓，需要把新区域中的点映回已知区域；但 $\Phi(z)=z^2$ 把单位圆盘映入自身，把圆外的点映到更远的圆外，从不把外面的点带回圆盘内。$\Gamma$ 的情形则不同：$\Phi(s)=s+1$ 把左边的竖带映入已经定义好的右边区域。函数关系能否用于延拓，取决于 $\Phi$ 能否把新点送回已知区域。
 
-\subsection*{第 9 章}
+\exerciseplot{8.3}{\begin{tikzpicture}[>=Stealth,font=\small]
+\foreach \j/\k/\n in {0/2/4,1/3/8,2/4/16,3/5/32}{
+ \begin{scope}[xshift=\j*3.25cm]
+ \draw[gray] (0,0) circle(1.26);
+ \pgfmathtruncatemacro{\last}{\n-1}
+ \foreach \p in {0,...,\last}{\fill[lineblue] ({360*\p/\n}:1.26) circle(1.65pt);}
+ \draw[->,lineorange,thick] (0,0)--(90:1.16);
+ \node[right] at (0,.51) {$ri$};
+ \node at (0,-1.62) {$2^{\k}=\n$};
+ \end{scope}}
+\end{tikzpicture}}{单位根逐级加密。箭头以 $\omega=i$ 为例表示 $r\omega$ 趋向圆周。每幅图只有有限个点，稠密性来自角间距 $2\pi/2^k$ 可任意小。}
 
+\Sol{8.4}{几何级数能否在单位圆外表示同一个函数？}
+{\small\noindent\textbf{对读}\quad 学习笔记第 11 篇把同样的区分用于 $1+2+3+\cdots$ 与 $\zeta(-1)$。\par}
+\stepx{1. 先求有限和。}
+设 $S_N=1+z+\cdots+z^N$，则 $(1-z)S_N=1-z^{N+1}$。当 $|z|<1$ 时，$z^{N+1}\to0$，故 $f(z)=1/(1-z)$。当 $|z|\ge1$ 时，通项 $z^n$ 不趋于零，级数发散。这一判断也包括 $z=1$。
+
+\stepx{2. 比较两个边界点。}
+$F(z)=1/(1-z)$ 在连通开集 $\CC\setminus\{1\}$ 上解析，在单位圆盘内与 $f$ 一致，故是其解析延拓。$z=1$ 为单极点，而 $z=-1$ 处虽有部分和在 $1,0$ 之间交替，延拓值却是 $F(-1)=1/2$。可见收敛圆周上只有一个点阻碍这里的解析延拓。
+
+\stepx{3. 检验圆外的值。}
+$F(2)=-1$，但 $S_N(2)=2^{N+1}-1\to+\infty$。前者来自在更大区域内取有理函数的值，后者来自固定 $z=2$ 后让项数增加。这两种运算不同。同理，习题 9.2 的 $\zeta(-1)=-1/12$ 是亚纯延拓在正则点的函数值，而 $\sum_{n=1}^N n=N(N+1)/2\to+\infty$。普通求和没有赋给它有限值。
+
+\Sol{8.5}{重叠圆盘与解析延拓链}
+\stepx{1. 在新中心重新展开。}
+利用习题 8.4，在 $|z-a|<|1-a|$ 内有
+\[
+ \frac1{1-z}=\frac1{1-a}\frac1{1-(z-a)/(1-a)}
+ =\sum_{n=0}^{\infty}\frac{(z-a)^n}{(1-a)^{n+1}}.
+\]
+当 $|z-a|\ge|1-a|$ 时通项不趋于零，故收敛半径恰为 $|1-a|$。五个中心到极点的距离依次为 $1,\sqrt2,1,\sqrt2,1$，所取的小圆盘全在各自的收敛圆盘内。
+
+\stepx{2. 检查重叠部分。}
+记相邻两中心为 $a,b$，中点为 $m$。若 $|z-m|<1/4$，则
+$|z-a|\le |z-m|+|m-a|<1/4+1/2=3/4$。同理 $|z-b|<3/4$。两盘的交集包含开圆盘，远不止一个公共点。
+
+\stepx{3. 检查函数值的一致性。}
+在交集上，两个幂级数都等于 $1/(1-z)$，所以它们给出相同的函数元素。若另有一个解析函数在后一圆盘上也能接续前者，恒等定理保证它在整个后一圆盘上与这里的级数一致。逐盘接续便得到终点值 $-1$。虽然不能把下一圆心直接代入前一盘的受限表示，却可在交集内选中点作过渡。若沿实轴直行则会撞到极点 $1$。
+
+五个小圆盘和极点的位置见题目中的习题图~\hyperlink{plot:8.5}{8.5}。
+
+\Sol{8.6}{单值函数与沿路径延拓的对数}
+\stepx{1. 保持辐角连续。}
+上半圆取 $z=e^{it}$，$0\le t\le\pi$，从 $0$ 开始的连续对数是 $it$，终值为 $i\pi$。下半圆取 $z=e^{-it}$，连续对数为 $-it$，终值为 $-i\pi$。两个终值相差 $2\pi i$，但指数都等于 $-1$。
+
+\stepx{2. 用积分表示变化量。}
+每个局部对数都满足 $L'=1/z$。将一条避开原点的分段光滑闭路 $\gamma$ 分成可选局部支的小段，各段的增量相加，中间端点相消，得到
+\[
+ \Delta L=\oint_\gamma\frac{\dd z}{z}
+ =2\pi i\,\operatorname{Ind}(\gamma,0).
+\]
+单位圆逆时针绕一周，增量为 $2\pi i$。函数 $1/z$ 自身是单值的，但它在穿孔平面没有单值原函数。
+
+\stepx{3. 推广到一般的对数。}
+若 $f$ 在区域内解析且无零点，任一局部对数都满足 $L'=f'/f$。单值解析对数存在的必要条件是所有闭路积分 $\oint f'/f\dd z$ 都为零。反过来，若这些积分都为零，固定基点 $a$ 和 $e^{L_a}=f(a)$，令
+$L(z)=L_a+\int_a^z f'(w)/f(w)\dd w$。两条路径之差构成闭路，故此式与路径无关。由 $(fe^{-L})'=0$ 和基点值为 $1$ 得 $e^L=f$。这也证明了充分性。习题 8.2 中围绕 $1$ 的小圆给出增量 $-2\pi i$，故不满足该条件。
+
+\Needspace{8\baselineskip}
+\Needspace{14\baselineskip}\subsection*{第 9 章}
+
+\Needspace{16\baselineskip}
 \Sol{9.1}{由 $\eta$ 计算 $\zeta(\tfrac12)$}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~9.1 对应单元。
 
@@ -451,15 +799,22 @@ $1000$ & $0.58909$ & $0.604895$\\
   \eta(\tfrac12)-A_N=(-1)^N\Bigl(\tfrac12a_{N+1}-a_{N+2}+a_{N+3}-\cdots\Bigr)
   =\frac{(-1)^N}2\sum_{j\ge0}(-1)^jb_j .
 \]
-由于 $a_n$ 是凸函数在整数点的值，$b_j$ 为正、递减且趋于零，交错级数的余项不超过首项，故
+检验最后的等号时，展开 $\tfrac12(b_0-b_1+b_2-\cdots)$，首项系数是 $1/2$，其后的系数依次为 $-1,1,\ldots$。先算有限和，末尾多出的项趋于零即可。由于 $x^{-1/2}$ 递减且二阶导数为 $3x^{-5/2}/4>0$，$b_j$ 为正、递减且趋于零，交错级数的余项不超过首项，故
 \[
   \bigl|\eta(\tfrac12)-A_N\bigr|\le\frac{a_{N+1}-a_{N+2}}2=O(N^{-3/2}).
 \]
 由中值定理，$\frac12(a_{N+1}-a_{N+2})\le\frac1{4(N+1)^{3/2}}$，因此这也是相邻平均误差的严格上界。
 
-(b) $\zeta(\tfrac12)=\eta(\tfrac12)/(1-2^{1/2})=0.6048986/(-0.4142136)\approx-1.4603545$。
+(b) 由 $P_N=A_N-(-1)^Na_{N+1}/2$，普通部分和仍有量级 $N^{-1/2}$ 的交替误差。要复算更多位数，下面使用高精度 $\eta$ 值，不能从表中最后一行直接读出全部数字。
+\[
+ \zeta(\tfrac12)=\frac{\eta(\tfrac12)}{1-\sqrt2}
+ \approx\frac{0.604898643422}{-0.414213562373}
+ \approx-1.46035450881 .
+\]
+分子为正，分母为负，结果的符号也与习题 9.11 一致。
 
 \Sol{9.2}{负整数处的值}
+{\small\noindent\textbf{对读}\quad 学习笔记第 11 篇第 1 节列表对照通常求和、解析延拓与光滑截断三种计算。\par}
 由 $\zeta(s)=2^s\pi^{s-1}\sin(\pi s/2)\Gamma(1-s)\zeta(1-s)$（在 $s=-m$，$m\ge1$ 处，因 $1-s\ge2$，右端各因子均解析有限，可直接代入计算）：
 \[
   \zeta(-1)=2^{-1}\pi^{-2}\cdot\sin(-\tfrac\pi2)\cdot\Gamma(2)\cdot\zeta(2)=\frac1{2\pi^2}\cdot(-1)\cdot1\cdot\frac{\pi^2}6=-\frac1{12},
@@ -486,12 +841,22 @@ $m=0$ 时为 $2\pi i\cdot(-1)\cdot(-\tfrac12)=\pi i$，与正文的 $I(0)$ 一�
 (c) $\zeta(0)=B_1=-\tfrac12$；$\zeta(-1)=-B_2/2=-\tfrac1{12}$；$\zeta(-3)=-B_4/4=\tfrac1{120}$，与习题 9.2 一致。$m=2n\ge2$ 时 $B_{2n+1}=0$（因为 $\frac z{e^z-1}+\frac z2$ 是偶函数，大于 $1$ 的奇数下标 Bernoulli 数都为零），故 $\zeta(-2n)=0$。
 
 \Sol{9.4}{为什么是 3--4--1}
+{\small\noindent\textbf{对读}\quad 学习笔记第 20 篇从一般的余弦多项式出发，讨论怎样选取最优系数。\par}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~9.4 对应单元。
 
 (a) 由 $\log|\zeta(\sigma+it)|=\sum\frac{\Lambda(n)}{n^\sigma\log n}\cos(t\log n)$ 与 $1+\cos\theta\ge0$，得 $\zeta(\sigma)|\zeta(\sigma+it)|\ge1$（$\sigma>1$）。若 $1+it$ 是 $m$ 阶零点（$m\ge1$），左端 $\asymp(\sigma-1)^{-1}(\sigma-1)^m=(\sigma-1)^{m-1}$。$m=1$ 时左端趋于 $|\zeta'(1+it)|$，该不等式只迫使 $|\zeta'(1+it)|\ge1$，在没有额外估计时不能排除单零点；只有 $m\ge2$ 才使左端趋于 $0$ 而矛盾。所以这一不等式只能排除重零点，排除不了单零点。
 
-(b) $|\zeta(\sigma+2it)|$ 出现在左端的乘积中，它可能很大也可能很小。论证只需要它在 $\sigma\to1^+$ 时\textbf{有界}：因为 $t\ne0$，$1+2it\ne1$，$\zeta$ 在其附近解析，故有界。于是左端 $=O\bigl((\sigma-1)^{4m-3}\bigr)=O(\sigma-1)\to0$（因 $m\ge1$ 故 $4m-3\ge1$），与 $\ge1$ 矛盾。三角式中各系数 $3,4,1$ 的作用正在于：$\cos\theta$ 的系数 $4$ 大于 $1$ 的系数 $3$，使零点的阶 $4m$ 压过极点的阶 $3$。
+(b) 由 $2\cos^2\theta=1+\cos2\theta$ 得
+\[
+ 2(1+\cos\theta)^2=3+4\cos\theta+\cos2\theta\ge0 .
+\]
+代入 $\theta=t\log n$，乘以非负权重 $\Lambda(n)/(n^\sigma\log n)$，对 $n\ge2$ 求和。由绝对收敛可把三项分开，得到
+\[
+ 3\log\zeta(\sigma)+4\log|\zeta(\sigma+it)|+\log|\zeta(\sigma+2it)|\ge0.
+\]
+取指数即得式~(\bref{eq:pnt-341})。仍假设 $1+it$ 是 $m$ 阶零点。$|\zeta(\sigma+2it)|$ 出现在左端的乘积中，它可能很大也可能很小。论证只需要它在 $\sigma\to1^+$ 时\textbf{有界}：因为 $t\ne0$，$1+2it\ne1$，$\zeta$ 在其附近解析，故有界。于是左端 $=O\bigl((\sigma-1)^{4m-3}\bigr)=O(\sigma-1)\to0$（因 $m\ge1$ 故 $4m-3\ge1$），与 $\ge1$ 矛盾。三角式中各系数 $3,4,1$ 的作用正在于：$\cos\theta$ 的系数 $4$ 大于 $1$ 的系数 $3$，使零点的阶 $4m$ 压过极点的阶 $3$。
 
+\Needspace{10\baselineskip}
 (c)
 \begin{center}
 \begin{tabular}{rrrr}
@@ -505,7 +870,7 @@ $1.01$ & $14.134725$ & $2.381\times10^4$ & $33.34$\\
 \bottomrule
 \end{tabular}
 \end{center}
-各值均大于 $1$。注意 $t=14.134725$ 是第一个零点的纵坐标，但零点在 $\sigma=\tfrac12$ 上，离直线 $\sigma=1$ 很远，所以乘积并不小。
+各值均大于 $1$。注意 $t=14.134725$ 约为第一个正虚部非平凡零点的纵坐标，但零点在 $\sigma=\tfrac12$ 上，离直线 $\sigma=1$ 很远，所以乘积并不小。
 
 \Sol{9.5}{$\chi(s)\chi(1-s)=1$}
 (a) $\chi(1-s)=2^{1-s}\pi^{-s}\sin\frac{\pi(1-s)}2\Gamma(s)=2^{1-s}\pi^{-s}\cos\frac{\pi s}2\Gamma(s)$。于是
@@ -517,13 +882,18 @@ $1.01$ & $14.134725$ & $2.381\times10^4$ & $33.34$\\
 (b) $\chi$ 的定义中各因子（$2^s$、$\pi^{s-1}$、$\sin$、$\Gamma$）在实轴上（除去极点外）均取实值、满足共轭对称，故 $\chi(\bar s)=\overline{\chi(s)}$。在 $s=\tfrac12+it$ 处 $1-s=\tfrac12-it=\bar s$，所以
 $1=\chi(s)\chi(\bar s)=|\chi(s)|^2$。这比习题 7.3 的渐近结论更强：在临界线上 $|\chi|=1$ 对一切 $t$ 精确成立。
 
-(c) 由 $\zeta(s)=\chi(s)\zeta(1-s)$ 与 $1-s=\bar s$，$\zeta(\tfrac12+it)=\chi(\tfrac12+it)\,\zeta(\tfrac12-it)$，而 $|\chi(\tfrac12+it)|=1$。又 $\zeta(\tfrac12-it)=\overline{\zeta(\tfrac12+it)}$，所以 $\zeta(\tfrac12+it)$ 与其共轭只差一个模为 $1$ 的因子。函数 $t\mapsto\chi(\tfrac12+it)$ 在整条实轴上连续、不为零且模为 $1$；实轴单连通，所以可以选取连续的实函数 $\vartheta$，使 $\chi(\tfrac12+it)=e^{-2i\vartheta(t)}$。这样的 $\vartheta$ 只确定到相差 $\pi$ 的整数倍，需要一个归一化：由 $\zeta(\tfrac12)=\chi(\tfrac12)\zeta(\tfrac12)$ 与 $\zeta(\tfrac12)\ne0$ 得 $\chi(\tfrac12)=1$，取 $\vartheta(0)=0$，这与第~\bref{ch:riemann_numerical_approximation}~章的相位约定一致；否则所构造的 $Z$ 会有一个整体正负号的不确定性。（逐点各取一个辐角，并不能自动拼成一条连续相位。）令 $Z(t)=e^{i\vartheta(t)}\zeta(\tfrac12+it)$，则
+(c) 由 $\zeta(s)=\chi(s)\zeta(1-s)$ 与 $1-s=\bar s$，$\zeta(\tfrac12+it)=\chi(\tfrac12+it)\,\zeta(\tfrac12-it)$，而 $|\chi(\tfrac12+it)|=1$。又 $\zeta(\tfrac12-it)=\overline{\zeta(\tfrac12+it)}$，所以 $\zeta(\tfrac12+it)$ 与其共轭只差一个模为 $1$ 的因子。
+
+(d) 函数 $t\mapsto\chi(\tfrac12+it)$ 在整条实轴上连续、不为零且模为 $1$；实轴单连通，所以可以选取连续的实函数 $\vartheta$，使 $\chi(\tfrac12+it)=e^{-2i\vartheta(t)}$。这样的 $\vartheta$ 只确定到相差 $\pi$ 的整数倍，需要一个归一化：由 $\zeta(\tfrac12)=\chi(\tfrac12)\zeta(\tfrac12)$ 与 $\zeta(\tfrac12)\ne0$ 得 $\chi(\tfrac12)=1$，取 $\vartheta(0)=0$，这与第~\bref{ch:riemann_numerical_approximation}~章的相位约定一致；否则所构造的 $Z$ 会有一个整体正负号的不确定性。（逐点各取一个辐角，并不能自动拼成一条连续相位。）令 $Z(t)=e^{i\vartheta(t)}\zeta(\tfrac12+it)$，则
 \[
   \overline{Z(t)}=e^{-i\vartheta(t)}\zeta(\tfrac12-it)=e^{-i\vartheta(t)}\,\overline{\chi(\tfrac12+it)}\,\zeta(\tfrac12+it)=e^{-i\vartheta(t)}e^{2i\vartheta(t)}\zeta(\tfrac12+it)=Z(t),
 \]
 其中第二个等号用了 $\zeta(\tfrac12-it)=\chi(\tfrac12-it)\zeta(\tfrac12+it)$ 与 $\chi(\tfrac12-it)=\overline{\chi(\tfrac12+it)}$。所以 $Z(t)$ 取实值且 $|Z(t)|=|\zeta(\tfrac12+it)|$，这就是 Hardy $Z$ 函数的构造。以上推导始终使用乘法形式 $\zeta(s)=\chi(s)\zeta(1-s)$，没有写成商 $\zeta(s)/\zeta(\bar s)$，所以在 $\zeta$ 的零点处同样成立（那里商是 $0/0$，无定义）。
 
 \Sol{9.6}{$\zeta'(0)=-\tfrac12\log(2\pi)$}
+{\small\noindent\textbf{对读}\quad 学习笔记第 18 篇第 4 节用 $\zeta'(0)$ 的值得出显式公式中的 $-\log(2\pi)$。\par}
+先确定展开的阶数。$\zeta(1-s)$ 的首项是 $-1/s$，所以要求乘积的一次项，就得把 $\chi(s)$ 展开到二次项。反过来，$\chi(s)$ 在 $0$ 处有单零点，因此 $\zeta(1-s)$ 只须保留极点项与常数项。
+
 在 $s=0$ 附近展开 $\chi(s)=2^s\pi^{s-1}\sin(\pi s/2)\Gamma(1-s)$ 的各因子：
 \[
 \begin{gathered}
@@ -547,7 +917,12 @@ $s$ 为实数时被积函数为实，$H(s)\in\RR$；$s=\frac12+it$ 时 $x^{s/2-1
 
 (b) 数值核对与精确推导分两条路线：
 
-\emph{数值核对：}数值积分得 $H(2)\approx0.0235988$，$H(\tfrac12)\approx0.0230338$。
+\emph{数值核对：}复算程序取 $\omega(x)$ 的前八项。怎样判断项数是否够用？当 $x\ge1$ 时，对本问的两个 $s$，两个幂函数都不超过 $1$。从 $n=9$ 起，相邻平方数之差至少为 $19$，所以余项可用等比级数估计。它给 $H(s)$ 带来的误差至多为
+\[
+ 2\int_1^\infty\frac{e^{-81\pi x}}{1-e^{-19\pi}}\,\dd x
+ =\frac{2e^{-81\pi}}{81\pi(1-e^{-19\pi})}<10^{-111}.
+\]
+这只估计了级数截断误差，数值积分与舍入还会产生误差。数值积分得 $H(2)\approx0.0235988$，$H(\tfrac12)\approx0.0230338$。
 在 $s=2$ 处，由 $\pi^{-1}\Gamma(1)\zeta(2)=\tfrac12+H(2)\approx0.5235988$，乘以 $\pi$ 得 $\zeta(2)\approx1.6449341$，与已知的 $\pi^2/6\approx1.6449341$ 相符；
 在 $s=\frac12$ 处，右端 $-4+H(\tfrac12)\approx-3.9769662$，除以 $\pi^{-1/4}\Gamma(\tfrac14)\approx2.7232882$，得 $\zeta(\tfrac12)\approx-1.4603545$。
 
@@ -559,5 +934,171 @@ $s$ 为实数时被积函数为实，$H(s)\in\RR$；$s=\frac12+it$ 时 $x^{s/2-1
 
 (c) 右端在 $s=0$、$1$ 的极点属于完成函数 $\pi^{-s/2}\Gamma(s/2)\zeta(s)$，不都是 $\zeta$ 的极点。先改写为含整函数 $1/\Gamma(s/2)$ 的表达式 $\zeta(s)=\pi^{s/2}\frac1{\Gamma(s/2)}\bigl(\frac1{s(s-1)}+H(s)\bigr)$：$1/\Gamma(s/2)$ 在 $s=0$ 有单零点，恰好抵消 $\frac1{s(s-1)}$ 在 $0$ 的单极点，所以 $\zeta$ 在 $0$ 解析（并得 $\zeta(0)=-\frac12$）；在 $s=1$，$1/\Gamma(\frac12)=1/\sqrt\pi\ne0$，单极点保留。
 在 $s=-2n$（$n\ge1$）处，上述改写式中括号内的 $\frac1{s(s-1)}+H(s)$ 有限，而整函数 $1/\Gamma(s/2)$ 在此处取零，故可直接代入得 $\zeta(-2n)=0$（并非在原乘积 $\pi^{-s/2}\Gamma(s/2)\zeta(s)$ 中直接计算“零乘无穷”）：平凡零点来自 $\Gamma(s/2)$ 的极点。
+
+
+还须排除零点重数大于一的情形。设 $B(s)=1/[s(s-1)]+H(s)$，则由 (a)
+\[
+ B(-2n)=B(1+2n)=\pi^{-(1+2n)/2}\Gamma((1+2n)/2)\zeta(1+2n)>0.
+\]
+最后三个因子在这个正实点都为正。因此 $\pi^{s/2}B(s)$ 在 $-2n$ 处既解析又非零，零点的阶数完全由 $1/\Gamma(s/2)$ 决定。由习题 7.7，该因子在这里有单零点，故平凡零点都是单零点。
+
+\Sol{9.8}{交错级数与分母附加零点的消除}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~9.8 对应单元。
+
+\stepx{1. 先给分子一个独立的定义。}
+取紧集 $K\subset\{\Re s>0\}$，令 $a=\min_K\Re s>0$，$M=\max_K|s|$。由提示中的积分，每一对的模至多是 $M(2j-1)^{-a-1}$，故配对后的级数在 $K$ 上一致绝对收敛。前 $2N+1$ 项部分和与前 $2N$ 项部分和之差也一致趋于零。每个有限和都是整函数，因此原级数在该半平面定义解析函数。
+
+当 $\Re s>1$ 时可绝对重排，先写出不带交错符号的级数，再减去偶数下标项的两倍，得到
+\[
+ \eta(s)=\sum_{n\ge1}n^{-s}-2\sum_{j\ge1}(2j)^{-s}
+ =(1-2^{1-s})\zeta(s).
+\]
+在 $\Re s=1$ 上不能原样拆成两个无穷和，下面只拆有限和。
+
+\stepx{2. 找到分母的零点并检验其阶数。}
+由 $e^{(1-s)\log2}=1$，全部零点可写成
+$s_k=1+2k\pi i/\log2$（$k\in\mathbb Z$）。又 $D'(s)=2^{1-s}\log2$，所以 $D'(s_k)=\log2\ne0$，每个零点都是单零点。
+
+\stepx{3. 利用一个长度为 $N$ 的和。}
+记 $S_N(s)=\sum_{n=1}^N n^{-s}$。因为 $2^{1-s_k}=1$，
+\[
+ \eta_{2N}(s_k)=S_{2N}(s_k)-S_N(s_k)
+ =N^{1-s_k}\,\frac1N\sum_{j=1}^N(1+j/N)^{-s_k}.
+\]
+右端前一因子模为 $1$。后一因子是连续函数 $u^{-s_k}$ 在 $[1,2]$ 上的右端点 Riemann 和。当 $k\ne0$ 时，它趋向
+\[
+ \int_1^2 u^{-s_k}\dd u=\frac{2^{1-s_k}-1}{1-s_k}=0.
+\]
+所以即使前一因子本身没有极限，乘积仍趋于零。若 $k=0$，积分直接算得 $\log2$，而前一因子恒为 $1$。于是 $\eta(s_k)=0$（$k\ne0$），$\eta(1)=\log2$。
+
+\stepx{4. 比较局部展开。}
+当 $k\ne0$ 时，分子、分母都可提出 $s-s_k$，约去后分母在 $s_k$ 处的值为 $\log2$。于是
+\[
+ \left.\frac{\eta(s)}{D(s)}\right|_{\text{补值 }s=s_k}
+ =\frac{\eta'(s_k)}{\log2}.
+\]
+这里只要分子至少有一阶零点，无须预先知道其确切阶数。在 $1$ 处，分子非零，故商有单极点，留数为 $\eta(1)/D'(1)=1$。这就从原级数独立构造出了 $\Re s>0$ 上的亚纯延拓。
+
+\Sol{9.9}{第一法中的整函数与极点抵消}
+\stepx{1. 固定围道后考察参数。}
+对固定的路径点，$(-z)^{s-1}=\exp((s-1)\operatorname{Log}(-z))$ 关于 $s$ 是整函数。令 $s$ 在紧集 $K$ 中变动，取 $a\le\Re s\le b$、$|\Im s|\le M$。因为辐角的绝对值不超过 $\pi$，模中来自辐角的因子至多为 $e^{\pi M}$。固定小圆不经过分母的零点，沿两侧边界值在端点分别取极限，故小圆上的积分受一致控制。两条射线的有限段也如此。
+
+在 $x\ge\max(1,\varepsilon)$ 上，利用 $e^x-1\ge(1-e^{-1})e^x$ 得到可积上界 $C_K x^{b-1}e^{-x}$。对 $s$ 求导只多出因子 $\operatorname{Log}(-z)$，射线上其模不超过 $|\log x|+\pi$，仍然可积。故定理~\bref{thm:param_integral} 适用，$I$ 在全平面解析。若一开始就把小圆缩到零，两沿可能分别在原点发散，此论证便不成立。
+
+\stepx{2. 只在原积分收敛的范围内缩圆。}
+两个不同半径之间的割开圆环内没有其他极点，Cauchy 定理表明改变半径不改变整个积分。因 $e^z-1\sim z$，小圆上被积函数为 $O_s(\varepsilon^{\sigma-2})$，乘以弧长后为 $O_s(\varepsilon^{\sigma-1})$。当 $\sigma>1$ 时这一项趋于零。
+
+上沿从无穷远走向零，$\arg(-z)=-\pi$；下沿方向相反，$\arg(-z)=\pi$。记 $A(s)=\int_0^\infty x^{s-1}/(e^x-1)\dd x$，则
+\[
+ I(s)=\bigl[-e^{-i\pi(s-1)}+e^{i\pi(s-1)}\bigr]A(s)
+ =-2i\sin(\pi s)A(s).
+\]
+由第一部分习题 4.5，$A(s)=\Gamma(s)\zeta(s)$。这里的负号同时依赖方向与分支，不能只比较两沿上的函数值。
+
+\stepx{3. 先在非整数点使用余元公式。}
+对 $\sigma>1$ 且 $s\notin\mathbb Z$，用 $\Gamma(s)\Gamma(1-s)\sin\pi s=\pi$ 得
+\[
+ F(s)=-\frac{\Gamma(1-s)}{2\pi i}I(s)=\zeta(s).
+\]
+左侧的构造在全平面亚纯，可能的极点只有 $s=1,2,\ldots$。若 $m\ge2$ 是整数，第二步的恒等式在 $m$ 处成立，且 $\Gamma(m)\zeta(m)$ 有限，故 $I(m)=0$。这一零点至少为一阶，足以消去 $\Gamma(1-s)$ 的单极点。补值与原级数一致。
+
+\stepx{4. 单独处理 $s=1$。}
+此时 $(-z)^{s-1}=1$，上下沿相消。小圆内 $1/(e^z-1)$ 在零点的留数为 $1$，故 $I(1)=2\pi i$。由习题 7.6，$\Gamma(1-s)=-(s-1)^{-1}+O(1)$，代回可见 $F$ 在 $1$ 处的留数为 $1$。这也与习题 9.8 在重叠区域得到的结果相符。
+
+\Sol{9.10}{从模反演到对称函数方程}
+\stepx{1. 从单个高斯项开始。}
+固定 $n\ge1$，令 $u=\pi n^2x$，有
+\[
+ \int_0^\infty x^{s/2-1}e^{-\pi n^2x}\dd x
+ =(\pi n^2)^{-s/2}\int_0^\infty u^{s/2-1}e^{-u}\dd u
+ =\pi^{-s/2}n^{-s}\Gamma(s/2).
+\]
+取绝对值后再积分，相当于把上式的 $s$ 换成 $\sigma$。这些积分之和为 $\pi^{-\sigma/2}\Gamma(\sigma/2)\sum n^{-\sigma}$，在 $\sigma>1$ 时有限。因此可以交换求和与积分，得到 (a)。
+
+\stepx{2. 分离原点附近的两个主项。}
+由第一部分习题 4.4，
+$\omega(x)=\tfrac12 x^{-1/2}-\tfrac12+x^{-1/2}\omega(1/x)$。
+将其代入 $(0,1)$ 上的积分，前两项给出
+\[
+ \frac12\int_0^1x^{(s-1)/2-1}\dd x-
+ \frac12\int_0^1x^{s/2-1}\dd x
+ =\frac1{s-1}-\frac1s=\frac1{s(s-1)}.
+\]
+原来的条件 $\sigma>1$ 保证两个积分分别收敛。第三项中 $u=1/x$，$\dd x=-u^{-2}\dd u$。上下限交换消去负号，得到
+\[
+ \int_0^1 x^{s/2-3/2}\omega(1/x)\dd x
+ =\int_1^\infty u^{-s/2+3/2-2}\omega(u)\dd u
+ =\int_1^\infty u^{-(s+1)/2}\omega(u)\dd u .
+\]
+把原来 $[1,\infty)$ 上未动的那一段加回来，便得到
+\[
+ B(s):=\pi^{-s/2}\Gamma(s/2)\zeta(s)
+ =\frac1{s(s-1)}+
+ \underbrace{\int_1^\infty\left(x^{s/2-1}+x^{-(s+1)/2}\right)\omega(x)\dd x}_{H(s)} .
+\]
+
+\stepx{3. 为什么新的积分可以跨过收敛边界？}
+设 $s$ 属于任意紧集，取 $M$ 使 $|\Re s|\le M$。对于 $x\ge1$，由 $n^2\ge n$ 得
+\[
+ 0<\omega(x)\le\sum_{n\ge1}e^{-\pi nx}
+ \le\frac{e^{-\pi x}}{1-e^{-\pi}} .
+\]
+两项幂的模均不超过 $x^{M/2}$。被积函数及其关于 $s$ 的一阶导数都受常数倍的 $(1+\log x)x^{M/2}e^{-\pi x}$ 控制。该函数在 $[1,\infty)$ 可积，故 $H$ 是整函数。原点附近的收敛困难已经全部集中到显式的有理项中。
+
+\stepx{4. 读出对称性，再还原 $\zeta$。}
+以右端定义全平面亚纯函数 $B$。代入 $1-s$ 后，分母 $(1-s)(-s)=s(s-1)$，两个幂恰好交换，所以 $B(s)=B(1-s)$。由习题 7.7，
+$\pi^{s/2}B(s)/\Gamma(s/2)$ 是亚纯函数，在原半平面等于 $\zeta$。它在 $0$ 处的表观极点被消去，$1$ 处保留单极点，详见习题 9.7。于是作为亚纯恒等式，
+\[
+ \pi^{-s/2}\Gamma(s/2)\zeta(s)
+ =\pi^{-(1-s)/2}\Gamma((1-s)/2)\zeta(1-s).
+\]
+两种方法在非空开集 $\Re s>1$ 给出同一个级数。由亚纯函数的恒等定理，它们在整个复平面相同。两种构造不需要预先假设对方的结论。
+
+\Sol{9.11}{非平凡零点的区域限制与四重对称性}
+\stepx{1. 先排除开临界带的外部。}
+当 $\sigma>1$ 时，绝对收敛的 Euler 乘积给出 $\zeta(s)\ne0$。当 $\sigma<0$ 时，$\Re(1-s)>1$，所以 $\zeta(1-s)$ 解析且非零。在
+\[
+ \zeta(s)=2^s\pi^{s-1}\sin(\pi s/2)\Gamma(1-s)\zeta(1-s)
+\]
+中，两个指数因子处处非零，$\Gamma(1-s)$ 也有限且非零。因此只有正弦因子能带来零点。在这个半平面它恰在 $-2,-4,\ldots$ 有单零点，故得到全部平凡零点。
+
+\stepx{2. 分开处理两条边界。}
+在 $\sigma=1$ 上，$1$ 是极点，其他点由习题 9.4 的论证排除。若 $s=it$ 且 $t\ne0$，则 $\zeta(1-it)\ne0$，$\Gamma(1-it)$ 正则且非零，$\sin(\pi it/2)=i\sinh(\pi t/2)\ne0$，故 $\zeta(it)\ne0$。原点处不能直接套用这句话，因为正弦的零点碰上了 $\zeta(1-s)$ 的极点。由习题 9.3 或 9.7 得 $\zeta(0)=-1/2$。至此非平凡零点只可能在开临界带中。
+
+\stepx{3. 排除带内的实零点。}
+若 $0<u<1$ 为实数，交错级数中每对 $(2j-1)^{-u}-(2j)^{-u}$ 都为正，故 $\eta(u)>0$。又 $1-2^{1-u}<0$，由习题 9.8 知 $\zeta(u)<0$。因此 $\gamma\ne0$。
+
+\stepx{4. 检查对称性是否保留重数。}
+设 $\zeta(s)=(s-\rho)^m g(s)$，$g$ 在 $\rho$ 附近解析且 $g(\rho)\ne0$。原级数系数为实数，故由延拓唯一性有 $\zeta(s)=\overline{\zeta(\bar s)}$。在 $\bar\rho$ 附近写成
+$\zeta(s)=(s-\bar\rho)^m\overline{g(\bar s)}$，末因子仍解析且非零，故重数不变。
+在 $1-\rho$ 附近，
+\[
+ \zeta(s)=\chi(s)(1-s-\rho)^m g(1-s)
+ =(-1)^m(s-(1-\rho))^m\chi(s)g(1-s).
+\]
+开临界带中 $\chi$ 正则且无零点，故 $1-\rho$ 也恰为 $m$ 重零点。再取共轭得到 $1-\bar\rho$。
+
+\stepx{5. 区分反射与中心对称。}
+$\rho\mapsto\bar\rho$ 是关于实轴反射，$\rho\mapsto1-\bar\rho$ 是关于临界线反射，两者复合才是关于 $1/2$ 的中心对称 $\rho\mapsto1-\rho$。若 $\beta=1/2$，则 $1-\bar\rho=\rho$ 且 $1-\rho=\bar\rho$，只剩两个不同的点。若 $\beta\ne1/2$，四点各异。对称性容许这两种几何配置，本身不能排除后一种，因而不能证明黎曼猜想。
+
+\exerciseplot{9.11}{\begin{tikzpicture}[x=4.4cm,y=1cm,>=Stealth,font=\small]
+\foreach \k in {0,1}{
+\begin{scope}[xshift=\k*7cm]
+\fill[lineblue!6] (0,-1.8) rectangle (1,1.8);
+\foreach \x in {0,1}{\draw[gray](\x,-1.85)--(\x,1.85) node[above,black]{$\x$};}
+\draw[dashed,lineblue](.5,-1.85)--(.5,1.85) node[above]{$1/2$};
+\draw[->](-.1,0)--(1.1,0) node[right]{$\Re s$};
+\ifnum\k=0
+\foreach \x/\y/\pos/\lab in {.25/1/above/{\rho},.25/-1/below/{\bar\rho},.75/1/above/{1-\bar\rho},.75/-1/below/{1-\rho}}{
+\draw[lineorange,thick,fill=white] (\x,\y) circle(2pt) node[\pos,black]{$\lab$};}
+\draw[gray,dotted](.25,1)rectangle(.75,-1);
+\node at(.5,-2.22){(a) 假设偏离临界线};
+\else
+\fill[lineblue](.5,1)circle(2pt) node[right,black]{$\rho=1-\bar\rho$};
+\fill[lineblue](.5,-1)circle(2pt) node[right,black]{$\bar\rho=1-\rho$};
+\node at(.5,-2.22){(b) 位于临界线上};
+\fi
+\end{scope}}
+\end{tikzpicture}}{非平凡零点的对称关系。上方数字为实部，纵坐标仅示意。左图为假设性配置，不代表已经发现临界线外的非平凡零点。右图中四个表达式只给出两个点。}
 
 \end{document}

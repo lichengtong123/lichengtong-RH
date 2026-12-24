@@ -12,7 +12,12 @@
 \setCJKmonofont[ItalicFont=Songti SC]{Songti SC}
 \usepackage{amsmath,amssymb,mathtools}
 \usepackage{booktabs,array,enumitem,fancyhdr,xcolor}
-\usepackage{listings}
+\usepackage{listings,tikz,needspace}
+\definecolor{ink}{HTML}{185583}
+\definecolor{warm}{HTML}{AC491B}
+\newcommand{\go}[1]{\hyperlink{q:#1}{\textcolor{ink}{#1}}}
+\newcommand{\exfig}[2]{\par\Needspace{6cm}\begin{center}\begin{minipage}{.97\linewidth}\centering\input{插图/#1.tex}\par\smallskip
+\small\textbf{习题图 #1}\quad #2\end{minipage}\end{center}}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
 \externaldocument[B-]{书稿标签}
@@ -38,14 +43,14 @@
 
 % ---------- 题目、提示、解答的统一格式 ----------
 \newcommand{\Q}[3]{%
-  \par\addvspace{1.1em}\noindent
+  \par\Needspace{5\baselineskip}\addvspace{1.1em}\noindent
   \hypertarget{q:#1}{}\textbf{习题 #1}\quad\textbf{#3}\hfill{\small #2}\par
   \nopagebreak\smallskip}
 \newcommand{\Hint}[1]{%
-  \par\addvspace{0.8em}\noindent
+  \par\Needspace{3\baselineskip}\addvspace{0.8em}\noindent
   \hypertarget{h:#1}{}\textbf{#1}\quad{\small（\hyperlink{q:#1}{题目}\ $\cdot$\ \hyperlink{s:#1}{解答}）}\quad}
 \newcommand{\Sol}[2]{%
-  \par\addvspace{1.2em}\noindent
+  \par\Needspace{5\baselineskip}\addvspace{1.2em}\noindent
   \hypertarget{s:#1}{}\textbf{习题 #1\quad #2}\hfill{\small（\hyperlink{q:#1}{题目}）}\par
   \nopagebreak\smallskip}
 \newcommand{\toHint}[1]{\hfill{\small\hyperlink{h:#1}{提示}\ $\cdot$\ \hyperlink{s:#1}{解答}}}
@@ -61,7 +66,7 @@
   framerule=0.3pt,rulecolor=\color{gray!60},xleftmargin=1em,xrightmargin=1em,
   breaklines=true,showstringspaces=false}
 
-\newcommand{\versiondate}{2026 年 11 月 13 日（修订）}
+\newcommand{\versiondate}{2026 年 12 月 24 日（增订，共 42 题）}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small《素数计数与黎曼猜想》参考习题 · 第三部分}
@@ -75,7 +80,7 @@
 \begin{center}
 {\LARGE\bfseries 参考习题 · 第三部分\par}
 \vspace{0.6em}
-{\large 零点、素数与黎曼猜想（第 10–16 章）\par}
+{\large 零点、素数分布与黎曼猜想（第 10–16 章）\par}
 \vspace{0.6em}
 {\normalsize 李成桐《素数计数与黎曼猜想：$\zeta$ 函数、零点与显式公式》配套资源\par}
 \vspace{0.3em}
@@ -95,30 +100,40 @@
   \item \textbf{题目、提示、解答分开。}
     建议先独立思考，再看提示，最后对照解答。题目、提示与解答之间可点击题号互相跳转。
   \item \textbf{书内编号。}
-    题中「定理~\bref{thm:rvm}」「式~(\bref{eq:explicit_psi})」「第~\bref{sec:proof-status}~节」等编号均自动取自当前书稿；书稿改版后重新编译本文件，编号随之更新。
+    题中“定理~\bref{thm:rvm}”“式~(\bref{eq:explicit_psi})”“第~\bref{sec:proof-status}~节”等编号均自动取自当前书稿；书稿改版后先更新标签文件，再重新编译本文件，编号随之更新。
   \item \textbf{固定题号。}
     每题编号（如 14.3）一经发布不再改动；删去的题号留空，不由新题顶替，新题接续编号。反馈时请注明题号。
   \item \textbf{与前两部分的联系。}
     习题 14.4 用到第一部分习题 4.1 的 Cesàro 型 Perron 核，题中会注明。
   \item \textbf{数值。}
-    数值题的参考值用 Python 的 \texttt{mpmath} 计算；「$\approx$」表示四舍五入。
-    涉及零点的数值题使用前 $1000$ 个非平凡零点（\texttt{mpmath.zetazero}，均在临界线上），
+    数值题的参考值用 Python 的 \texttt{mpmath} 计算；“$\approx$”表示四舍五入。
+    涉及零点部分和及乘积的数值题使用前 $1000$ 个正虚部非平凡零点（\texttt{mpmath.zetazero}，均在临界线上），
     其中 $\gamma_1\approx14.134725$，$\gamma_{1000}\approx1419.422481$。
     取零点只需一行 Python：\texttt{from mpmath import zetazero; g=[zetazero(n).imag for n in range(1,1001)]}（约需数分钟），也可从 LMFDB 的零点表下载。
     这些都是数值实验，提高工作精度不等于严格证明；需要严格结论时，题中会说明所依据的认证结果或尚缺的步骤。
   \item \textbf{主选与可选。}
-    星级表示完成难度，不等于题目的作用。初读时建议以理解正文主线的子问为主；以下为可选延伸：习题 10.2，10.3 与 10.5(b) 的尾部修正，10.4 的 Stirling 乘子估计，11.2、11.5 的完整推导，11.6，12.3(c)，14.4，14.6 末尾关于认证的讨论，15.2，15.4。
+    星级表示完成难度，不等于题目的作用。初读时建议以理解正文主线的子问为主；以下为可选延伸：习题 10.2，10.3 与 10.5(b) 的尾部修正，10.4 的 Stirling 乘子估计，11.2、11.5 的完整推导，11.6，12.3(c)，14.4，14.7(d)，14.8，15.2，15.4，15.8。
   \item \textbf{第 16 章。}
-    第~\bref{ch:spectrum_map}~章不引入新定理，相应三题只要求判别关系与证明状态，不要求证明。
+    第~\bref{ch:spectrum_map}~章不引入新定理，相应四题练习追溯证明依据、辨析推理方向和对读第~\bref{ch:contemporary_research}~章。
 \end{itemize}
-
-\noindent\textbf{修订备忘：}
-\begin{itemize}
-  \item 2026 年 10 月 24 日：依据早期审查意见改正了习题 12.3、16.3 的错误结论，把 11.6 改为数值核验并列出严格认证尚缺的步骤，补充了 10.5、12.4、14.4 等处的前提条件，修正了 11.3、11.4、12.2、14.2、14.3、14.5、14.6 中过强或不准确的说法，并为 12.4 新增一小问。
-  \item 2026 年 11 月 13 日：完成第 10–16 章全部 32 题的首轮逐题复核与数值重算，同步最新书稿编号，修正 10.5(b) 尾部修正因子笔误与 10.4(b) Stirling 推导引用，把 11.6(c) 改作条件式结论并补全 14.4(b) 围道估计细节，厘清 12.4(a)、14.5(b)、16.1、16.2(b) 等题的表述与依赖边界。
-\end{itemize}
-
-发现错误或表述不清，请在配套仓库的 Issues 中注明题号与具体位置。
+\newpage
+\section*{自学路线}
+题号可点击。先做中栏的题，再按需要选读右栏。星级表示难度，选读题也可以只做第一问。
+\begin{center}\small
+\begin{tabular}{@{}p{.22\linewidth}p{.4\linewidth}p{.31\linewidth}@{}}
+\toprule
+学习目标 & 先做 & 再追问\\\midrule
+从函数到零点 & \go{10.1}、\go{10.4}、\go{10.6}：为何能用实函数的变号找零点？ & \go{10.2}、\go{10.3}、\go{10.5}：怎样估计乘积的尾部？\\[5pt]
+从计数到核验 & \go{11.1}、\go{11.4}、\go{11.6}：变号给下界，怎样得到总数？ & \go{11.2}、\go{11.3}、\go{11.5}、\go{11.7}：计数能揭示哪些信息？\\[5pt]
+从积分到渐近 & \go{12.1}、\go{12.2}、\go{12.4}：单调性和边界无零点各用在哪里？ & \go{12.3}、\go{12.5}：两种从平均值回到点值的办法。\\[5pt]
+从留数到计数 & \go{13.1}、\go{13.2}、\go{13.3}、\go{13.4}，再做 \go{14.1}、\go{14.2}。 & \go{14.3}、\go{14.4}、\go{14.5}：配对、积分与平方修正各起什么作用？\\[5pt]
+推导显式公式 & \go{14.7}：从 $\psi_0$ 到 $J_0$。再做 \go{14.6}，由有限反演得到 $\pi_0$。& \go{14.8}：由两种带权积分确定常数。\\[5pt]
+从误差回到零点 & \go{15.1}、\go{15.3}、\go{15.5}：分清有限检验与全称命题。 & \go{15.2}、\go{15.4}、\go{15.6}、\go{15.7}、\go{15.8}：追踪误差的来源。\\[5pt]
+检查证明依据 & \go{16.1}、\go{16.3}：分清命题与命题之间的关系。 & \go{16.2}、\go{16.4}：回查前提。\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{显式公式专题。}先做 \go{14.1}，再按 \go{13.4}、\go{14.7}、\go{14.8}、\go{14.6} 的顺序推导。最后用 \go{15.6}、\go{15.7} 和 \go{16.4} 对读第~\bref{ch:contemporary_research}~章。
 
 \tableofcontents
 
@@ -128,7 +143,7 @@
 \addcontentsline{toc}{part}{一、题目}
 % ============================================================
 
-\section*{第 \bref{ch:xi_function} 章\quad $\xi$ 函数与 Hadamard 乘积}
+\Needspace{10\baselineskip}\section*{第 \bref{ch:xi_function} 章\quad $\xi$ 函数与 Hadamard 乘积}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:xi_function} 章\quad }{}\texorpdfstring{$\xi$}{ξ} 函数与 Hadamard 乘积}
 
 \Q{10.1}{\lvI}{特殊值与实值性}
@@ -136,7 +151,7 @@
   \item 由定义~(\bref{eq:xi-definition}) 直接求极限，验证 $\xi(1)=\tfrac12$；再不借助函数方程，直接求 $\xi(0)$。
   \item 求 $\xi(2)$ 的闭式，并用 $\zeta(\tfrac12)\approx-1.4603545$ 估算 $\xi(\tfrac12)$。
   \item 证明 $\xi(\bar s)=\overline{\xi(s)}$，并由命题~\bref{prop:xi-fe} 推出 $\Xi(t)=\xi(\tfrac12+it)$ 对实数 $t$ 取实值。
-  \item 已知 $\Xi(14)\approx2.0129\times10^{-4}$，$\Xi(14.2)\approx-8.6893\times10^{-5}$。由此能得出什么结论？为什么在临界线以外不能用同样的「变号」方法找零点？
+  \item 已知以下近似值的符号已核实：$\Xi(14)\approx2.0129\times10^{-4}$，$\Xi(14.2)\approx-8.6893\times10^{-5}$。由此能得出什么结论？为什么在临界线以外不能用同样的“变号”方法找零点？
 \end{enumerate}
 \toHint{10.1}
 
@@ -180,7 +195,7 @@
 \end{enumerate}
 \toHint{10.4}
 
-\Q{10.5}{\lvI}{$t$-乘积的数值收敛}
+\Q{10.5}{\lvII}{$t$-乘积的数值收敛}
 式~(\bref{eq:Xi-riemann-form}) 给出 $\Xi(t)=\xi(\tfrac12)\prod_\alpha(1-t^2/\alpha^2)$；对临界线上的零点 $\alpha=\gamma$。
 \begin{enumerate}
   \item 已知 $\xi(\tfrac12)\approx0.4971208$，$\Xi(5)\approx0.275550$，$\Xi(10)\approx0.0379679$。取前 $N=10,100,1000$ 个零点计算部分乘积，与真值比较。
@@ -188,8 +203,16 @@
 \end{enumerate}
 \toHint{10.5}
 
+\Q{10.6}{\lvII}{零点的四重对称与乘积因子}
+设 $\rho=\tfrac12+\delta+i\gamma$，其中 $0<\delta<\tfrac12$、$\gamma>0$。只讨论函数方程和共轭对称性允许的零点配置。
+\begin{enumerate}
+\item 写出与 $\rho$ 同组的另三个点。令 $s=\tfrac12+it$，这四个点在 $t$ 平面上对应什么点？
+\item 在 $\Xi$ 的偶乘积中把这组点合并。证明对于实数 $t$，相应的归一化因子严格为正。若 $\delta$ 趋于零，极限因子的零点有何重数？
+\end{enumerate}
+\toHint{10.6}
+
 % ------------------------------------------------------------
-\section*{第 \bref{ch:zero_distribution} 章\quad 零点的分布}
+\Needspace{10\baselineskip}\section*{第 \bref{ch:zero_distribution} 章\quad 零点的分布}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:zero_distribution} 章\quad }{}零点的分布}
 
 \Q{11.1}{\lvI}{光滑项与实际计数}
@@ -226,7 +249,7 @@
 \begin{enumerate}
   \item 证明：若存在 $T_k\to\infty$ 使 $N_0(T_k)=N(T_k)$ 对一切 $k$ 成立，则 RH 成立。
   \item 对单个 $T$ 验证 $N_0(T)=N(T)$ 说明了什么？
-  \item 命题「$N_0(T)/N(T)\to1$（$T\to\infty$）」与 RH 是什么关系？
+  \item 由 RH 推出 $N_0(T)/N(T)\to1$。只知道比例趋于 $1$，从计数上能否排除漏掉有限个零点？
 \end{enumerate}
 \toHint{11.4}
 
@@ -239,21 +262,29 @@
   \]
   对某常数 $C$ 成立。注意 $N(T)/T$ 一项中的 $\log T$ 被什么抵消。
   \item 用前 $100$ 与前 $1000$ 个零点计算左端（取 $T=\gamma_{100},\gamma_{1000}$），估计 $C$。
-  \item 由此说明：在 RH 下，用 $|x^\rho/\rho|=x^{1/2}/|\rho|$ 逐项取绝对值估计零点和，所得的 $\log^2x$ 已不能再改进。
+  \item 在 RH 下取 $T=\sqrt x$，证明 $\sum_{|\gamma|<T}|x^\rho/\rho|$ 的量级为 $\sqrt x\log^2x$。这能给出实际误差的下界吗？
 \end{enumerate}
 \toHint{11.5}
 
 \Q{11.6}{\lvIII}{到高度 100 的数值核验}
 \begin{enumerate}
   \item 以步长 $0.01$ 计算 $Z(t)$（\texttt{mpmath.siegelz}），统计 $(0,100]$ 内的变号次数。它给出 $N_0(100)$ 的什么估计？
-  \item 证明 $\Re\zeta(2+it)>0$ 对一切 $t$ 成立；再数值检查 $\Re\zeta(\sigma+100i)>0$（$\frac12\le\sigma\le2$）。由此说明 $\pi S(100)$ 等于 $\arg\zeta(\tfrac12+100i)$ 的主值。
+  \item 证明 $\Re\zeta(2+it)>0$ 对一切 $t$ 成立；再数值检查 $\Re\zeta(\sigma+100i)>0$（$\frac12\le\sigma\le2$）。若已确认整段上实部为正，说明 $\pi S(100)$ 等于 $\arg\zeta(\tfrac12+100i)$ 的主值。
   \item 由习题 11.2(a) 的精确等式与 $\vartheta(100)$ 的数值求出 $N(100)$，结合 (a) 说明：若这些数值都可靠，则高度 $100$ 以下的零点全在临界线上且均为单零点。
   \item 上述计算是数值实验，不是严格证明。要成为严格的有限高度认证，还缺哪些步骤？
 \end{enumerate}
 \toHint{11.6}
 
+\Q{11.7}{\lvII}{计数主项能决定相邻间距吗}
+沿用习题 11.1 的 $\bar N$。在 $T>2\pi$ 上取 $\bar N(t_n)=n$，$n=1,2,\ldots$。把每对 $t_{2k-1},t_{2k}$ 移到二者的中点，仍计两次。
+\begin{enumerate}
+\item 证明原序列的计数函数和新序列的计数函数都等于 $\bar N(T)+O(1)$。
+\item 用中值定理估计 $t_{n+1}-t_n$。新序列的每个间距也有同样的渐近式吗？若将重合的点稍稍分开，结论有何变化？
+\end{enumerate}
+\toHint{11.7}
+
 % ------------------------------------------------------------
-\section*{第 \bref{ch:prime_number_theorem} 章\quad 素数定理的证明}
+\Needspace{10\baselineskip}\section*{第 \bref{ch:prime_number_theorem} 章\quad 素数定理的证明}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:prime_number_theorem} 章\quad }{}素数定理的证明}
 
 \Q{12.1}{\lvI}{Tauber 步骤中的常数}
@@ -301,8 +332,22 @@ $10^7$ & $0.99985$ & $1.07117$ & $0.99949$ \\
 \end{enumerate}
 \toHint{12.4}
 
+\Q{12.5}{\lvIII}{由积分后的显式公式推出素数定理}
+本题可在做完习题 14.4 后回读。已知 $\psi_1(x)=\int_0^x\psi(t)\dd t$，且
+\[
+ \psi_1(x)=\frac{x^2}{2}-\sum_\rho\frac{x^{\rho+1}}{\rho(\rho+1)}+O(x)
+ \qquad(x\to\infty).
+\]
+可用 $0<\Re\rho<1$ 和 $\sum_\rho|\rho|^{-2}<\infty$。
+\begin{enumerate}
+\item 不假设 RH，也不假设所有零点与直线 $\Re s=1$ 有统一的正距离，证明 $\psi_1(x)\sim x^2/2$。
+\item 固定 $0<h<1$，用 $[(1-h)x,x]$ 和 $[x,(1+h)x]$ 上的平均值夹住 $\psi(x)$，推出 $\psi(x)\sim x$。
+\item 与本章的 Newman 方法比较。为何不能对 (a) 的渐近等式直接求导？
+\end{enumerate}
+\toHint{12.5}
+
 % ------------------------------------------------------------
-\section*{第 \bref{ch:Li_li_Ei} 章\quad $\Li$、$\li$ 与 $\Ei$}
+\Needspace{10\baselineskip}\section*{第 \bref{ch:Li_li_Ei} 章\quad $\Li$、$\li$ 与 $\Ei$}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:Li_li_Ei} 章\quad }{}Li、li 与 Ei}
 
 \Q{13.1}{\lvI}{$\li(2)$ 与 Soldner 常数}
@@ -332,17 +377,28 @@ $10^7$ & $0.99985$ & $1.07117$ & $0.99949$ \\
 \end{enumerate}
 \toHint{13.3}
 
+\Q{13.4}{\lvII}{沿射线求原函数}
+固定 $1<a<x$，令 $\rho=\beta+i\gamma$，$\gamma>0$，$F_\rho(t)=\Ei(\rho\log t)$，分支同正文。已知在开上、下半平面内 $\Ei'(w)=e^w/w$。
+\begin{enumerate}
+\item 用链式法则推导 $\int_a^x t^{\rho-1}\dd t/\log t$ 的端点表示。为什么路径不会经过原点？
+\item 若上半平面的原函数另加常数 $B$，下半平面另加 $\bar B$，端点差和单个端点的共轭配对和分别怎样改变？
+\item 若把 $\rho\log t$ 换成 $\operatorname{Log}(t^\rho)$，为什么上述推导会失效？
+\end{enumerate}
+\toHint{13.4}
+
 % ------------------------------------------------------------
-\section*{第 \bref{ch:riemann_explicit_formula} 章\quad Riemann 显式公式}
+\Needspace{10\baselineskip}\section*{第 \bref{ch:riemann_explicit_formula} 章\quad Riemann 显式公式}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:riemann_explicit_formula} 章\quad }{}Riemann 显式公式}
 
-\Q{14.1}{\lvI}{留数清单}
+\Q{14.1}{\lvII}{从留数到对称截断}
 设 $x>1$，$F(s)=-\frac{\zeta'(s)}{\zeta(s)}\frac{x^s}s$。
 \begin{enumerate}
   \item 求 $F$ 在 $s=1$、$s=\rho$（重数 $m$）、$s=0$、$s=-2n$ 处的留数。$s=0$ 处为什么只是单极点？
   \item 证明平凡零点贡献之和为 $-\frac12\log(1-x^{-2})$，并说明 $x\to1^+$ 时它的行为。
   \item 对照定理~\bref{thm:ef-explicit-psi}，指出每一项的来源。
+  \item 设矩形右边为 $c-iT$ 到 $c+iT$（$c>1$），左边实部为负奇数 $-U<-1$，水平边避开零点。沿正向把右边和其余三边的积分分别记为 $P_T$、$B_{U,T}$（均除以 $2\pi i$）。写出 $\psi_0(x)$ 与矩形内留数和的差。再用式~(\bref{eq:truncated-explicit-error}) 说明固定 $x$ 时怎样得到完整公式。
 \end{enumerate}
+\exfig{14.1}{矩形围道与四类极点，取 $U=5$。叉号为 $1$、$0$ 和平凡零点处的极点，圆点示意非平凡零点。$-6$ 在围道外。阴影为临界带，纵坐标不按比例，零点的位置只为示意。}
 \toHint{14.1}
 
 \Q{14.2}{\lvII}{截断显式公式的数值实验}
@@ -362,7 +418,7 @@ $10^7$ & $0.99985$ & $1.07117$ & $0.99949$ \\
   \bottomrule
   \end{tabular}
   \end{center}
-  \item 用误差界~(\bref{eq:truncated-explicit-error}) 的形状说明：为什么不能指望误差随零点个数迅速下降？
+  \item 固定 $x$，把误差界~(\bref{eq:truncated-explicit-error}) 的首项改写成关于 $N$ 的量级。它能保证实际误差单调下降吗？
 \end{enumerate}
 \toHint{14.2}
 
@@ -374,7 +430,7 @@ $10^7$ & $0.99985$ & $1.07117$ & $0.99949$ \\
 \end{enumerate}
 \toHint{14.3}
 
-\Q{14.4}{\lvIII}{$\psi_1$ 的显式公式}
+\clearpage\begingroup\linespread{1.06}\selectfont\setlength{\parskip}{.12em}\Q{14.4}{\lvIII}{$\psi_1$ 的显式公式}
 设 $x>1$，令 $\psi_1(x)=\int_0^x\psi(t)\dd t=\sum_{n\le x}\Lambda(n)(x-n)$。由第一部分习题 4.1，对 $c>1$，
 $\psi_1(x)=\frac1{2\pi i}\int_{(c)}\bigl(-\frac{\zeta'}{\zeta}(s)\bigr)\frac{x^{s+1}}{s(s+1)}\dd s$。
 \begin{enumerate}
@@ -407,16 +463,67 @@ $\psi_1(x)=\frac1{2\pi i}\int_{(c)}\bigl(-\frac{\zeta'}{\zeta}(s)\bigr)\frac{x^{
 \end{enumerate}
 \toHint{14.5}
 
-\Q{14.6}{\lvI}{$\pi_0(100)$ 的有限展开}
+\Q{14.6}{\lvII}{$\pi_0(100)$ 的有限展开与反演}
 \begin{enumerate}
   \item 求式~(\bref{eq:explicit_pi}) 中的 $\nu(100)$，说明 $n>\nu(x)$ 的项为何不出现。
   \item 已知 $\li(100)\approx30.12614$，$\li(10)\approx6.16560$，$\li(100^{1/3})\approx3.40665$，$\li(100^{1/5})\approx1.68023$，$\li(100^{1/6})\approx1.25667$。计算主项 $\sum_{n\le\nu}\frac{\mu(n)}n\li(x^{1/n})$ 与常数项 $-\log2\sum_{n\le\nu}\frac{\mu(n)}n$。
   \item 积分项合计约 $-0.00026$；用前 $1000$ 个零点计算的零点项合计约 $0.6972$（以减号进入）。核对总和与 $\pi_0(100)=25$ 的差。
+  \item （选做）附录~\bref{app:J-constant} 令 $u=\log x$，以 $u^2e^{-su}$ 为权在 $(0,\infty)$ 上积分，$s>1$。常数 $C$ 的贡献是多少？已知按两种方法计算同一个积分，消去公共项后有
+  \[
+     \frac{2C}{s^3}=\frac{\mathrm{d}^2}{\mathrm{d}s^2}
+       \left(\frac{\log\xi(0)}s+\frac12\log\pi\right).
+  \]
+  用习题 10.1 求 $C$，再说明它怎样进入 (b)。
+  \item 按素数幂的指数分组，写出 $J_0(y)$ 与 $\pi_0(y^{1/k})$ 的关系。由此证明 (a) 所用的有限反演式，代入习题 14.7、14.8 的结果。以 $x=8$ 为例，检验半权项如何抵消。
 \end{enumerate}
-\toHint{14.6}
+\toHint{14.6}\par\endgroup\clearpage
+
+\Q{14.7}{\lvIII}{从 $\psi_0$ 逐项推导 $J_0$ 的显式公式}
+固定 $1<a<\min(2,x)$，约定上端点的原子只取半权。令
+\[
+ L_a[f](x)=\frac{f(x)}{\log x}+\int_a^x\frac{f(t)}{t\log^2t}\dd t,\qquad
+ h(x)=\int_x^\infty\frac{\dd t}{t(t^2-1)\log t}.
+\]
+\begin{enumerate}
+\item 由 $\Lambda(p^k)=\log p$ 证明 $J_0(x)=L_a[\psi_0](x)$。在 $x=8$ 处，$2^3$ 对 $J_0$ 的贡献是多少？
+\item 令
+\[
+ S_T(t)=t-\sum_{|\gamma|<T}\frac{t^\rho}{\rho}
+          -\log(2\pi)-\tfrac12\log(1-t^{-2}),\quad R_T(t)=\psi_0(t)-S_T(t).
+\]
+对光滑的 $f$ 证明 $L_a[f](x)=f(a)/\log a+\int_a^x f'(t)\dd t/\log t$。分别计算 $S_T$ 四类项的导数积分，说明常数项去了哪里。
+\item 记 $\Phi_T(y)=\li(y)-\sum_{|\gamma|<T}\Ei(\rho\log y)+h(y)$。证明
+\[
+ J_0(x)=\Phi_T(x)-\Phi_T(a)+L_a[R_T](x)-\frac{R_T(a)}{\log a}.
+\]
+\item 可用注~\bref{rem:truncated-uniform} 给出的紧区间上一致有界性与逐点收敛，以及推论~\bref{cor:ef-li-sum}。令 $T\to\infty$，证明存在与 $x$ 无关的 $C$ 使 $J_0(x)=\Phi(x)+C$，其中 $\Phi=\lim_T\Phi_T$。为何不能从 $\psi_0$ 的常数项直接读出 $C$？
+\end{enumerate}
+\toHint{14.7}
+
+\Q{14.8}{\lvIII}{带权积分怎样确定常数}
+沿用习题 14.7 的记号。固定实数 $s>1$，令 $D=\mathrm{d}/\mathrm{d}s$，
+$\mathcal T_s F=\int_0^\infty u^2 e^{-su}F(u)\dd u$。本题可直接使用附录~\bref{app:J-constant} 的单项变换式~(\bref{eq:app-J-single}) 及第~\bref{sec:J-paired-products}~节的乘积恒等式。
+\begin{enumerate}
+\item 从 $J(e^u)$ 的素数幂台阶出发，证明
+$\int_0^\infty e^{-su}J_0(e^u)\dd u=\log\zeta(s)/s$。为什么求两次导数就得到 $\mathcal T_s[u\mapsto J_0(e^u)]$？
+\item 对 $\rho=\beta+i\gamma$，已知
+\[
+ \Ei(\rho u)=\frac{e^{\rho u}}{\rho u}+r_\rho(u),\qquad
+ |r_\rho(u)|\le\frac{e^{\beta u}}{\gamma^2 u^2}.
+\]
+在 $0<\delta<R$ 上保留首项的振荡并分部积分，证明
+$\left|\int_\delta^R u^2e^{-su}\Ei(\rho u)\dd u\right|\ll_s|\rho|^{-2}$，常数与两端点无关。这个估计怎样帮助交换积分与求和？
+\item 设 $P(s)=\log\xi(s)-\log\xi(0)$，$Q(s)=-\log\Gamma(1+s/2)$。说明为什么对习题 14.7 的等式作变换会得到
+\[
+ D^2\frac{\log\zeta(s)}s
+ =D^2\left(\frac{P(s)-\log(s-1)+Q(s)}s\right)+\frac{2C}{s^3}.
+\]
+\item 用 $\xi$ 的定义独立计算左端，推出 $C=-\log2$。比较习题 14.6(d)，本题补出了哪些依据？
+\end{enumerate}
+\toHint{14.8}
 
 % ------------------------------------------------------------
-\section*{第 \bref{ch:rh_arithmetic} 章\quad 黎曼猜想的算术等价}
+\Needspace{10\baselineskip}\section*{第 \bref{ch:rh_arithmetic} 章\quad 黎曼猜想的算术等价}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:rh_arithmetic} 章\quad }{}黎曼猜想的算术等价}
 
 \Q{15.1}{\lvI}{von Koch 证明中的分部计算}
@@ -441,7 +548,7 @@ $\psi_1(x)=\frac1{2\pi i}\int_{(c)}\bigl(-\frac{\zeta'}{\zeta}(s)\bigr)\frac{x^{
 设 $\lambda(n)=(-1)^{\Omega(n)}$，$L(x)=\sum_{n\le x}\lambda(n)$。
 \begin{enumerate}
   \item 证明 $\Re s>1$ 时 $\sum\lambda(n)n^{-s}=\zeta(2s)/\zeta(s)$。
-  \item 仿照定理~\bref{thm:mertens_rh} 已证的方向，证明：若对任意 $\varepsilon>0$ 有 $L(x)=O(x^{1/2+\varepsilon})$，则 RH 成立。$\zeta(2s)$ 在 $\Re s>\frac12$ 中会不会造成麻烦？
+  \item 仿照定理~\bref{thm:mertens_rh} 已证的方向，证明：若对任意 $\varepsilon>0$ 有 $L(x)=O_\varepsilon(x^{1/2+\varepsilon})$，则 RH 成立。$\zeta(2s)$ 在 $\Re s>\frac12$ 中会不会造成麻烦？
   \item 已知 $L(10^k)=0,-2,-14,-94,-288,-530$（$k=1,\dots,6$），在 $2\le x\le10^6$ 上 $|M(x)|<\sqrt x$ 处处成立，且 $1000\le x\le10^6$ 时 $|M(x)|/\sqrt x\le0.473$。这些数据能说明什么、不能说明什么？
 \end{enumerate}
 \toHint{15.3}
@@ -464,12 +571,57 @@ Robin 判据：RH 等价于对一切 $n>5040$，$\sigma(n)<e^{\gamma_E}n\log\log
 \end{enumerate}
 \toHint{15.5}
 
+\Q{15.6}{\lvII}{一个离线零点的振幅与总误差}
+为分析反证法，假设有零点 $\rho=\tfrac12+\delta+i\gamma$，其中 $0<\delta<1/2$，$\gamma>0$。
+\begin{enumerate}
+\item 把 $\psi_0(x)-x$ 中这一对共轭零点的贡献除以 $\sqrt x$，写出余弦形式。取哪些 $x$ 可使其绝对值达到振幅？
+\item 证明振幅除以 $\log^2x$ 后趋于无穷。为何仍不能排除总误差为 $O(\sqrt x\log^2x)$？
+\item 假设总误差为 $O(\sqrt x\log^2x)$，用习题 15.2(b) 严格推出矛盾。这个方法避开了什么困难？
+\end{enumerate}
+\toHint{15.6}
+
+\Q{15.7}{\lvII}{加权素数和怎样改变零点项}
+设 $y>1$，记 $E(t)=\psi(t)-t$，
+\[
+ W(y)=\sum_{n\le y}\Lambda(n)\left(\frac1n-\frac1y\right).
+\]
+\begin{enumerate}
+\item 将括号写成积分，证明 $W(y)=\log y+\int_1^y E(t)t^{-2}\dd t$。
+\item 若 $E(t)=O(\sqrt t\log^2t)$，证明存在常数 $B$ 使
+$W(y)=\log y+B+O(y^{-1/2}\log^2y)$。若只用 $E(t)=o(t)$，上述绝对值估计还能保证 $B$ 存在吗？
+\item 单独对 $-t^\rho/\rho$ 作同样的积分。扣除常数后，若 $\Re\rho=0.6$，振幅相对于 $y^{-1/2}$ 多出什么幂因子？能否直接把本步推广到整个零点和？
+\end{enumerate}
+\toHint{15.7}
+
+\Q{15.8}{\lvIII}{零点自由区怎样变成误差项}
+设 $x\ge3$，$u=\log x$。固定 $a\ge0$、$c>0$，假设每个非平凡零点 $\rho=\beta+i\gamma$ 都满足
+\[
+ \beta\le1-\frac{c}{(\log(|\gamma|+2))^a}. \tag{$*$}
+\]
+附录~\bref{app:pnt_estimates} 证明了 $a=1$ 的情形（$c$ 取得足够小）。$a=0$ 时，$(*)$ 要求零点全部落在一条固定宽度的带形之外，因临界线上有零点，必有 $c\le\frac12$。
+\begin{enumerate}
+\item 设 $2\le T\le x$。由截断显式公式（定理~\bref{thm:truncated-explicit}）证明
+\[
+ \psi(x)-x\ll x\log^2T\exp\Bigl(-\frac{cu}{(\log(T+2))^a}\Bigr)+\frac{xu^2}T+u .
+\]
+\item 设 $a>0$。取 $\log T=u^{1/(1+a)}$，证明存在 $c'>0$ 使 $\psi(x)=x+O\bigl(x\exp(-c'u^{1/(1+a)})\bigr)$。为什么这样选 $T$？取 $a=1$，与定理~\bref{thm:pnt-error} 对照。
+\item 设 $a=0$，取 $T=x$。误差是什么？$c=\frac12$ 时得到哪一个定理？
+\item 证明对任意 $A,\varepsilon,c'>0$，当 $x\to\infty$ 时
+\[
+ x^{-\varepsilon}=o\bigl(e^{-c'\sqrt{\log x}}\bigr),\qquad
+ e^{-c'\sqrt{\log x}}=o\bigl((\log x)^{-A}\bigr).
+\]
+以 $c'=\frac12$、$A=1$ 为例，$x$ 约从多大起第二式中的左边才一直小于右边？
+\item 假设有一个零点的实部为 $0.9$。它的单项大小是否与 (b) 中 $a=1$ 的误差界矛盾？由此说明，从素数定理的这种误差项为什么得不出 RH。
+\end{enumerate}
+\toHint{15.8}
+
 % ------------------------------------------------------------
-\section*{第 \bref{ch:spectrum_map} 章\quad 知识谱系图示}
+\clearpage\section*{第 \bref{ch:spectrum_map} 章\quad 知识谱系图示}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:spectrum_map} 章\quad }{}知识谱系图示}
 
 \Q{16.1}{\lvI}{证明状态的分类}
-按表~\bref{tab:proof-status-figure} 的标准，把下列各条归入「书内推导」「文献引用」「未证命题」之一：
+本题的 $M$ 界指对每个 $\varepsilon>0$ 有 $M(x)=O_\varepsilon(x^{1/2+\varepsilon})$。按表~\bref{tab:proof-status-figure} 的标准，把下列各条归入“书内推导”“文献引用”“本书不作证明的 RH 及其等价命题”之一：
 \begin{enumerate}
   \item $\xi(s)=\xi(1-s)$；
   \item $\psi_0$ 的显式公式；
@@ -487,31 +639,42 @@ Robin 判据：RH 等价于对一切 $n>5040$，$\sigma(n)<e^{\gamma_E}n\log\log
 \Q{16.2}{\lvII}{依赖关系的追溯}
 \begin{enumerate}
   \item 下列结论中，哪些在书中的证明（直接或间接）用到 Hadamard 因子分解定理（定理~\bref{thm:hadamard-factorization}）？
-  素数定理；Riemann--von Mangoldt 公式；$\psi_0$ 的显式公式；定理~\bref{thm:rh-psi-error}；定理~\bref{thm:von_koch} 的「误差界 $\Rightarrow$ RH」方向；定理~\bref{thm:mertens_rh} 的「$M$ 界 $\Rightarrow$ RH」方向。
-  \item 哪些用到 $\zeta(1+it)\neq0$？$\psi_0$ 的显式公式本身是否需要它？
+  素数定理；Riemann--von Mangoldt 公式；$\psi_0$ 的显式公式；定理~\bref{thm:rh-psi-error}；定理~\bref{thm:von_koch} 的“误差界 $\Rightarrow$ RH”方向；定理~\bref{thm:mertens_rh} 的“$M$ 界 $\Rightarrow$ RH”方向。
+  \item 哪些用到 $\zeta(1+it)\neq0$（$t\ne0$）？$\psi_0$ 的显式公式本身是否需要它？
 \end{enumerate}
 \toHint{16.2}
 
-\Q{16.3}{\lvI}{等价、蕴含与反例}
-对下列每个命题 $P$，判断已知的是 $P\Rightarrow\mathrm{RH}$、$\mathrm{RH}\Rightarrow P$、二者等价，还是都未知；并说明「$P$ 被否定」对 RH 意味着什么。
+\clearpage\Q{16.3}{\lvII}{等价、蕴含与反例}
+只用第~\bref{ch:rh_arithmetic}~章所列关系和习题 11.4，不预先调用 RH 的证明。对下列各项写出这些材料给出的推导方向。若发现 $P$ 的反例，能否仅凭该关系否定 RH？
 \begin{enumerate}
   \item $|M(x)|<\sqrt x$（$x>1$）；
   \item Lindelöf 猜想；
-  \item 广义黎曼猜想（GRH）；
+  \item Dirichlet $L$ 函数的广义黎曼猜想（含模 $1$ 的情形）；
   \item 全部非平凡零点都是单零点；
   \item $N_0(T)/N(T)\to1$；
-  \item 对任意 $\varepsilon>0$，$M(x)=O(x^{1/2+\varepsilon})$。
+  \item 对任意 $\varepsilon>0$，$M(x)=O_\varepsilon(x^{1/2+\varepsilon})$。
 \end{enumerate}
-再解释：谱系图中连接两个未证命题框的实线表示什么，不表示什么。
+再解释：谱系图中连接两个虚框的实线表示什么，不表示什么。
 \toHint{16.3}
+
+\Q{16.4}{\lvII}{从显式公式到两条现代证明路线}
+将以下四项排成反证思路的顺序，并指出哪些环节还需要独立的数学论证。
+\begin{enumerate}
+\item 对选出的算术和证明足以排除异常的上界。
+\item 假设有零点的实部大于 $1/2$。
+\item 计算一个零点在加权后留下的幂次。
+\item 证明适当选取权重或区间后，整个算术和仍须出现可检测的异常。
+\end{enumerate}
+对读第~\bref{sec:inert-route}、\bref{sec:digit-route}~节。两条路线各怎样处理抵消？若只检查了习题 15.7(c)，离核验完整证明还有多远？
+\toHint{16.4}
 
 % ============================================================
 \newpage
-\part*{二、提示}
+\begingroup\small\setlength{\parskip}{.08em}\linespread{1.09}\selectfont\part*{二、提示}
 \addcontentsline{toc}{part}{二、提示}
 % ============================================================
 
-\subsection*{第 10 章}
+\Needspace{10\baselineskip}\subsection*{第 10 章}
 \Hint{10.1}(a) $s\to1$ 时 $(s-1)\zeta(s)\to1$；$s\to0$ 时 $s\Gamma(\frac s2)=2\Gamma(\frac s2+1)\to2$，且 $\zeta(0)=-\frac12$。(c) Schwarz 反射；在临界线上 $1-s=\bar s$。
 
 \Hint{10.2}(a) $\xi=P(s)e^{a+bs}$，$P$ 为多项式。(b) 先把指数因子并成 $e^{s\sum1/\rho}$，再用 $\log|1-s/\rho|\le\log(1+r/|\rho|)$，把零点分成有限个近处零点与收敛的尾部。
@@ -520,22 +683,26 @@ Robin 判据：RH 等价于对一切 $n>5040$，$\sigma(n)<e^{\gamma_E}n\log\log
 
 \Hint{10.4}(a) $s=\frac12+it$ 时 $s(s-1)=-(t^2+\frac14)$，$\pi^{-s/2}\Gamma(\frac s2)=\pi^{-1/4}|\Gamma(\frac14+\frac{it}2)|e^{i\vartheta(t)}$。(b) 推论~\bref{cor:stirling-vertical} 给出 $|\Gamma(\sigma+i\tau)|=\sqrt{2\pi}\,|\tau|^{\sigma-1/2}e^{-\pi|\tau|/2}\bigl(1+O(1/|\tau|)\bigr)$。
 
-\Hint{10.5}（RH 下）每个略去的因子 $1-t^2/\gamma^2<1$；略去的因子之积 $\approx\exp\bigl(-t^2\sum_{\gamma>T}\gamma^{-2}\bigr)$。
+\Hint{10.5}（RH 下）对 $n>N$ 有 $0<1-t^2/\gamma_n^2<1$；略去的因子之积 $\approx\exp\bigl(-t^2\sum_{n>N}\gamma_n^{-2}\bigr)$。
 
-\subsection*{第 11 章}
+\Hint{10.6}解 $t=(s-\tfrac12)/i$。把两个常数项为 $1$ 的二次因子写成一对共轭复数。
+
+\Needspace{10\baselineskip}\subsection*{第 11 章}
 \Hint{11.1}$S(T)\approx N(T)-\bar N(T)$；$\bar N'(T)=\frac1{2\pi}\log\frac T{2\pi}$。(b) $T=\gamma_1$ 恰是跳跃点。
 
 \Hint{11.2}(a) 终点处 $s(s-1)=-(T^2+\frac14)$ 为负实数，且 $\arg s$ 与 $\arg(s-1)$ 的变化可分别写出。(b) 取 $z=\frac14+\frac{iT}2$ 代入 $\Im[(z-\frac12)\log z-z]$。(c) $\Gamma(\frac s2+1)=\frac s2\Gamma(\frac s2)$。
 
 \Hint{11.3}(a) 由 $N(\gamma_n-0)<n\le N(\gamma_n)$ 得 $n\sim\frac{\gamma_n}{2\pi}\log\gamma_n$，再取对数。
 
-\Hint{11.4}(a) 每个零点都落在某个高度 $T_k$ 以下。(c) 想一想临界线外若有「稀少的」零点会怎样。
+\Hint{11.4}(a) 每个零点都落在某个高度 $T_k$ 以下。(c) 想一想临界线外若有“稀少的”零点会怎样。
 
 \Hint{11.5}(a) $\sum1/\gamma=\int t^{-1}\dd N(t)=\frac{N(T)}T+\int^T\frac{N(t)}{t^2}\dd t$；把 $N=\bar N+S+O(1/t)$ 代入，主项的 $\log$ 一次项恰好相消。
 
 \Hint{11.6}(a) 变号次数只数奇数重零点。(b) $|\zeta(2+it)-1|\le\zeta(2)-1<1$。(c) $\vartheta(100)/\pi\approx28.002410$，$\arg\zeta(\frac12+100i)/\pi\approx-0.002410$。
 
-\subsection*{第 12 章}
+\Hint{11.7}移动一对点时，只有这两个点之间的计数可能改变。试把每对新点的间距缩小到原间距的 $1/k$。
+
+\Needspace{10\baselineskip}\subsection*{第~\bref{ch:prime_number_theorem}~章}
 \Hint{12.1}(a) 两个积分都等于 $\pm(\lambda-1-\log\lambda)$ 型的初等表达式。(b) 试 $h(x)=x(1+\sin x)$。
 
 \Hint{12.2}(a) $g(z)=1/(z-i)$。(b) $-\zeta'/\zeta$ 在 $m$ 重零点处的主部为 $-m/(s-s_0)$；按 Perron 留数的方式，这样的极点在 $\psi(x)$ 中产生 $x^{1+it_0}$ 型的项。
@@ -544,15 +711,19 @@ Robin 判据：RH 等价于对一切 $n>5040$，$\sigma(n)<e^{\gamma_E}n\log\log
 
 \Hint{12.4}(a) $\pi(x)\log x/x\approx(\pi/\Li)\cdot\Li(x)\log x/x$。
 
-\subsection*{第 13 章}
+\Hint{12.5}除以 $x^2$，先使级数尾部一致小，再处理有限项。差商中先让 $x$ 趋于无穷，最后才让 $h$ 趋于零。
+
+\Needspace{10\baselineskip}\subsection*{第 13 章}
 \Hint{13.1}(b) $\mu_{k+1}=\mu_k-\li(\mu_k)\log\mu_k$。(c) 逐项求导，利用 $\sum_{n\ge1}u^{n-1}/n!=(e^u-1)/u$。
 
 \Hint{13.2}(a) 在式~(\bref{eq:Ei-horizontal}) 中作代换 $\zeta=\bar\eta$。(b) 这里 $u=\Re w=\log10$，$e^u=\sqrt x=10$，$v=\gamma_1\log100$。
 
 \Hint{13.3}(b) $\gamma_1\log100\approx65.0928$，而主值对数的虚部落在 $(-\pi,\pi]$。
 
-\subsection*{第 14 章}
-\Hint{14.1}(a) $s=-2n$ 处 $-\zeta'/\zeta$ 的主部为 $-1/(s+2n)$。(b) $\sum_{n\ge1}y^n/n=-\log(1-y)$，$y=x^{-2}$。
+\Hint{13.4}先画出 $w=\rho u$，$\log a\le u\le\log x$。区分原函数加常数与自变量改变 $2\pi i$ 两种操作。
+
+\Needspace{10\baselineskip}\subsection*{第 14 章}
+\Hint{14.1}(a) $s=-2n$ 处 $-\zeta'/\zeta$ 的主部为 $-1/(s+2n)$。(b) $\sum_{n\ge1}y^n/n=-\log(1-y)$，$y=x^{-2}$。 (d) 先写 $P_T+B_{U,T}$，再加减 $P_T$。
 
 \Hint{14.2}(a) $\psi(20)=\log(2^4\cdot3^2\cdot5\cdot7\cdot11\cdot13\cdot17\cdot19)$。(c) $N$ 个零点对应高度 $T\approx2\pi N/\log N$。
 
@@ -560,11 +731,15 @@ Robin 判据：RH 等价于对一切 $n>5040$，$\sigma(n)<e^{\gamma_E}n\log\log
 
 \Hint{14.4}(a) $s=-1$ 处的留数来自 $\frac1{s+1}$，$\zeta(-1)=-\frac1{12}\neq0$。(b) $|x^{\rho+1}/(\rho(\rho+1))|\le x^2/|\rho|^2$；水平边上的被积函数带有 $1/T^2$。
 
-\Hint{14.5}(a) $\li(\sqrt x)\sim\sqrt x/\log\sqrt x$。(b) 比较 $\li(x)-\pi(x)$ 与 Riemann 的 $R(x)=\sum\frac{\mu(n)}n\li(x^{1/n})$。
+\Hint{14.5}(a) $\li(\sqrt x)\sim\sqrt x/\log\sqrt x$。(b) 比较 $\li(x)-\pi(x)$ 与 Riemann 的 $\mathcal{R}(x)=\sum\frac{\mu(n)}n\li(x^{1/n})$。
 
-\Hint{14.6}(a) $\nu(x)=\lfloor\log x/\log2\rfloor$；$y<2$ 时 $J_0(y)=0$。
+\Hint{14.6}(a) $\nu(x)=\lfloor\log x/\log2\rfloor$；$y<2$ 时 $J_0(y)=0$。 (d) 令 $v=su$，用 $\Gamma(3)=2$。 (e) 令 $m=kn$，收集同一个 $\pi_0(x^{1/m})$ 的系数。
 
-\subsection*{第 15 章}
+\Hint{14.7}先将 $\psi_0$ 拆成有限个台阶。对截断和用习题 13.4，保留每个下端点项。最后利用 $\psi_0(a)=0$。余项只积分，不求导。
+
+\Hint{14.8}(a) 从 $u=k\log p$ 积到无穷。(b) 对 $e^{\rho u}$ 求原函数，多得一个 $1/\rho$。(c) 先核对零点和前的负号。(d) 注意除以 $s$ 和求导的次序。
+
+\clearpage\subsection*{第 15 章}
 \Hint{15.1}(a) 对右端求导。(c) 先求导，再看 $x=2$ 处的值。
 
 \Hint{15.2}(a) 在截断显式公式中取 $T=x$，用 $|x^\rho|\le x^\Theta$。(b) 与定理~\bref{thm:von_koch} 证明中 Mellin 表示的论证相同，只把 $\frac12$ 换成 $\alpha$。
@@ -575,20 +750,28 @@ Robin 判据：RH 等价于对一切 $n>5040$，$\sigma(n)<e^{\gamma_E}n\log\log
 
 \Hint{15.5}(a) $5040=2^4\cdot3^2\cdot5\cdot7$，$\sigma$ 积性。
 
-\subsection*{第 16 章}
-\Hint{16.1}逐条查表~\bref{tab:proof-status-figure} 的四个分组；「等价已证」与「命题已证」要分开。
+\Hint{15.6}令 $u=\log x$。要用习题 15.2(b)，先选介于 $1/2$ 和 $\Re\rho$ 之间的指数。
+
+\Hint{15.7}(b) 将积分补到无穷，再估计尾部。(c) 对 $t^{\rho-2}$ 求原函数，切勿漏掉下端点。
+
+\Hint{15.8}(a) $\log(xT)\le2u$，$\sum_{|\gamma|<T}1/|\rho|\ll\log^2T$。(b) $T\ge2$ 时 $\log(T+2)\le2\log T$。令 $v=\log T$，比较 $u/v^a$ 与 $v$。(d) 取对数后比较 $u$、$\sqrt u$、$\log u$。(e) 用 (d) 的第一式，再看习题 15.2(b) 能给出什么。
+
+\Needspace{10\baselineskip}\subsection*{第 16 章}
+\Hint{16.1}逐条查表~\bref{tab:proof-status-figure} 的三个分组。对照习题 14.6(d) 和附录~\bref{app:J-constant}，再区分命题和等价关系。
 
 \Hint{16.2}(a) Hadamard 因子分解经引理~\bref{lem:zero-local} 进入证明；Mellin 表示的论证不经过它。
 
-\Hint{16.3}参看第~\bref{sec:rh-equivalents-catalog}~节末「不等价的相关命题」一段。
+\Hint{16.3}参看第~\bref{sec:rh-equivalents-catalog}~节末的相关命题。要用反例否定 RH，先检查是否有 $\mathrm{RH}\Rightarrow P$。
+
+\Hint{16.4}想想习题 15.6 中 $A+B$ 的例子。分开检查“必须出现多大偏差”和“能容许多大偏差”。
 
 % ============================================================
 \newpage
-\part*{三、解答}
+\endgroup\part*{三、解答}
 \addcontentsline{toc}{part}{三、解答}
 % ============================================================
 
-\subsection*{第 10 章}
+\Needspace{10\baselineskip}\subsection*{第 10 章}
 
 \Sol{10.1}{特殊值与实值性}
 (a) $s\to1$：$\xi(s)=\frac12s\,\pi^{-s/2}\Gamma(\frac s2)\cdot(s-1)\zeta(s)\to\frac12\cdot\pi^{-1/2}\Gamma(\frac12)\cdot1=\frac12$。
@@ -602,8 +785,8 @@ $\xi(\frac12)=\frac12\cdot\frac12\cdot(-\frac12)\pi^{-1/4}\Gamma(\frac14)\zeta(\
 当 $s=\frac12+it$（$t$ 实）时 $1-s=\frac12-it=\bar s$，于是
 $\xi(s)=\xi(1-s)=\xi(\bar s)=\overline{\xi(s)}$，即 $\Xi(t)\in\RR$。
 
-(d) $\Xi$ 在 $[14,14.2]$ 上为实值连续函数且端点异号，由介值定理在 $(14,14.2)$ 内至少存在一个奇数重零点，它对应临界线上的非平凡零点。变号本身只说明存在零点；要确认它就是第一个零点 $\gamma_1\approx14.134725$，还要用零点计数（高度 $14.2$ 以下只有一个零点）。
-临界线以外 $\xi$ 一般取复值，要求 $\Re\xi=\Im\xi=0$ 同时成立，一维的介值定理不再适用；这正是「在临界线上找零点」与「排除临界线外的零点」难度不同的原因之一。
+(d) $\Xi$ 在 $[14,14.2]$ 上为实值连续函数且端点异号，由介值定理，区间内有零点。解析函数在此闭区间上只有有限个零点，且只有奇数重零点才改变符号，故其中至少有一个奇数重零点，它对应临界线上的非平凡零点。变号本身只说明存在零点；要确认它就是第一个零点 $\gamma_1\approx14.134725$，还要用零点计数（高度 $14.2$ 以下只有一个零点）。
+临界线以外 $\xi$ 一般取复值，要求 $\Re\xi=\Im\xi=0$ 同时成立，一维的介值定理不再适用；这正是“在临界线上找零点”与“排除临界线外的零点”难度不同的原因之一。
 
 \Sol{10.2}{不用 $N(T)$ 证明零点无穷多}
 (a) 若零点只有有限个 $\rho_1,\dots,\rho_K$（计重数），直接对一阶整函数 $\xi$ 套用 Hadamard 因子分解定理（定理~\bref{thm:hadamard-factorization}），得 $\xi(s)=P(s)e^{a+bs}$，其中 $P(s)=\xi(0)\prod_{k=1}^K(1-s/\rho_k)$ 为 $K$ 次多项式。于是当 $\sigma\to+\infty$ 时 $\log|\xi(\sigma)|\le|b|\sigma+O(\log\sigma)\le O(\sigma)$，与 $\log\xi(\sigma)\ge\frac\sigma2\log\sigma-O(\sigma)$ 矛盾。
@@ -628,7 +811,7 @@ $\xi(s)=\xi(0)e^{(b_0+\sum1/\rho)s}\prod_\rho(1-s/\rho)$，乘积绝对收敛。
 \[
   \sum_{Z_T}\frac1\rho=\frac12\sum_{Z_T}\Bigl(\frac1\rho+\frac1{1-\rho}\Bigr)=\frac12\sum_{Z_T}\frac1{\rho(1-\rho)} .
 \]
-$|\rho(1-\rho)|\ge c|\rho|^2$（$|\rho|$ 大时），而 $\sum|\rho|^{-2}<\infty$，故右端绝对收敛，令 $T\to\infty$ 即得结论，且右端的求和次序无关。左端的原始级数 $\sum_\rho1/\rho$ 并不绝对收敛，仍须按对称截断理解；「次序无关」只指右端。
+$|\rho(1-\rho)|\ge c|\rho|^2$（$|\rho|$ 大时），而 $\sum|\rho|^{-2}<\infty$，故右端绝对收敛，令 $T\to\infty$ 即得结论，且右端的求和次序无关。左端的原始级数 $\sum_\rho1/\rho$ 并不绝对收敛，仍须按对称截断理解；“次序无关”只指右端。
 在 RH 下 $\rho(1-\rho)=(\frac12+i\gamma)(\frac12-i\gamma)=\frac14+\gamma^2$，于是 $\sum_\rho\frac1\rho=\sum_{\gamma>0}\frac1{\frac14+\gamma^2}$。
 
 (b)(c) 尾部估计 $\sum_{\gamma>T}\frac1{\gamma^2}\approx\int_T^\infty\frac{\log(t/2\pi)}{2\pi t^2}\dd t=\frac{\log(T/2\pi)+1}{2\pi T}$。取 $T=\gamma_N$：
@@ -647,6 +830,7 @@ $1000$ & $0.0223761$ & $0.0230960$ & $0.0230957$ \\
 部分和收敛很慢（误差 $\asymp\log T/T$），而用 $N(T)$ 的主项修正尾部后，$N=1000$ 时与 $-b_0$ 的绝对差约 $2.9\times10^{-7}$，相对差约 $1.3\times10^{-5}$。尾部修正是基于零点计数主项的近似，不是严格的误差界。
 
 \Sol{10.4}{$\Xi$ 与 Hardy 的 $Z$ 函数}
+{\small\noindent\textbf{对读}\quad 学习笔记第 22 篇第 4 节说明怎样由 $Z$ 的变号得到临界线上的零点。\par}
 (a) $s=\frac12+it$ 时 $s(s-1)=-(t^2+\frac14)$，$\pi^{-s/2}\Gamma(\frac s2)=\pi^{-1/4}\cdot\pi^{-it/2}\Gamma(\frac14+\frac{it}2)=\pi^{-1/4}|\Gamma(\frac14+\frac{it}2)|e^{i\vartheta(t)}$，代入定义得所述等式。
 左端实，右端前因子为非零实数，故 $Z(t)$ 为实数；两者零点相同，且对一切实数 $t$ 前因子 $-A(t)$ 严格为负，故在公共非零点处符号相反。
 
@@ -658,7 +842,7 @@ $1000$ & $0.0223761$ & $0.0230960$ & $0.0230957$ \\
 两式相乘并注意 $\frac12\cdot2^{1/4}=2^{-3/4}$，即得 $A(t)$ 的展开。因为 $\Xi=-AZ$ 对一切 $t$ 成立，这一写法在 $Z$ 的零点处同样有意义。
 
 (c) $t=14$：$-\frac12(196.25)\pi^{-1/4}|\Gamma(\frac14+7i)|\cdot(-0.105626)\approx2.0129\times10^{-4}$，与习题 10.1 一致；$A(t)$ 与其主项之比在 $t=14$ 时约为 $1.0014$，$t=50$ 时约为 $1.0001$。
-$\Xi(t)$ 含因子 $e^{-\pi t/4}$，$t=50$ 时已小到 $10^{-15}$ 量级，图上几乎是零；$Z(t)$ 去掉了这一指数衰减与无关的正因子，保留了全部实零点与符号，因此更适合作图。
+$\Xi(t)$ 含因子 $e^{-\pi t/4}$，$t=50$ 时已小到 $10^{-15}$ 量级，图上几乎是零；$Z(t)$ 去掉了这一指数衰减与无关的正因子，保留了全部实零点，非零处的符号与 $\Xi$ 相反，因此更适合作图。
 
 \Sol{10.5}{$t$-乘积的数值收敛}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~10.5 对应单元。
@@ -676,13 +860,33 @@ $t=10$ & $0.099241$ & $0.051827$ & $0.040801$ & $0.037968$ \\
 \end{tabular}
 \end{center}
 
-(b) 在 RH 下，略去的根都是实数 $\gamma>\gamma_N>t$，每个因子 $1-t^2/\gamma^2\in(0,1)$，略去的因子之积小于 $1$，所以部分乘积偏大。不假设 RH 时，未知的根 $\alpha$ 可能是复数，须与共轭根合并后另行估计，上述单因子论证不再适用；已用的前 $1000$ 个零点在临界线上，不能推出全部遗漏因子都是这种形式。
-略去部分 $\approx\exp\bigl(-t^2\sum_{\gamma>T}\gamma^{-2}\bigr)\approx\exp\bigl(-t^2\frac{\log(T/2\pi)+1}{2\pi T}\bigr)$。
-$N=1000$ 时修正因子在 $t=5$、$10$ 处分别约为 $0.98216$、$0.93054$；修正后与真值之比为 $0.999993$、$0.999972$，相对误差约 $10^{-5}$。
+(b) 在 RH 下，正根按重数计，记为 $0<\gamma_1\le\gamma_2\le\cdots$。对 $n>N$，有 $\gamma_n\ge\gamma_N>t$，故 $1-t^2/\gamma_n^2\in(0,1)$，略去的因子之积小于 $1$，所以部分乘积偏大。不假设 RH 时，未知的根 $\alpha$ 可能是复数，须与共轭根合并后另行估计，上述单因子论证不再适用；已用的前 $1000$ 个零点在临界线上，不能推出全部遗漏因子都是这种形式。
+\newpage 令 $T=\gamma_N$。若 $\gamma_N<\gamma_{N+1}$，则 $n>N$ 等价于 $\gamma_n>T$。对本题的截断点，$0<t^2/\gamma_n^2<1/2$，故可用 $\log(1-u)=-u+O(u^2)$。尾积的对数为
+$-t^2\sum_{n>N}\gamma_n^{-2}+O(t^4\sum_{n>N}\gamma_n^{-4})$。
+
+忽略高阶项，采用习题 10.3(c) 的密度近似，得到
+\[
+ \text{尾积} \approx\exp\bigl(-t^2\sum_{n>N}\gamma_n^{-2}\bigr)\approx\exp\bigl(-t^2\frac{\log(T/2\pi)+1}{2\pi T}\bigr).
+\]
+$N=1000$ 时修正因子在 $t=5$、$10$ 处分别约为 $0.98216$、$0.93054$；修正后与真值之比为 $0.999993$、$0.999972$，相对误差约为 $7\times10^{-6}$ 和 $2.8\times10^{-5}$。
 $t$ 越大收敛越慢，因为尾部的影响以 $t^2$ 放大。
 
-\subsection*{第 11 章}
+\Sol{10.6}{零点的四重对称与乘积因子}
+(a) 由 $s\mapsto1-s$ 与 $s\mapsto\bar s$，得到四点 $\tfrac12\pm\delta\pm i\gamma$，两个符号独立选取。令 $\alpha=\gamma-i\delta$，则对应的 $t$ 为 $\alpha,-\alpha,\bar\alpha,-\bar\alpha$。
 
+(b) 每对相反的根合成一个二次因子。若从 Hadamard 的一次因子出发，配对时指数校正也恰好相消。实轴上这一组的贡献为
+\[
+ (1-t^2/\alpha^2)(1-t^2/\bar\alpha^2)
+ =\frac{(\gamma^2-\delta^2-t^2)^2+4\gamma^2\delta^2}
+ {(\gamma^2+\delta^2)^2}>0 .
+\]
+令 $\delta\to0$，得到 $(1-t^2/\gamma^2)^2$，在 $\pm\gamma$ 各有二重零点（习题图 10.6）。故只观察实轴上的变号，既看不到偏离实轴的四点，也会漏掉实轴上的偶重零点。这是对称因子的模型，没有断言实际存在这样的四点。
+
+\exfig{10.6}{（a）$\alpha=\gamma-i\delta$。$\delta\to0$ 时，四点沿箭头两两合并到 $\pm\gamma$。（b）取 $\gamma=1$ 示意归一化因子。$\delta>0$ 时曲线不碰横轴，$\delta=0$ 时只相切，都不变号。}
+
+\Needspace{10\baselineskip}\subsection*{第 11 章}
+
+\Needspace{16\baselineskip}
 \Sol{11.1}{光滑项与实际计数}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~11.1 对应单元。
 
@@ -704,6 +908,8 @@ $N-\bar N$ & $0.58$ & $-0.002$ & $0.38$ & $-0.97$ \\
 (b) $\bar N(\gamma_1)\approx0.449$。$T=\gamma_1$ 是 $N$ 的跳跃点：$N(\gamma_1-0)=0$，$N(\gamma_1)=1$，$\bar N$ 落在两者之间，相应的 $S$ 在此跳跃 $1$。定理~\bref{thm:rvm} 只断言 $S(T)=O(\log T)$，并不要求低高度处差值小于 $\frac12$。
 
 (c) 平均间距 $\approx1/\bar N'(T)=\frac{2\pi}{\log(T/2\pi)}$，$T=1000$ 时约为 $1.2393$；随高度增加零点越来越密。
+
+\exfig{11.1}{每过一个单零点，计数上升一级。光滑项穿过台阶，斜率给出平均密度。}
 
 \Sol{11.2}{常数 $\tfrac78$ 的另一种分组}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~11.2 对应单元。
@@ -728,7 +934,8 @@ $\Im\log\Gamma(z)=b\log|z|+(a-\frac12)\arg z-b+O(\frac1b)$；而 $b\log|z|=b\log
 
 (a) 由 $N(\gamma_n-0)<n\le N(\gamma_n)$ 与 $N(T)\sim\frac T{2\pi}\log T$ 得 $n\sim\frac{\gamma_n}{2\pi}\log\gamma_n$。取对数，$\log n=\log\gamma_n+\log\log\gamma_n+O(1)\sim\log\gamma_n$，代回得 $\gamma_n\sim2\pi n/\log n$。
 
-(b)(c)
+\Needspace{13\baselineskip}
+(b)(c) 计算结果如下。
 \begin{center}
 \small
 \begin{tabular}{@{}ccccc@{}}
@@ -746,9 +953,9 @@ $1000$ & $1419.4225$ & $909.584$ & $1.56$ & $1419.518$ \\
 \Sol{11.4}{计数判据的几种说法}
 (a) 任取非平凡零点 $\rho$。由共轭对称不妨设 $\gamma>0$；取 $T_k\ge\gamma$，由 $N_0(T_k)=N(T_k)$，高度不超过 $T_k$ 的零点全在临界线上，特别地 $\Re\rho=\frac12$。
 
-(b) 只说明高度 $\le T$ 的零点全在临界线上，即「RH 已验证到高度 $T$」；数值验证的结论都是这种形式。
+(b) 只说明高度 $\le T$ 的零点全在临界线上，即“RH 已验证到高度 $T$”；数值验证的结论都是这种形式。
 
-(c) RH 蕴含它（RH 下比值恒为 $1$）；反向蕴含尚未建立。单靠比例条件，在逻辑上不能排除数量为 $o(T\log T)$ 的离线零点（比例趋于 $1$ 与这样的零点在逻辑上相容）；这仅说明目前只确立了单向蕴含，并不意味着已经构造出这类离线零点，也不等于已经证明二者不等价。已知的无条件结果是临界线上的零点占正比例（Selberg，第~\bref{sec:kappa_on_line}~节），连比值趋于 $1$ 也尚未证明。
+(c) 令 $D(T)=N(T)-N_0(T)$，它计数偏离临界线的零点，非负且不减。RH 给出 $D(T)=0$，所以只要 $N(T)>0$，比值就等于 $1$。反过来，比例极限只给出 $D(T)=o(N(T))$。例如从一个不断增长的计数中始终少计两个，比例 $1-2/N(T)$ 仍趋于 $1$。这是抽象的计数例子，不声称 $\zeta$ 有这样的零点。对照 (a)，若 $D(T_k)=0$，则 $0\le D(T)\le D(T_k)=0$ 对每个 $T\le T_k$ 成立。关键在于差值恰为零。
 
 \Sol{11.5}{$\sum1/\gamma$ 的增长}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~11.5 对应单元。
@@ -769,11 +976,11 @@ $\sum_{0<\gamma\le T}\frac1\gamma=\frac{N(T)}T+\int_{2}^T\frac{N(t)}{t^2}\dd t$�
 \Sol{11.6}{到高度 100 的数值核验}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~11.6 对应单元。
 
-(a) 变号 $29$ 次。$Z$ 与 $\Xi$ 零点相同，每次变号对应临界线上一个奇数重零点，故 $N_0(100)\ge29$（步长若太大可能漏掉相距很近的一对零点，所以这只是下界）。
+(a) 变号 $29$ 次。$Z$ 与 $\Xi$ 零点相同，每个端点异号的网格区间内至少有一个奇数重零点。若这些符号都经严格确认，则 $N_0(100)\ge29$（步长若太大可能漏掉相距很近的一对零点，所以这只是下界）。
 
 (b) $|\zeta(2+it)-1|\le\sum_{n\ge2}n^{-2}=\zeta(2)-1\approx0.645<1$，故 $\Re\zeta(2+it)>0$。在 $\frac12\le\sigma\le2$ 上取 $301$ 个等距点，$\Re\zeta(\sigma+100i)$ 的最小值约为 $1.19>0$。有限网格上的检查与正性假设一致，但尚不能保证整条水平线段无例外；若整段上 $\Re\zeta(\sigma+100i)>0$ 确已严格认证（所需步骤见 (d)），则沿整条路径 $L$，$\zeta$ 的值都在右半平面，连续辐角始终在 $(-\frac\pi2,\frac\pi2)$ 内，终点的连续辐角才等于主值：$S(100)=\frac1\pi\arg\zeta(\frac12+100i)\approx-0.002410$。
 
-(c) 数值计算给出 $1+\vartheta(100)/\pi+\frac1\pi\arg\zeta(\frac12+100i)\approx29$（精确计算与 $29$ 的差在浮点舍入以内）。若按 (d) 的要求，全部三项均已严格核实——即：(1) $29$ 处异号端点的 $Z$ 值符号获误差界确认，(2) 整段 $\frac12\le\sigma\le2$ 上 $\Re\zeta(\sigma+100i)>0$ 成立使 $S(100)$ 确为主值辐角，(3) 计数表达式 $1+\vartheta(100)/\pi+S(100)$ 的严格包含区间落在 $(28.5,29.5)$ 内——则由习题 11.2(a) 的精确整数性质必得 $N(100)=29$，从而由 $29\le N_0(100)\le N(100)=29$ 推出高度 $100$ 以下的零点全部在临界线上且均为单零点。普通浮点结果本身只能说明数值实验与这一结论相符。
+(c) 数值计算给出 $1+\vartheta(100)/\pi+\frac1\pi\arg\zeta(\frac12+100i)\approx29$（数值结果与 $29$ 的差在浮点舍入以内）。若按 (d) 的要求，全部三项均已严格核实——即：(1) $29$ 处异号端点的 $Z$ 值符号获误差界确认，(2) 整段 $\frac12\le\sigma\le2$ 上 $\Re\zeta(\sigma+100i)>0$ 成立使 $S(100)$ 确为主值辐角，(3) 计数表达式 $1+\vartheta(100)/\pi+S(100)$ 的严格包含区间落在 $(28.5,29.5)$ 内——则由习题 11.2(a) 的精确整数性质必得 $N(100)=29$，从而由 $29\le N_0(100)\le N(100)=29$ 推出高度 $100$ 以下的零点全部在临界线上且均为单零点。普通浮点结果本身只能说明数值实验与这一结论相符。
 
 (d) 严格认证还缺三步：
 \begin{enumerate}[label=\arabic*.]
@@ -783,7 +990,17 @@ $\sum_{0<\gamma\le T}\frac1\gamma=\frac{N(T)}T+\int_{2}^T\frac{N(t)}{t^2}\dd t$�
 \end{enumerate}
 这就是数值验证 RH 的基本思路；第~\bref{subsec:turing-method}~节的 Turing 方法与区间算术正是用来补足这些步骤的，大规模验证不依赖 (b) 那样的手工检查。
 
-\subsection*{第 12 章}
+\Sol{11.7}{计数主项能决定相邻间距吗}
+(a) 由 $\bar N'(T)=\log(T/(2\pi))/(2\pi)>0$，且 $\bar N(2\pi)=-1/8$，每个正整数都恰被取到一次。对 $T\ge t_1$，原计数为 $\lfloor\bar N(T)\rfloor$。一对点所在区间外的计数不变，区间内至多相差 $1$。各对区间不相交，故总差仍至多为 $1$。
+
+(b) 对某个 $c_n\in(t_n,t_{n+1})$，
+\[
+ t_{n+1}-t_n=\frac{2\pi}{\log(c_n/(2\pi))}
+ \sim\frac{2\pi}{\log(t_n/(2\pi))}.
+\]
+确实，分母随 $c_n$ 增大而增大，因此间距至多为右端的近似式，趋于零，进而 $c_n/t_n\to1$。新序列每隔一个间距就出现一个零。即使保持中点不变，把每对点的距离改成 $(t_{2k}-t_{2k-1})/k$，(a) 的论证仍有效，而这些间距与原间距之比趋于零。由计数主项得到的平均密度不能逐个预测间距。
+
+\Needspace{10\baselineskip}\subsection*{第~\bref{ch:prime_number_theorem}~章}
 
 \Sol{12.1}{Tauber 步骤中的常数}
 (a) $\int_1^\lambda\bigl(\frac\lambda{u^2}-\frac1u\bigr)\dd u=\lambda-1-\log\lambda$，对 $\lambda>1$ 为正（$\log\lambda<\lambda-1$）；$\int_\lambda^1\bigl(\frac\lambda{u^2}-\frac1u\bigr)\dd u=1-\lambda+\log\lambda$，对 $0<\lambda<1$ 为负。$\lambda=1.1$：$\approx0.004690$；$\lambda=0.9$：$\approx-0.005361$。常数虽小，但与 $x$ 无关，足以与 Cauchy 准则矛盾。
@@ -823,6 +1040,8 @@ $\zeta(z+1)$ 在 $\Re z\ge0$ 上除 $z=0$（极点）外无零点；$z=0$ 处 $1
 
 一般地，仅有积分收敛不足以推出点态渐近（习题 12.1(b) 的 $h(x)=x(1+\sin x)$ 就是反例）；这里起作用的是 $M$ 的系数有界这一额外信息。
 
+\exfig{12.3}{若 $M(x)\ge\delta x$，则 $M(t)\ge\delta x-(t-x)-1$。因 $h=\delta x/4\ge1$，斜线给出较弱的下界 $\delta x-h-(t-x)$，仍不低于蓝线。负值情形对 $-M$ 同理。}
+
 \Sol{12.4}{三种形式的收敛速度}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~12.4 对应单元。
 
@@ -830,11 +1049,28 @@ $\zeta(z+1)$ 在 $\Re z\ge0$ 上除 $z=0$（极点）外无零点；$z=0$ 处 $1
 $\frac{\pi(x)\log x}x=\frac{\pi(x)}{\Li(x)}\cdot\frac{\Li(x)\log x}x$，其中第二个因子与 $1$ 只差 $\frac1{\log x}$ 量级的系统修正，在本表区间内下降极慢（这里仅说明本表的数值观察与 $1/\log x$ 修正的来源，不从有限样本推出普遍的收敛速度排序）。$x=10^7$ 时 $\log x\approx16.12$，前四项截断和给出 $1.0712$（乘以 $0.99949$ 约得 $1.0706$）；若计入渐近展开余项，精确的 $\Li(10^7)\log(10^7)/10^7\approx1.07172$，乘以表中 $0.99949$ 得 $1.07117$，与表中数值吻合。
 相比之下，$\psi(x)/x-1$ 与 $\pi/\Li-1$ 没有这种 $1/\log x$ 量级的系统偏差。若 RH 成立，定理~\bref{thm:rh-psi-error} 与定理~\bref{thm:von_koch} 给出它们的相对误差上界分别为 $O(x^{-1/2}\log^2x)$ 与 $O(x^{-1/2}\log^2x)$（后者用 $\Li(x)\sim x/\log x$ 换算）；无条件的素数定理本身不提供这种强度的估计。
 
-(b) $f\sim g$ 只表示 $f/g\to1$，不包含收敛速度。$x/\log x$ 与 $\Li(x)$ 本身就相差因子 $1+O(1/\log x)$，所以「$\pi\sim x/\log x$」与「$\pi\sim\Li$」作为极限等价，作为近似却好坏悬殊。
+(b) $f\sim g$ 只表示 $f/g\to1$，不包含收敛速度。$x/\log x$ 与 $\Li(x)$ 本身就相差因子 $1+O(1/\log x)$，所以“$\pi\sim x/\log x$”与“$\pi\sim\Li$”作为极限等价，作为近似却好坏悬殊。
 
-(c) 第一步，由推论~\bref{cor:psi-O-x} 的初等估计 $\psi(x)-\theta(x)=O(\sqrt x)$ 得 $\theta(x)\sim x$；第二步，由分部求和 $\pi(x)=\frac{\theta(x)}{\log x}+\int_2^x\frac{\theta(t)}{t\log^2t}\dd t$，积分项为 $O(x/\log^2x)$，得 $\pi(x)\sim x/\log x$。这两步即式~(\bref{eq:pnt-equiv}) 的内容，第 2 章已初等地证明。第三步，由式~(\bref{eq:li-Li-asymp}) $\Li(x)\sim x/\log x$ 与 $\sim$ 的传递性得 $\pi(x)\sim\Li(x)$。第三步只是渐近等价的传递，不带任何误差信息；前两步虽然有误差项，但素数定理本身只提供 $\psi(x)=x+o(x)$，所以最终结论也只是 $o$ 型的。
+(c) 第一步，由推论~\bref{cor:psi-O-x} 的初等估计 $\psi(x)-\theta(x)=O(\sqrt x)$ 得 $\theta(x)\sim x$；第二步，由分部求和 $\pi(x)=\frac{\theta(x)}{\log x}+\int_2^x\frac{\theta(t)}{t\log^2t}\dd t$，积分项为 $O(x/\log^2x)$，得 $\pi(x)\sim x/\log x$。这两步即式~(\bref{eq:pnt-equiv}) 的内容，第~\bref{ch:elementary_number_theoretic_functions}~章已初等地证明。第三步，由式~(\bref{eq:li-Li-asymp}) $\Li(x)\sim x/\log x$ 与 $\sim$ 的传递性得 $\pi(x)\sim\Li(x)$。第三步只是渐近等价的传递，不带任何误差信息；前两步虽然有误差项，但素数定理本身只提供 $\psi(x)=x+o(x)$，所以最终结论也只是 $o$ 型的。
 
-\subsection*{第 13 章}
+\Sol{12.5}{由积分后的显式公式推出素数定理}
+(a) 每个固定零点给出 $|x^{\rho-1}|=x^{\Re\rho-1}\to0$。由于 $|\rho+1|\ge|\rho|$，对所有 $x\ge1$ 有
+\[
+ \left|\frac{x^{\rho-1}}{\rho(\rho+1)}\right|\le|\rho|^{-2}.
+\]
+给定 $\varepsilon>0$，先选有限多个零点，使余下的上界之和小于 $\varepsilon$。对选出的有限项再取充分大的 $x$，使其绝对值之和小于 $\varepsilon$。这样就证明了整个零点和除以 $x^2$ 后趋于零。余项除以 $x^2$ 也趋于零。
+
+(b) $\Lambda(n)\ge0$ 保证 $\psi$ 不减，所以
+\[
+ \frac{\psi_1(x)-\psi_1((1-h)x)}{hx}
+ \le\psi(x)\le
+ \frac{\psi_1((1+h)x)-\psi_1(x)}{hx}.
+\]
+再除以 $x$。固定 $h$ 时，左、右两端分别趋于 $[1-(1-h)^2]/(2h)=1-h/2$ 和 $1+h/2$。因此 $\psi(x)/x$ 的下极限至少为 $1-h/2$，上极限至多为 $1+h/2$。令 $h\downarrow0$ 即得结论。
+
+(c) 例如 $x^2/2+x\sin x\sim x^2/2$，导数除以 $x$ 后却含有 $\cos x$。这里能从平均值回到点值，靠的是单调性。Newman 方法先证明一个广义积分收敛，本题则利用积分后多出的分母使零点级数绝对收敛。两者都用到了边界无零点，正文第~\bref{ch:prime_number_theorem}~章的证明不依赖显式公式。
+
+\Needspace{10\baselineskip}\subsection*{第 13 章}
 
 \Sol{13.1}{$\li(2)$ 与 Soldner 常数}
 (a) $\log\log2\approx-0.366513$，$\sum_{n\ge1}\frac{(\log2)^n}{n\cdot n!}\approx0.834461$，故 $\li(2)\approx0.577216-0.366513+0.834461=1.045164$，与式~(\bref{eq:li-of-two}) 一致。
@@ -870,14 +1106,28 @@ w = rho * mp.log(100)
 print(ei(w), li(mp.mpf(100)**rho))
 \end{lstlisting}
 
-(b) $x^\rho$ 先被算成一个复数，库再取主值对数：$\operatorname{Log}(x^\rho)\approx2.302585+2.260962i$，虚部是 $65.092815$ 减去 $10\cdot2\pi$ 后的余数。于是库实际计算的是 $\Ei_{\mathrm{lib}}(2.302585+2.260962i)$，而不是本书约定的 $\Ei(\rho\log x)$：两者自变量的虚部相差 $2\pi$ 的整数倍，这正是主值对数把「绕原点的圈数」折回的结果，函数值完全不同，不能互相替代。
-书中的 $\li(x^\rho)$ 按式~(\bref{eq:li-xrho-Ei}) 定义为 $\Ei(\rho\log x)$，依赖于 $\rho\log x$ 本身，而不是复数 $x^\rho$ 的值；$x^\rho$ 一旦算出，就丢失了「绕原点多少圈」的信息。
+(b) $x^\rho$ 先被算成一个复数，库再取主值对数：$\operatorname{Log}(x^\rho)\approx2.302585+2.260962i$，虚部是 $65.092815$ 减去 $10\cdot2\pi$ 后的余数。于是库实际计算的是 $\Ei_{\mathrm{lib}}(2.302585+2.260962i)$，而不是本书约定的 $\Ei(\rho\log x)$：两者自变量的虚部相差 $2\pi$ 的整数倍，这正是主值对数把“绕原点的圈数”折回的结果，函数值完全不同，不能互相替代。
+书中的 $\li(x^\rho)$ 按式~(\bref{eq:li-xrho-Ei}) 定义为 $\Ei(\rho\log x)$，依赖于 $\rho\log x$ 本身，而不是复数 $x^\rho$ 的值；$x^\rho$ 一旦算出，就丢失了“绕原点多少圈”的信息。
 
 (c) 始终以 $w=\rho\log x$ 为自变量：计算 $\Ei(w)$（数值积分、或库函数减去 $i\pi\operatorname{sgn}\Im w$，使用前核对），并按共轭配对取 $2\Re\Ei(\rho\log x)$。不要先算 $x^\rho$ 再调用 $\li$。
 
-\subsection*{第 14 章}
+\exfig{13.3}{两点实部同为 $\log 10$。虚部相差十个整周，取指数后无法区分。}
 
-\Sol{14.1}{留数清单}
+\Sol{13.4}{沿射线求原函数}
+(a) $t>1$ 时 $\Im(\rho\log t)=\gamma\log t>0$。整段射线都在同一个解析区域内，因此
+\[
+ F_\rho'(t)=\frac{e^{\rho\log t}}{\rho\log t}\frac{\rho}{t}
+ =\frac{t^{\rho-1}}{\log t},\qquad
+ \int_a^x\frac{t^{\rho-1}}{\log t}\dd t=F_\rho(x)-F_\rho(a).
+\]
+(b) 在端点差中 $B$ 消去。在同一端点，配对和则增加 $B+\bar B=2\Re B$。习题 13.3 中的差恰为纯虚数，故不改变配对和。这个结论不能推广到任意常数。
+
+(c) 当 $\gamma\log t$ 穿过奇数倍的 $\pi$ 时，主值辐角会跳跃。在不含跳点的一段上，主值对数为 $w-2k\pi i$，其中 $w=\rho\log t$。指数虽未改变，导数公式中的分母却变成 $w-2k\pi i$。即使只看这一小段，$k\ne0$ 时所得导数也已不同。
+
+\clearpage\subsection*{第 14 章}
+
+\Sol{14.1}{从留数到对称截断}
+{\small\noindent\textbf{对读}\quad 学习笔记第 18 篇第 4 节在图中标出各极点，并逐项核对贡献的符号。\par}
 (a) $s=1$：$-\zeta'/\zeta$ 的主部为 $\frac1{s-1}$，留数 $x$。
 $s=\rho$：主部 $-\frac m{s-\rho}$，留数 $-m\frac{x^\rho}\rho$（计重数后写成 $-\sum_\rho x^\rho/\rho$）。
 $s=0$：$\zeta(0)=-\frac12\neq0$，故 $-\zeta'/\zeta$ 在 $0$ 处全纯，极点只来自 $\frac1s$，是单极点，留数 $-\frac{\zeta'(0)}{\zeta(0)}=-\log(2\pi)$（注记~\bref{rem:zeta-logderiv-zero}）。
@@ -887,24 +1137,41 @@ $s=-2n$：主部 $-\frac1{s+2n}$，留数 $-\frac{x^{-2n}}{-2n}=\frac{x^{-2n}}{2
 
 (c) 依次对应定理~\bref{thm:ef-explicit-psi} 中的 $x$、$-\sum x^\rho/\rho$、$-\log(2\pi)$、$-\frac12\log(1-x^{-2})$。
 
+(d) 右边向上，故矩形按逆时针方向绕行。留数定理给出
+\[
+ P_T+B_{U,T}=x-\sum_{|\gamma|<T}\frac{x^\rho}{\rho}
+ -\log(2\pi)+\sum_{2n<U}\frac{x^{-2n}}{2n}.
+\]
+故 $\psi_0(x)$ 与右端之差为 $(\psi_0(x)-P_T)-B_{U,T}$。补齐平凡零点后还须减去 $\sum_{2n>U}x^{-2n}/(2n)$。这样所得的总误差就是正文的 $R(x,T)$。
+
+固定 $x>1$，到其他素数幂的距离 $\langle x\rangle$ 严格为正，即使 $x$ 本身是素数幂也如此。故正文估计的两项分别为 $O_x(\log^2 T/T)$ 和 $O_x(1/T)$，都趋于零。于是 (c) 中的零点和应取上下对称截断的极限。矩形给出了求和次序，不能据此任意重排（见习题 14.3）。
+
 \Sol{14.2}{截断显式公式的数值实验}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~14.2 对应单元。
+
 (a) $\psi(20)=\log232792560\approx19.265658$。$20$ 不是素数幂，$\psi_0(20)=\psi(20)$；$\psi_0(20.5)=\psi(20)$；$19$ 是素数，$\psi_0(19)=\psi(19)-\frac12\log19\approx19.265658-1.472219=17.793439$。
 
-(b) 以 $\psi_0(x)$ 作为截断显式公式收敛的精确基准：$N=1000$ 时，相对 $\psi_0(x)$ 的误差分别为 $-0.0061$（$x=19$）、$+0.0155$（$x=20$）、$-0.0069$（$x=20.5$），且随 $N$ 并不单调下降。$x=19$ 处收敛到跳跃的左右平均值 $\psi_0(19)$，而不是 $\psi(19)$；在跳跃点附近部分和的收敛不是一致的。
+(b) 取 $N=1000$，以截断值减去 $\psi_0(x)$，误差分别为 $-0.0061$（$x=19$）、$+0.0155$（$x=20$）、$-0.0069$（$x=20.5$）。表中三个截断点的绝对误差虽都依次减小，但不能据此推断单调性。例如 $x=20$ 时，$N$ 从 $100$ 增到 $101$，绝对误差反而从约 $0.05645$ 增到 $0.08458$。$x=19$ 处收敛到跳跃的左右平均值 $\psi_0(19)$，而不是 $\psi(19)$；每个有限和在 $x>1$ 上连续，而极限在 $19$ 处不连续，故在包含这个跳跃点的邻域上不可能一致收敛。
 
-(c) 误差界首项 $\frac{x\log^2(xT)}T$ 只以 $\frac{\log^2T}T$ 的速度下降，而 $N$ 个零点只到达高度 $T\approx2\pi N/\log N$，所以对固定的 $x$，这个上界具有 $O_x\bigl((\log N)^3/N\bigr)$ 的形状，衰减较慢。但这只是上界：实际误差未必达到它，而且如表所示一般不随 $N$ 单调下降。距离项 $\log x\min(1,\frac x{T\langle x\rangle})$ 中，$\langle x\rangle$ 按书中约定是 $x$ 到异于 $x$ 本身的最近素数幂的距离（$x=19$ 时为 $2$，不是 $0$）；$x$ 靠近另一个素数幂时这一项更大。由本例的振荡行为与上述余项上界可见，这里不能期待误差随零点个数单调或快速下降（对照习题 14.4）。
+(c) 误差界首项 $\frac{x\log^2(xT)}T$ 只以 $\frac{\log^2T}T$ 的速度下降，而 $N$ 个零点只到达高度 $T\approx2\pi N/\log N$，所以对固定的 $x$，这个上界具有 $O_x\bigl((\log N)^3/N\bigr)$ 的形状，衰减较慢。但这只是上界：实际误差未必达到它，而且如 (b) 的相邻截断所示，绝对误差不随 $N$ 单调下降。距离项 $\log x\min(1,\frac x{T\langle x\rangle})$ 中，$\langle x\rangle$ 按书中约定是 $x$ 到异于 $x$ 本身的最近素数幂的距离（$x=19$ 时为 $2$，不是 $0$）；$x$ 靠近另一个素数幂时这一项更大。不能从这个上界推出实际误差的下界，也不能推出单调性（对照习题 14.4）。
+
+\exfig{14.2}{在素数 $19$ 处取左右极限的平均值。橙线是前 $100$ 对零点给出的连续近似。}
 
 \Sol{14.3}{零点和的条件收敛}
+{\small\noindent\textbf{对读}\quad 学习笔记第 08 篇图 1 比较积分前后零点项的模之和，第 07 篇第 5 节用前三个零点的频率检验不等距振荡的相消。\par}
 (a) $x>1$、$\beta>0$ 时 $|x^\rho/\rho|=x^\beta/|\rho|\ge1/|\rho|$，而 $\sum_\rho1/|\rho|=\infty$（注记~\bref{rem:sum-one-over-rho} 或习题 10.2(b)），故不绝对收敛。
 
 (b) 由式~(\bref{eq:zero-pair-cosine})，一对 $\rho,\bar\rho$ 之和为实数；单个 $x^\rho/\rho$ 一般不是实数；按共轭配对可保证每个部分和为实数。
-若上半平面截断到 $T'$、下半平面截断到 $T$，多出的项为 $\sum_{T\le\gamma<T'}x^{\rho}/\rho$（上半平面多出的那些零点；写进显式公式右端时带负号），一般不是实数。定理~\bref{thm:ef-explicit-psi} 只对对称截断（等价地，共轭配对并按虚部绝对值递增截断，式~(\bref{eq:zero-sum-symmetric})）断言极限存在并等于 $\psi_0(x)$。注意 (a) 只证明了未配对级数 $\sum_\rho|x^\rho/\rho|=\infty$，它本身不能直接推出「配对成实数后的级数也不绝对收敛」；但在未另证配对级数绝对收敛之前，定理并不保证任意重排或非对称截断仍给出同一值，所以书中把对称截断作为显式公式的一部分。
+若上半平面截断到 $T'$、下半平面截断到 $T$，多出的项为 $\sum_{T\le\gamma<T'}x^{\rho}/\rho$（上半平面多出的那些零点；写进显式公式右端时带负号），一般不是实数。定理~\bref{thm:ef-explicit-psi} 只对对称截断（等价地，共轭配对并按虚部绝对值递增截断，式~(\bref{eq:zero-sum-symmetric})）断言极限存在并等于 $\psi_0(x)$。注意 (a) 只证明了未配对级数 $\sum_\rho|x^\rho/\rho|=\infty$，它本身不能直接推出“配对成实数后的级数也不绝对收敛”；但在未另证配对级数绝对收敛之前，定理并不保证任意重排或非对称截断仍给出同一值，所以书中把对称截断作为显式公式的一部分。
 
 (c) 习题 14.4 中的项为 $\frac{x^{\rho+1}}{\rho(\rho+1)}$，模不超过 $x^2/|\rho|^2$，而 $\sum|\rho|^{-2}<\infty$，绝对收敛，求和次序无关。代价是零点项多了一个分母因子 $\rho+1$，$\psi_1$ 比 $\psi$ 光滑一阶；在 $\psi$ 的非跳跃点仍可由 $\psi_1'=\psi$ 恢复 $\psi$，积分并没有不可逆地丢失算术信息。
 
 \Sol{14.4}{$\psi_1$ 的显式公式}
+{\small\noindent\textbf{对读}\quad 学习笔记第 08 篇末节用左右差商恢复 RH 下的平方根尺度误差界。\par}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~14.4 对应单元。
+
 (a) 被积函数 $H(s)=-\frac{\zeta'}{\zeta}(s)\frac{x^{s+1}}{s(s+1)}$ 的留数：
-$s=1$：$\frac{x^2}{2}$；$s=\rho$：$-\frac{x^{\rho+1}}{\rho(\rho+1)}$；
+$s=1$：$\frac{x^2}{2}$；$s=\rho$（重数 $m$）：$-m\frac{x^{\rho+1}}{\rho(\rho+1)}$，故求和时按重数计入；
 $s=0$：$-\frac{\zeta'(0)}{\zeta(0)}x=-x\log(2\pi)$；
 $s=-1$：$\zeta(-1)=-\frac1{12}\neq0$，极点来自 $\frac1{s+1}$，留数 $-\frac{\zeta'(-1)}{\zeta(-1)}\cdot\frac{x^0}{-1}=\frac{\zeta'(-1)}{\zeta(-1)}$；
 $s=-2n$：$-\frac{x^{1-2n}}{(-2n)(1-2n)}=-\frac{x^{1-2n}}{2n(2n-1)}$。
@@ -914,11 +1181,11 @@ $s=-2n$：$-\frac{x^{1-2n}}{(-2n)(1-2n)}=-\frac{x^{1-2n}}{2n(2n-1)}$。
 关键在于核 $\frac1{s(s+1)}$ 带来 $|s|^{-2}$ 的衰减：原竖线积分本身绝对收敛（第一部分习题 4.1），故无需像第~\bref{subsec:perron-trunc-quant}~节那样控制有限 $T$ 的 Perron 截断误差。
 
 不过零点和绝对收敛只保证等式右端有意义，不能代替围道移线论证。完整的证明分两步：
-(1) 先固定左边界 $\Re s=-U$（$U>1$ 取奇数，避开 $s=-1$ 与平凡零点）。在避零高度 $T$（由引理~\bref{lem:zero-local} 可在单位区间内选取）上，利用水平边估计（$\sigma\in[-1,c]$ 用式~(\bref{eq:zetalog-horiz}) 或引理~\bref{lem:horiz-zetalog}，得 $|\zeta'/\zeta|\ll\log^2T$；$\sigma\in[-U,-1]$ 用引理~\bref{lem:zetalog-left}，得 $|\zeta'/\zeta|\ll\log(U+T)$），结合核 $\bigl|\frac{x^{s+1}}{s(s+1)}\bigr|\le\frac{x^{c+1}}{T^2}$，得上下水平边积分 $\ll_x\frac{\log^2T+\log(U+T)}{T^2}\to0$（$T\to\infty$）；同时左竖边 $\sigma=-U$ 上的被积函数模长 $\ll x^{1-U}\frac{\log(U+|t|)}{U^2+t^2}$ 对 $t\in\RR$ 绝对可积，因此令 $T\to\infty$ 即得包含 $\Re s>-U$ 内全部留数与左竖边积分的恒等式。
+(1) 先固定左边界 $\Re s=-U$（$U>1$ 取奇数，避开 $s=-1$ 与平凡零点）。在避零高度 $T$（由引理~\bref{lem:zero-local} 可在单位区间内选取）上，利用水平边估计（$\sigma\in[-1,c]$ 用式~(\bref{eq:zetalog-horiz}) 或引理~\bref{lem:horiz-zetalog}，得 $|\zeta'/\zeta|\ll\log^2T$；$\sigma\in[-U,-1]$ 用引理~\bref{lem:zetalog-left}，得 $|\zeta'/\zeta|\ll\log(U+T)$），结合核 $\bigl|\frac{x^{s+1}}{s(s+1)}\bigr|\le\frac{x^{c+1}}{T^2}$，得上下水平边积分 $\ll_{x,c,U}\frac{\log^2T+\log(U+T)}{T^2}\to0$（$T\to\infty$）；同时左竖边 $\sigma=-U$ 上的被积函数模长 $\ll x^{1-U}\frac{\log(U+|t|)}{U^2+t^2}$ 对 $t\in\RR$ 绝对可积，因此令 $T\to\infty$ 即得包含 $\Re s>-U$ 内全部留数与左竖边积分的恒等式。
 (2) 再令 $U$ 沿奇数趋于无穷：由左半平面估计（引理~\bref{lem:zetalog-left}），左竖边积分不超过常数倍的
 $x^{1-U}\int_{-\infty}^\infty\frac{\log(U+|t|)}{U^2+t^2}\dd t\ll\frac{x^{1-U}\log U}{U}\to0$（因 $x>1$），平凡零点级数同时收全，从而严格确立候选公式。
 
-(c) $\psi_1(20)=\sum_{n\le20}\Lambda(n)(20-n)\approx165.836686$，平凡零点项 $\approx0.025010$。
+(c) $\psi_1(20)=\sum_{n\le20}\Lambda(n)(20-n)\approx165.836686$，平凡零点项（含负号）$\approx-0.025010$。
 \begin{center}
 \small
 \begin{tabular}{@{}cccc@{}}
@@ -945,7 +1212,7 @@ $N$ & $10$ & $100$ & $1000$ \\
 (1) $3\le n\le\nu(x)$ 的高次幂主项（如 $-\frac13\li(x^{1/3})-\frac15\li(x^{1/5})+\cdots$），
 (2) 零点振荡项，以及
 (3) 常数项 $-\log2\sum_{n\le\nu(x)}\frac{\mu(n)}n$ 与积分修正项。
-例如在 $x=10^6$（$\nu(10^6)=19$，$\pi_0=\pi$）处，$n=3,\dots,19$ 的高次主项合计约 $-11.40$；扣除全部有限 Möbius 主项后，有限主项与 $\pi(10^6)$ 之差约为 $29.35$（若换用经典无穷级数 $R(x)=\sum_{n=1}^\infty\frac{\mu(n)}n\li(x^{1/n})$，该差约为 $29.36$，与有限主项相差约 $0.015$）。再加上常数项（约 $+0.035$）与极小的积分修正项，合起来才对应式~(\bref{eq:explicit_pi}) 的零点贡献（约 $29.38$，按 $\log x/\sqrt x$ 归一后约 $0.41$）；因此在这一样本上零点项是主要部分，但残差并非单一来源。
+例如在 $x=10^6$（$\nu(10^6)=19$，$\pi_0=\pi$）处，$n=3,\dots,19$ 的高次主项合计约 $-11.40$；扣除全部有限 Möbius 主项后，有限主项与 $\pi(10^6)$ 之差约为 $29.35$（若换用经典无穷级数 $\mathcal{R}(x)=\sum_{n=1}^\infty\frac{\mu(n)}n\li(x^{1/n})$，该差约为 $29.36$，与有限主项相差约 $0.015$）。再加上常数项（约 $+0.035$）与极小的积分修正项，合起来才对应式~(\bref{eq:explicit_pi}) 的零点贡献（约 $29.38$，按 $\log x/\sqrt x$ 归一后约 $0.41$）；因此在这一样本上零点项是主要部分，但残差并非单一来源。
 
 (c) 要区分三件事。
 \begin{enumerate}[label=\arabic*.]
@@ -955,26 +1222,124 @@ $N$ & $10$ & $100$ & $1000$ \\
 \end{enumerate}
 所以平方修正只解释了为什么 $\pi(x)<\li(x)$ 在很大范围内成立，并不能保证它永远成立。已知的变号定理与大规模数值结果见第~\bref{subsec:li-prime-crossings}~节。
 
-\Sol{14.6}{$\pi_0(100)$ 的有限展开}
+\Sol{14.6}{$\pi_0(100)$ 的有限展开与反演}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~14.6 对应单元。
 
 (a) $2^6=64\le100<128$，$\nu(100)=6$。$\pi_0(x)=\sum_n\frac{\mu(n)}nJ_0(x^{1/n})$，而 $x^{1/n}<2$ 时 $J_0(x^{1/n})=0$，这些项本来就是零，所以展开是有限和。
 
-(b) 主项：$30.12614-\frac12(6.16560)-\frac13(3.40665)-\frac15(1.68023)+\frac16(1.25667)\approx30.12614-3.08280-1.13555-0.33605+0.20944=25.78119$（$n=4$ 时 $\mu(4)=0$）。
+(b) 主项：$30.12614-\frac12(6.16560)-\frac13(3.40665)-\frac15(1.68023)+\frac16(1.25667)\approx30.12614-3.08280-1.13555-0.33605+0.20944\approx25.78119$（$n=4$ 时 $\mu(4)=0$）。
 $\sum_{n\le6}\mu(n)/n=1-\frac12-\frac13-\frac15+\frac16=\frac2{15}$，常数项 $-\frac2{15}\log2\approx-0.09242$。
 
 (c) $25.78119-0.69721-0.09242-0.00026\approx24.99130$，与 $25$ 相差约 $0.009$，来自略去的高处零点。注意零点项合计约 $0.70$，小于 $n=2$ 的修正（约 $3.08$），却大于 $n=5$、$6$ 两项（约 $0.34$、$0.21$）；这些项都参与精确表示，缺一不可。$x=100$ 时 $\pi_0$ 恰为整数 $25$，在素数处 $\pi_0$ 是半整数；无论在整数点还是半整数点，截断值与真值之差很小并不等于已经拥有足以认证取整的严格尾部余项界。
 
-\subsection*{第 15 章}
+(d) 带权积分保留了常数的信息。令 $v=su$，则
+\[
+ \int_0^\infty Cu^2e^{-su}\dd u=\frac{C}{s^3}\int_0^\infty v^2e^{-v}\dd v=\frac{2C}{s^3}.
+\]
+题给等式右端为 $2\log\xi(0)/s^3$，因为 $\frac12\log\pi$ 的导数为零。故 $C=\log\xi(0)=\log(1/2)=-\log2$。有限反演对每个 $J_0(x^{1/n})$ 都带入同一个 $C$，乘以权重再相加便得到 (b) 的 $\frac2{15}C$。本问只复算最后一步。零点和与积分为何能交换，见引理~\bref{lem:J-zero-interchange}。
+
+(e) 每个 $p^k<x$ 在 $J_0(x)$ 中贡献 $1/k$，恰等于 $x$ 时贡献 $1/(2k)$。按 $k$ 分组便有
+\[
+ J_0(y)=\sum_{k\le\nu(y)}\frac1k\pi_0(y^{1/k}).
+\]
+将它代入 (a) 的反演式右端。条件 $k\le\nu(x^{1/n})$ 等价于 $2^{kn}\le x$。令 $m=kn$，有限和按 $m$ 重新分组，得到
+\[
+ \sum_{n\le\nu(x)}\frac{\mu(n)}nJ_0(x^{1/n})
+ =\sum_{m\le\nu(x)}\frac{\pi_0(x^{1/m})}{m}\sum_{n\mid m}\mu(n)=\pi_0(x).
+\]
+最后一步用了约数和在 $m=1$ 时为 $1$、在 $m>1$ 时为 $0$。代入习题 14.7、14.8 的结果即得
+\[
+ \pi_0(x)=\sum_{n\le\nu(x)}\frac{\mu(n)}n\bigl[\Phi(x^{1/n})-\log2\bigr].
+\]
+取 $x=8$。$J_0(8)$ 中 $2^3$ 的半权贡献为 $1/6$，$-\tfrac13 J_0(2)$ 中 $2$ 的半权贡献为 $-1/6$，而 $\sqrt8$ 处没有跳跃。两项恰好抵消，符合 $8$ 不是素数这一事实。
+
+\clearpage
+\Sol{14.7}{从 $\psi_0$ 逐项推导 $J_0$ 的显式公式}
+(a) 一个素数幂 $q=p^k<x$ 给 $\psi$ 带来高为 $\log p$ 的台阶。它对 $L_a[\psi_0](x)$ 的总贡献为
+\[
+ \log p\left(\frac1{\log x}+\int_q^x\frac{\dd t}{t\log^2t}\right)
+ =\log p\left(\frac1{\log x}+\frac1{\log q}-\frac1{\log x}\right)=\frac1k.
+\]
+积分不受单点取值的影响。若 $q=x$，积分区间长度为零，首项只取半个跳跃，贡献 $1/(2k)$。所以 $8=2^3$ 在端点贡献 $1/6$。逐个台阶相加就得到 $J_0(x)$。等价地，可对右连续的 $\psi$ 作 Stieltjes 积分，再将上端点的原子减去一半。
+
+(b) 由 $(f/\log t)'=f'/\log t-f/(t\log^2t)$ 移项积分即得所求。以下各行只列导数积分，下端点 $f(a)/\log a$ 暂时留到下一步合并。
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+$f(t)$ & $f'(t)$ & $\displaystyle\int_a^x f'(t)\,\frac{\mathrm{d}t}{\log t}$\\[4pt]
+\midrule
+$t$ & $1$ & $\li(x)-\li(a)$\\[3pt]
+$-t^\rho/\rho$ & $-t^{\rho-1}$ & $-\Ei(\rho\log x)+\Ei(\rho\log a)$\\[3pt]
+$-\log(2\pi)$ & $0$ & $0$\\[3pt]
+$-\tfrac12\log(1-t^{-2})$ & $-1/[t(t^2-1)]$ & $h(x)-h(a)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+第二行用习题 13.4。末行可由 $h'(t)=-1/[t(t^2-1)\log t]$ 检查符号。第三行的导数为零，但它仍给下端点贡献 $-\log(2\pi)/\log a$。
+
+(c) 截断高度固定时只需相加有限项。四行最后一列的和为 $\Phi_T(x)-\Phi_T(a)$。所有下端点的和为
+\[
+ \frac{S_T(a)}{\log a}=\frac{\psi_0(a)-R_T(a)}{\log a}=-\frac{R_T(a)}{\log a}.
+\]
+再加 $L_a[R_T](x)$ 即得题式。这里没有对带跳跃的 $R_T$ 使用光滑函数的分部公式。
+
+(d) 两个端点的余项逐点趋于零。在 $[a,x]$ 上有 $|R_T(t)|\le M_{a,x}$，而
+\[
+ \int_a^x\frac{M_{a,x}}{t\log^2t}\dd t
+ =M_{a,x}\left(\frac1{\log a}-\frac1{\log x}\right)<\infty .
+\]
+故由控制收敛定理，余项积分趋于零，得到 $J_0(x)=\Phi(x)-\Phi(a)$。任取 $1<a<b<2$，上式用于 $x=b$ 时左端为零，故 $\Phi(a)=\Phi(b)$。于是 $C=-\Phi(a)$ 与下端点无关。对任意 $x>1$ 都可以选取这样的下端点，故同一个 $C$ 适用于整个区间。这个常数来自所有项的合并，单独追踪 $-\log(2\pi)$ 无法确定它。
+
+\clearpage
+\Sol{14.8}{带权积分怎样确定常数}
+{\small\noindent\textbf{对读}\quad 学习笔记第 31 篇第 3 节比较主项取 $\li$ 与 $\Li$ 时常数怎样改变。\par}
+(a) 对非负台阶用 Tonelli 定理，端点的半权不影响普通积分。Euler 乘积给出
+\[
+ \int_0^\infty e^{-su}J_0(e^u)\dd u
+ =\sum_p\sum_{k\ge1}\frac1k\int_{k\log p}^\infty e^{-su}\dd u
+ =\frac1s\sum_p\sum_{k\ge1}\frac{p^{-ks}}k
+ =\frac{\log\zeta(s)}s .
+\]
+每个素数幂至多贡献 $1$，故 $J_0(e^u)\le e^u$。在 $s\ge s_0>1$ 上，原被积函数及其关于 $s$ 的前两阶导数均受 $(1+u)^2e^{-(s_0-1)u}$ 控制。二次求导产生 $u^2$，可以在积分号内进行。
+
+(b) 权中的 $u^2$ 恰好抵消余项估计的 $u^{-2}$。故余项的积分绝对值至多为 $1/[(s-1)\gamma^2]$。首项若直接取绝对值，只能得到含 $1/|\rho|$ 的界。令 $g(u)=ue^{-su}$，则
+\[
+ \frac1\rho\int_\delta^R g(u)e^{\rho u}\dd u
+ =\frac1{\rho^2}\left([g(u)e^{\rho u}]_\delta^R-
+ \int_\delta^R(1-su)e^{(\rho-s)u}\dd u\right).
+\]
+括号内的模至多为
+$2\sup_{u>0}ue^{-(s-1)u}+\int_0^\infty(1+su)e^{-(s-1)u}\dd u$。
+由 $0<\beta<1$ 且 $|\gamma|$ 有正下界，$\gamma^{-2}\ll|\rho|^{-2}$，合并即得题设估计。
+
+这里有两次取极限。先固定 $[\delta,R]$，题给展开的余项绝对一致收敛。首项的对称部分和由习题 14.7 的截断公式在 $[e^\delta,e^R]$ 上一致有界，且 $1/u\le1/\delta$。结合逐点收敛可对有限截断用控制收敛定理。再让 $\delta\downarrow0$、$R\uparrow\infty$，右边各区间积分由可求和的 $O_s(|\rho|^{-2})$ 控制。左边由习题 14.7 的等式移项可知可积：$J_0$ 已在 (a) 处理，$h(e^u)\le1/(2u)$，$\Ei(u)$ 在 $u=0$ 附近为 $O(1+|\log u|)$，在无穷远为 $O(e^u/u)$。这里用的是\textbf{积分后再取绝对值}的界。
+
+(c) 由式~(\bref{eq:app-J-single})，$\li(e^u)=\Ei(u)$ 给出 $-D^2(\log(s-1)/s)$。每个零点项自带负号，变换时再出现负号，按共轭配对后得到 $+D^2(P(s)/s)$。具体地，每对的对数和是 $\log|1-s/\rho|^2$，其和由对称乘积给出。附录第~\bref{sec:J-paired-products}~节保证所需的逐项求导。
+
+对尾积分，展开 $(e^{2v}-1)^{-1}=\sum_{n\ge1}e^{-2nv}$，由非负性可逐项积分，
+\[
+ h(e^u)=\int_u^\infty\frac{\dd v}{v(e^{2v}-1)}
+ =-\sum_{n\ge1}\Ei(-2nu).
+\]
+各项变换后给出 $D^2(\log(1+s/(2n))/s)$。先取有限和，在每个对数中减去 $(s/2)\log(1+1/n)$，除以 $s$ 后减去的量与 $s$ 无关，二次求导为零。由附录中的 $\Gamma$ 乘积，极限就是 $D^2(Q(s)/s)$。最后 $\mathcal T_s C=2C/s^3$。合并四项得到题式。
+
+(d) 对 $s>1$，由 $\xi(s)=(s-1)\pi^{-s/2}\Gamma(1+s/2)\zeta(s)$ 取实对数，整理得
+\[
+ \frac{\log\zeta(s)}s=
+ \frac{P(s)-\log(s-1)+Q(s)}s+\frac{\log\xi(0)}s+\frac12\log\pi .
+\]
+最后一项求导后消失，倒数第二项的二阶导数是 $2\log\xi(0)/s^3$。与 (c) 比较即得 $C=\log\xi(0)=-\log2$。习题 14.6(d) 直接给出了消去公共项后的等式。这里又说明了等式两端从何而来，以及为什么允许处理无穷零点和。
+
+\clearpage\subsection*{第 15 章}
 
 \Sol{15.1}{von Koch 证明中的分部计算}
 (a) $\frac{\dd}{\dd x}\bigl(\Li(x)-\frac x{\log x}\bigr)=\frac1{\log x}-\frac1{\log x}+\frac1{\log^2x}=\frac1{\log^2x}$；$x=2$ 时右端为 $0-\frac2{\log2}+\frac2{\log2}=0$。
 
 (b) $\pi(x)=\frac{x+E(x)}{\log x}+\int_2^x\frac{\dd t}{\log^2t}+\int_2^x\frac{E(t)}{t\log^2t}\dd t$，代入 (a)，$\frac x{\log x}$ 抵消，即得 $\pi(x)=\Li(x)+\frac2{\log2}+\frac{E(x)}{\log x}+\int_2^x\frac{E(t)}{t\log^2t}\dd t$。
 
-(c) 其导数为 $1$（正文已算），而 $x=2$ 时值为 $\Li(2)\log2-0=0$，故恒等于 $x-2$。这一步把 $\Li$ 的「主项」还原为 $\theta$ 的主项 $x$，只差已知常数 $-2$，不留任何渐近余项误差。
+(c) 其导数为 $1$（正文已算），而 $x=2$ 时值为 $\Li(2)\log2-0=0$，故恒等于 $x-2$。这一步把 $\Li$ 的“主项”还原为 $\theta$ 的主项 $x$，只差已知常数 $-2$，不留任何渐近余项误差。
 
-(d) 正方向中，$\psi$ 换成 $\theta$ 使 $E$ 多出 $O(\sqrt x)$，在 $\pi$ 的公式中只贡献 $O(\sqrt x/\log x)+O(\int_2^x t^{-1/2}\log^{-2}t\dd t)=O(\sqrt x/\log^2x)$（或粗放记作 $O(\sqrt x)$），被 $O(\sqrt x\log x)$ 吸收；逆方向中 $\psi-\theta=O(\sqrt x)$ 被 $O(\sqrt x\log^2x)$ 吸收。
+(d) 正方向中，$\psi(x)-\theta(x)=O(\sqrt x)$ 对 (b) 的端点项贡献 $O(\sqrt x/\log x)$，对积分项的贡献为 $O\bigl(\int_2^x t^{-1/2}\log^{-2}t\dd t\bigr)=O(\sqrt x/\log^2x)$。在 $\sqrt x$ 处分段即可看出这一点。前段用 $\log t\ge\log 2$ 得 $O(x^{1/4})$，后段用 $\log t\ge\tfrac12\log x$ 得 $O(\sqrt x/\log^2x)$。两项合计为 $O(\sqrt x/\log x)$，可被 $O(\sqrt x\log x)$ 吸收。逆方向中，$\psi-\theta=O(\sqrt x)$ 可被 $O(\sqrt x\log^2x)$ 吸收。
 
 \Sol{15.2}{零点实部的上确界与误差指数}
 (a) 设 $x\ge4$，在定理~\bref{thm:truncated-explicit} 中取 $T=x$。$|x^\rho/\rho|\le x^\Theta/|\rho|$，与定理~\bref{thm:rh-psi-error} 的证明相同地 $\sum_{|\gamma|<T}1/|\rho|\ll\log^2T$，零点有限和 $\ll x^\Theta\log^2x$；余项 $\ll\frac{x\log^2(x^2)}x+\log x\ll\log^2x$。因 $\Theta\ge\frac12$，$x^\Theta\log^2x$ 占主导，得 $\psi(x)=x+O(x^\Theta\log^2x)$。
@@ -987,9 +1352,9 @@ $\sum_{n\le6}\mu(n)/n=1-\frac12-\frac13-\frac15+\frac16=\frac2{15}$，常数项 
 \Sol{15.3}{Liouville 函数判据的一个方向}
 (a) $\lambda$ 完全积性，$\Re s>1$ 时 Euler 乘积绝对收敛：$\sum\lambda(n)n^{-s}=\prod_p\frac1{1+p^{-s}}=\prod_p\frac{1-p^{-s}}{1-p^{-2s}}=\frac{\zeta(2s)}{\zeta(s)}$。
 
-(b) 分部求和：$\frac{\zeta(2s)}{\zeta(s)}=s\int_1^\infty L(x)x^{-s-1}\dd x$（$\Re s>1$）。若 $L(x)=O(x^{1/2+\varepsilon})$ 对每个 $\varepsilon>0$ 成立，则与定理~\bref{thm:mertens_rh} 的证明相同，右端在 $\Re s>\frac12$ 上解析，故 $\zeta(2s)/\zeta(s)$ 在此解析。当 $\Re s>\frac12$ 时 $\Re(2s)>1$，$\zeta(2s)$ 有限且不为零（极点 $s=\frac12$ 恰在区域之外），所以 $\zeta(s)$ 的零点会使左端产生极点。故 $\zeta$ 在 $\Re s>\frac12$ 无零点，由函数方程得 RH。
+(b) 分部求和：$\frac{\zeta(2s)}{\zeta(s)}=s\int_1^\infty L(x)x^{-s-1}\dd x$（$\Re s>1$）。若 $L(x)=O_\varepsilon(x^{1/2+\varepsilon})$ 对每个 $\varepsilon>0$ 成立，则与定理~\bref{thm:mertens_rh} 的证明相同，右端在 $\Re s>\frac12$ 上解析，故 $\zeta(2s)/\zeta(s)$ 在此解析。当 $\Re s>\frac12$ 时 $\Re(2s)>1$，$\zeta(2s)$ 有限且不为零（极点 $s=\frac12$ 恰在区域之外），所以 $\zeta(s)$ 的零点会使左端产生极点。故 $\zeta$ 在 $\Re s>\frac12$ 无零点，由函数方程得 RH。
 
-(c) 数据与 $O(x^{1/2+\varepsilon})$ 相容（$|L(10^6)|=530\approx0.53\sqrt{10^6}$），但有限范围的数值不能证明任何渐近界。历史上有两个教训：「$L(x)\le0$（$x\ge2$）」的 Pólya 猜想被 Haselgrove（1958）否定（最小反例为 $906150257$，Tanaka 1980）；「$|M(x)|<\sqrt x$」在 $10^6$ 以内处处成立，也已被 Odlyzko--te Riele 否定。
+(c) 数据与 $O_\varepsilon(x^{1/2+\varepsilon})$ 相容（$|L(10^6)|=530\approx0.53\sqrt{10^6}$），但有限范围的数值不能证明任何渐近界。历史上有两个教训：“$L(x)\le0$（$x\ge2$）”的 Pólya 猜想被 Haselgrove（1958）否定（最小反例为 $906150257$，Tanaka 1980）；“$|M(x)|<\sqrt x$”在 $10^6$ 以内处处成立，也已被 Odlyzko--te Riele 否定。
 
 \Sol{15.4}{Redheffer 行列式}
 (a) $A_4=\begin{pmatrix}1&1&1&1\\1&1&0&1\\1&0&1&0\\1&0&0&1\end{pmatrix}$，$\det A_4=-1=M(4)$。
@@ -1009,42 +1374,127 @@ $\sum_{n\le6}\mu(n)/n=1-\frac12-\frac13-\frac15+\frac16=\frac2{15}$，常数项 
 
 (c) 有限范围的验证与 RH 相容（最大比值 $1.7558<e^{\gamma_E}$），但证明不了 RH。等价性的意义在于：若 RH 不成立，则必存在 $n>5040$ 违反不等式；所以找到一个反例就否定 RH，而任何有限检验都不足以证明它。
 
-\subsection*{第 16 章}
+\Sol{15.6}{一个离线零点的振幅与总误差}
+(a) 令 $\varphi=\arg\rho$。按每个零点计一次，显式公式给出
+\[
+ -\frac{2}{\sqrt x}\Re\frac{x^\rho}{\rho}
+ =-\frac{2x^\delta}{|\rho|}\cos(\gamma\log x-\varphi).
+\]
+因此 $x_k=\exp((\varphi+k\pi)/\gamma)$ 时达到绝对值的上包络，且相邻两次符号相反。若这对零点有重数 $m$，还要乘 $m$。
+
+\exfig{15.6}{把振幅除以 $2/|\rho|$ 后比较其增长。曲线不含振荡因子，也不表示总误差。}
+
+(b) $x^\delta/\log^2x=e^{\delta u}/u^2\to\infty$。但若把该对的贡献记为 $A$，其余项记为 $B$，则 $|A+B|\ge|A|-|B|$。在上面的 $x_k$ 处，尚未控制 $B$ 的大小与相位，因而不能从 $|A|$ 单独得到总和的有效下界。
+
+(c) 若 $\psi_0(x)-x=O(\sqrt x\log^2x)$，则因 $|\psi(x)-\psi_0(x)|\le\tfrac12\log x$，同一界也适用于 $\psi$。取 $\alpha=1/2+\delta/2$，由 $\log^2x=O(x^{\delta/2})$ 得 $\psi(x)-x=O(x^\alpha)$。习题 15.2(b) 给出 $\Re\rho\le\alpha$，矛盾。这里考察的是总误差的 Mellin 积分能在哪个半平面内解析，故不必寻找其余各项同时很小的 $x_k$。
+
+\Sol{15.7}{加权素数和怎样改变零点项}
+(a) 有 $1/n-1/y=\int_n^y t^{-2}\dd t$。求和项数有限，交换次序即得
+\[
+ W(y)=\int_1^y\frac{1}{t^2}\sum_{n\le t}\Lambda(n)\dd t
+ =\int_1^y\frac{\psi(t)}{t^2}\dd t.
+\]
+即使 $y$ 是素数幂，末项权重也为零。代入 $\psi(t)=t+E(t)$ 即得所求。
+
+(b) 令 $B=\int_1^\infty E(t)t^{-2}\dd t$。无穷远处的绝对收敛及尾部估计可同时得到。令 $v=\log t$，连续分部积分两次，有
+\[
+ \int_y^\infty\frac{\log^2t}{t^{3/2}}\dd t
+ =\int_{\log y}^\infty v^2e^{-v/2}\dd v
+ =\frac{2}{\sqrt y}(\log^2 y+4\log y+8).
+\]
+从 $B$ 中减去尾积分即可。仅有 $o(t)$ 不够，例如模型误差 $t/\log t$ 在 $t\ge2$ 时满足该条件，除以 $t^2$ 后积分却发散。这并不否定实际的 $B$ 存在。正文第~\bref{ch:prime_number_theorem}~章的 Newman 论证已给出该广义积分的收敛性。
+
+(c) 单项的贡献为
+\[
+ -\frac1\rho\int_1^y t^{\rho-2}\dd t
+ =\frac{y^{\rho-1}-1}{\rho(1-\rho)} .
+\]
+第二项与 $y$ 无关。第一项的模为 $y^{-0.4}/|\rho(1-\rho)|$，相对于平方根衰减多出 $y^{0.1}$。这是一项衰减得偏慢的信号。由有限和换序不能直接推出无穷级数换序，尤其习题 14.7 的紧区间估计要求下端点大于 $1$。这里也没有排除其他零点的抵消。
+
+\Sol{15.8}{零点自由区怎样变成误差项}
+{\small\noindent\textbf{对读}\quad 学习笔记第 20 篇讨论怎样由余弦多项式得到零点自由区，第 23 篇第 5 节估计零点和与截断余项，第 28 篇比较 RH 下取 $T=x$ 与 $T=\sqrt{x}$ 的两种估计。\par}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~15.8 对应单元。
+
+(a) 在截断显式公式中，$|\psi(x)-\psi_0(x)|\le\frac12u$，常数项与平凡零点项有界，余项由 $\log(xT)\le2u$ 得 $R(x,T)\ll xu^2/T+u$。若 $|\gamma|<T$，由 $(*)$ 及其右端随 $|\gamma|$ 单调不减，
+\[
+ |x^\rho|=x^\beta\le x\exp\Bigl(-\frac{cu}{(\log(T+2))^a}\Bigr).
+\]
+又由引理~\bref{lem:zero-local}，$\sum_{|\gamma|<T}1/|\rho|\ll\log^2T$，相乘即得。
+
+(b) 记 $v=\log T=u^{1/(1+a)}$。因 $u=\log x>1$，有 $1<v<u$，故 $2<T<x$。由 $T+2\le T^2$ 得 $\log(T+2)\le2v$，而 $u/v^a=u^{1/(1+a)}=v$，所以 (a) 中的前两项分别为
+\[
+ \ll x\,v^2e^{-2^{-a}cv},\qquad x\,u^2e^{-v}.
+\]
+$v$ 是 $u$ 的正幂，对数幂 $v^2$、$u^2$ 可并入指数。任取 $0<c'<\min(2^{-a}c,1)$ 即得结论，末项 $u$ 更小。
+
+$T$ 越大，截断误差 $xu^2/T$ 越小，但要计入更高处的零点，那里的自由区更窄。两项的主要指数为 $-cu/v^a$ 与 $-v$，一增一减。不计常数因子，$u/v^a=v$ 时两者相当，正是所取的 $v$。$a=1$ 时 $v=\sqrt{\log x}$，得到定理~\bref{thm:pnt-error}。
+
+\exfig{15.8}{（a）示意 $a=1$ 的自由区，取 $c=0.3$，图中不标出零点。高度 $T$ 以下，边界离 $\sigma=1$ 最近处在顶端的圆点。（b）取 $a=c=1$，忽略对数幂。总误差的衰减由两条曲线中较低的一条决定，交点处最有利。}
+
+(c) $T=x$ 时，(a) 给出 $\psi(x)-x\ll x^{1-c}\log^2x+\log^2x$，因 $c\le\frac12$，即 $O(x^{1-c}\log^2x)$。$c=\frac12$ 就是假设 RH 成立，得到定理~\bref{thm:rh-psi-error}。对一般的 $c$，题设给出 $\Theta\le 1-c$，未必取等号。将这个上界代入习题 15.2(a) 的估计，也得到上述误差界。同一论证从 $e^{-c'\sqrt{\log x}}$ 一直用到平方根误差，改变的只是关于零点位置的输入。
+
+(d) 两个比值的对数分别为 $-\varepsilon u+c'\sqrt u$ 与 $-c'\sqrt u+A\log u$，都趋于 $-\infty$。$c'=\frac12$、$A=1$ 时，要比较 $\frac12\sqrt u$ 与 $\log u$。$\frac12\sqrt u-\log u$ 在 $u=16$ 处最小，在 $u>16$ 时严格递增。记较大的零点为 $u_0\approx74.186688$，令 $x_0=e^{u_0}\approx1.65527\times10^{32}$。在 $x=x_0$ 时两边相等，当 $x>x_0$ 时恒有 $e^{-\sqrt u/2}<1/\log x$。例如：
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$x$ & $e^{-\sqrt{\log x}/2}$ & $1/\log x$ & $x^{-0.1}$\\
+\midrule
+$10^{10}$ & $0.0908$ & $0.0434$ & $10^{-1}$\\
+$10^{40}$ & $0.00824$ & $0.0109$ & $10^{-4}$\\
+$10^{100}$ & $0.000507$ & $0.00434$ & $10^{-10}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+$c'=\frac12$ 只作演示，并非已证明的常数。渐近比较也不能代替具体范围内的估计。
+
+(e) 不矛盾。这一项相对于 $x$ 的大小为 $x^{-0.1}/|\rho|$，由 (d) 的第一式，它终究比 $e^{-c'\sqrt{\log x}}$ 小得多，单看大小察觉不到。对总误差用习题 15.2(b)，因 $e^{-c'\sqrt{\log x}}$ 不是 $O(x^{-\varepsilon})$，由这个界只能取 $\alpha=1$，得到 $\Theta\le1$。要排除实部大于 $\frac12$ 的零点，须对每个 $\alpha>\frac12$ 都有 $\psi(x)-x=O(x^\alpha)$，素数定理的经典误差项远没有这样强。
+
+\textbf{延伸阅读。} 当 $|\gamma|$ 充分大时，Vinogradov--Korobov 型零点自由区比 $a=1$ 时更宽，其宽度为
+\[
+ \frac{c}{(\log|\gamma|)^{2/3}(\log\log|\gamma|)^{1/3}}\qquad(c>0).
+\]
+若暂略去重对数因子，本题的模型对应于 $a=2/3$，因而 $1/(1+a)=3/5$。这只解释了指数 $3/5$ 的来源，完整估计仍须计入重对数因子的影响。本书不证明这一自由区定理，参见 \href{https://arxiv.org/abs/2212.06867}{Mossinghoff、Trudgian 与 Yang 的论文}。
+
+\clearpage\subsection*{第 16 章}
 
 \Sol{16.1}{证明状态的分类}
-按表~\bref{tab:proof-status-figure} 的三类分组（「推导见本书（可调用明确列出的前置定理）」「文献引用」「未证命题」）作归类（注意「是否引用前置定理」与「关系已证／命题未证」属于不同维度，这里严格沿用该表口径）：
-(a) 推导见本书（命题~\bref{prop:xi-fe}）。
-(b) 推导见本书（围道估计经引理~\bref{lem:zero-local} 间接调用列明的前置定理 Hadamard 因子分解，在该表中仍归入第一组）。
-(c) 文献引用（至多相差常数的推导在书内，常数 $-\log2$ 依据引用的完整显式公式确定，归入第二组）。
-(d) 文献引用（Titchmarsh 定理 14.25(C)，归入第二组）。
-(e) 推导见本书（第一组）。
-(f) 未证命题（第三组）。
-(g) 推导见本书（作为关系连线归入第一组：等价关系已证，但两边的命题本身仍未证）。
-(h) 推导见本书（附录~\bref{app:hardy}，Hardy 定理，归入第一组）。
-(i) 推导见本书（Newman 方法，第~\bref{sec:pnt_conclude}~节，归入第一组）。
+先查表~\bref{tab:proof-status-figure}。分类依据是本书的论证范围，不能仅凭框线判断外部研究进展。
 
-(f) 画作虚框；(g) 的连线画作实线，它只表示等价已成立。注意 (g) 已证并不意味着 RH 已证，这正是表中「等价已证；RH 本身未证」的含义。
+\textbf{书内推导。} (a) 见命题~\bref{prop:xi-fe}。(b) 用到了引理~\bref{lem:zero-local}，间接调用列明的前置定理仍算书内推导。(c) 由附录~\bref{app:J-constant} 的定理~\bref{thm:J-constant} 确定，见习题 14.6(d)。(e) 由 $1/\zeta$ 的积分表示排除右半带内的零点。(g) 见习题 11.4(a) 及其逆向的直接计数。(h) 见附录~\bref{app:hardy} 的 Hardy 定理。(i) 见第~\bref{sec:pnt_conclude}~节的 Newman 方法。
+
+\textbf{文献引用。} (d) 用 Titchmarsh 定理 14.25(C)。注意 (d) 和 (e) 的方向相反。
+
+\textbf{本书不作证明的命题。} (f) 是 RH 的等价表述，画作虚框。(g) 的实线表示等价关系成立。要由等价关系得到任一端的证明，还须证明另一端。外部形式化核验的范围见第~\bref{sec:rh-formal-2026}~节。
 
 \Sol{16.2}{依赖关系的追溯}
 以下按本书的证明路线回答；其他证法的依赖关系可能不同。
 
 (a) 用到：Riemann--von Mangoldt 公式（经引理~\bref{lem:zero-local}）、$\psi_0$ 的显式公式（围道估计经引理~\bref{lem:zero-local}）、定理~\bref{thm:rh-psi-error}（经截断显式公式）。
-不用到：素数定理（Newman 方法只用 $\zeta$ 在 $\Re s\ge1$ 附近的性质）、von Koch 的「误差界 $\Rightarrow$ RH」与 Mertens 的「$M$ 界 $\Rightarrow$ RH」（两者都只用 Mellin 表示与解析延拓的唯一性）。
+不用到：素数定理（Newman 方法只用 $\zeta$ 在 $\Re s\ge1$ 附近的性质）、von Koch 的“误差界 $\Rightarrow$ RH”与 Mertens 的“$M$ 界 $\Rightarrow$ RH”（两者都只用 Mellin 表示与解析延拓的唯一性）。
 
-(b) 素数定理用到 $\zeta(1+it)\neq0$（定理~\bref{thm:no-zero-on-one}，经引理~\bref{lem:pnt-boundary} 进入 Newman 方法）。
-对 $\psi_0$ 的显式公式而言，本书的逻辑顺序是先无条件证明非平凡零点落在开临界带 $0<\Re\rho<1$ 内（推论~\bref{cor:open-critical-strip}，依赖定理~\bref{thm:no-zero-on-one}），再在开带假设下陈述定理~\bref{thm:ef-explicit-psi} 并完成水平边（引理~\bref{lem:horiz-zetalog}）与零点配对论证；因此不能说「即使 $\Re s=1$ 上有零点，现行公式也照样成立」（若取消边界无零点条件，至少须重新界定零点集合、围道路径与条件收敛求和，并逐处复查开带假设）。
-另一方面，移线法本身只需固定竖线或避零水平边上的局部界，并不需要定量的零点自由区。本书附录~\bref{app:pnt_estimates} 在由显式公式导出定量误差界时使用了该零点自由区。应当把「本书现有证明对开带的逻辑依赖」与「移线法是否需要定量零点自由区」分开；同理，定理~\bref{thm:rh-psi-error} 也是先在开临界带内陈述 RH，而不是靠 RH 去“包含”边界无零点。
+(b) 先分清边界上无零点与定量零点自由区。这里说的边界是 $s=1+it$，$t\ne0$。$s=1$ 是极点，须单独处理。
 
-\Sol{16.3}{等价、蕴含与反例}
-(a) 已知 $P\Rightarrow$ RH。$P$ 已被 Odlyzko--te Riele 否定，但否定一个更强的命题不能据此否定 RH。注意不能写「逆不成立」：$P$ 已知为假，若再断言「RH $\Rightarrow P$」不成立，就等于断言 RH 为真。
-(b) RH $\Rightarrow P$；若 Lindelöf 猜想被否定，RH 随之被否定。
-(c) $P\Rightarrow$ RH（$\zeta$ 是平凡特征的 $L$ 函数）；$P$ 若被否定，并不自动否定经典 RH。
-(d) 两个方向都未知；二者常一起作为假设使用。
-(e) RH $\Rightarrow P$（RH 下比值恒为 $1$），反向蕴含并未建立（参看习题 11.4(c)）；$P$ 被否定则 RH 被否定。
-(f) 等价（定理~\bref{thm:mertens_rh}）；否定其一即否定另一。
+素数定理的 Newman 证明直接用边界无零点，使引理~\bref{lem:pnt-boundary} 中的变换能延拓到积分边界。零点计数和 $\psi_0$ 显式公式则沿用推论~\bref{cor:open-critical-strip} 对非平凡零点的定位，间接用到边界无零点。定理~\bref{thm:rh-psi-error} 的正向估计又使用截断显式公式。
 
-等价与单向蕴含的传播规则不同。若 $A\Rightarrow B$，只能得到：$A$ 成立则 $B$ 成立，$B$ 不成立则 $A$ 不成立；证明 $B$ 或否定 $A$，一般都不能反推另一方。只有 $A\Leftrightarrow B$ 时，真假才在两边双向传播。
+反向从误差界或 $M$ 界推出 RH 时，积分表示本身就能排除 $\Re s>1/2$ 内的零点，无须预先在边界上排除一次。另一方面，移线所用的避零高度估计不要求整条定量零点自由区。附录~\bref{app:pnt_estimates} 在估计素数定理余项时才用到这项更强的输入。
 
-谱系图中连接两个未证命题框的实线表示二者之间的\textbf{等价}关系已经成立：其中一个若被证明或否定，另一个随之被证明或否定。它不表示任一命题已经成立，也不把这种双向传播推广到单向蕴含。这就是第~\bref{ch:spectrum_map}~章要点中「关系的成立」与「命题的成立」的区分。
+\clearpage\Sol{16.3}{等价、蕴含与反例}
+若 $\mathrm{RH}\Rightarrow P$，则$\neg P$ 将由逆否命题推出 $\neg\mathrm{RH}$。若只用到 $P\Rightarrow\mathrm{RH}$，否定前提则不能这样推理。
+\begin{enumerate}
+\item 旧 Mertens 猜想给出的界比 (f) 更强，故可经 (f) 推出 RH。旧猜想已有反例，不能由此否定较弱的界。
+\item 正文给出 $\mathrm{RH}\Rightarrow P$。若有违反 Lindelöf 猜想的反例，按这一关系即可否定 RH。
+\item 取模 $1$ 的特征，$L$ 函数就是 $\zeta$，故 $P\Rightarrow\mathrm{RH}$。若反例只涉及另一个 $L$ 函数，不能据此否定经典 RH。
+\item 单零点条件限制重数，RH 限制位置。重零点也可能在临界线上。这里没有给出两者之间的推导。
+\item $\mathrm{RH}\Rightarrow P$，故否定 $P$ 可否定 RH。一个离线零点虽足以否定 RH，却不足以单独否定比例极限，见习题 11.4(c)。
+\item 定理~\bref{thm:mertens_rh} 给出等价关系。否定这个界，必须对某个固定的 $\varepsilon>0$ 证明 $|M(x)|/x^{1/2+\varepsilon}$ 无界。一个有限的异常值并不足够。
+\end{enumerate}
+实线连接两个虚框，表示等价关系已证，框内命题在书中未证。核验范围见第~\bref{sec:rh-formal-2026}~节。
+
+\Sol{16.4}{从显式公式到两条现代证明路线}
+一种阅读顺序是 (b)、(c)、(d)、(a)。由函数方程的对称性，只要有离线零点，就有一个在临界线右侧。(c) 帮助猜测应检测的尺度。(d) 要控制全部相关项，使偏差在选定的和中保留下来。(a) 则要在同样的参数范围内给出与该偏差不相容的上界。后两步各需独立论证。
+
+第一条路线选择二次特征并考察惰性素数，需要防止扭转后抵消待检测的零点。第二条路线选择一组区间，让素数和的正偏差在共同伸缩下仍能保留。可先读附录~\bref{app:stepanov_theta} 第~\bref{sec:app-inert}、\bref{sec:app-digits}~节的初等模型，再回到第~\bref{ch:contemporary_research}~章核对两边所用的权重和参数。
+
+习题 15.7(c) 只完成了一个模型中的单项计算。它没有证明两条路线中的整体下界和算术上界，也没有核对形式化定理的陈述、公理依赖和证明项。后者的核验范围见第~\bref{sec:rh-formal-2026}~节。
 
 \end{document}

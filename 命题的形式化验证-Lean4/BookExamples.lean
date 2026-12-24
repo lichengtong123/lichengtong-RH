@@ -1,4 +1,5 @@
 -- 汇总入口：导入全部例题，供统一构建与自动检查。读者无需阅读本文件。
+import BookExamples.FirstSteps
 import BookExamples.S1a_PrimeCount
 import BookExamples.S1b_RHStatement
 import BookExamples.S2a_AbelSummation

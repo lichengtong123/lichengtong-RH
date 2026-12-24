@@ -12,7 +12,20 @@
 \setCJKmonofont[ItalicFont=Songti SC]{Songti SC}
 \usepackage{amsmath,amssymb,mathtools}
 \usepackage{booktabs,array,enumitem,fancyhdr,xcolor}
-\usepackage{listings}
+\usepackage{listings,needspace}
+\usepackage{graphicx,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{lineblue}{HTML}{165F98}
+\definecolor{lineorange}{HTML}{BF481E}
+% 图号沿用习题编号，与正文图号分开。
+\newcommand{\exerciseplot}[3]{%
+  \par\addvspace{.8em}\noindent
+  \begin{minipage}{\linewidth}
+    \centering\hypertarget{plot:#1}{}#2\par\smallskip
+    \begin{minipage}{.94\linewidth}\small
+      \textbf{习题图 #1}\quad #3
+    \end{minipage}
+  \end{minipage}\par\addvspace{.65em}}
 \usepackage{xr-hyper}
 \usepackage[hidelinks]{hyperref}
 \externaldocument[B-]{书稿标签}
@@ -37,14 +50,14 @@
 
 % ---------- 题目、提示、解答的统一格式 ----------
 \newcommand{\Q}[3]{%
-  \par\addvspace{1.1em}\noindent
+  \par\Needspace{4\baselineskip}\addvspace{0.9em}\noindent
   \hypertarget{q:#1}{}\textbf{习题 #1}\quad\textbf{#3}\hfill{\small #2}\par
   \nopagebreak\smallskip}
 \newcommand{\Hint}[1]{%
-  \par\addvspace{0.8em}\noindent
+  \par\addvspace{0.48em}\noindent
   \hypertarget{h:#1}{}\textbf{#1}\quad{\small（\hyperlink{q:#1}{题目}\ $\cdot$\ \hyperlink{s:#1}{解答}）}\quad}
 \newcommand{\Sol}[2]{%
-  \par\addvspace{1.2em}\noindent
+  \par\Needspace{4\baselineskip}\addvspace{1.2em}\noindent
   \hypertarget{s:#1}{}\textbf{习题 #1\quad #2}\hfill{\small（\hyperlink{q:#1}{题目}）}\par
   \nopagebreak\smallskip}
 \newcommand{\toHint}[1]{\hfill{\small\hyperlink{h:#1}{提示}\ $\cdot$\ \hyperlink{s:#1}{解答}}}
@@ -60,7 +73,7 @@
   framerule=0.3pt,rulecolor=\color{gray!60},xleftmargin=1em,xrightmargin=1em,
   breaklines=true,showstringspaces=false}
 
-\newcommand{\versiondate}{2026 年 11 月 13 日（修订）}
+\newcommand{\versiondate}{2026 年 12 月 24 日（增订，共 33 题）}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small《素数计数与黎曼猜想》参考习题 · 第一部分}
@@ -94,31 +107,80 @@
   \item \textbf{题目、提示、解答分开。}
     建议先独立思考，再看提示，最后对照解答。题目、提示与解答之间可点击题号互相跳转。
   \item \textbf{书内编号。}
-    题中「定理~\bref{thm:pnt}」「式~(\bref{eq:J_from_pi})」「第~\bref{sec:perron}~节」等编号均自动取自当前书稿；书稿改版后重新编译本文件，编号随之更新。
+    题中“定理~\bref{thm:pnt}”“式~(\bref{eq:J_from_pi})”“第~\bref{sec:perron}~节”等编号均自动取自当前书稿；书稿改版后先更新本目录的标签文件，再重新编译本文件，编号随之更新。
   \item \textbf{固定题号。}
     每题编号（如 2.3）一经发布不再改动；删去的题号留空，不由新题顶替，新题接续编号。反馈时请注明题号。
   \item \textbf{主选与可选。}
-    星级表示完成难度，不等于题目的作用。初读时建议先做主选题；习题 1.2、2.5、3.3、4.1、4.2、5.4、6.4 为可选延伸，供希望深入某一环节的读者选做。这是阅读上的分层，不是硬性规定，可选题也不都是很难的题。
+    星级表示完成难度，不等于题目的作用。初读时建议先做主选题；习题 1.2、2.5、3.3、4.1、4.2、5.4、6.4 为可选延伸，供希望深入某一环节的读者选做。建议按 4.6、5.5、5.6、6.5、6.6 的顺序串联练习，最后独立写出素数计数函数的积分表示。
   \item \textbf{数值。}
-    数值题的参考值用 Python 的 \texttt{mpmath} 计算，给出的位数足以核对；「$\approx$」表示四舍五入。
+    数值题的参考值用 Python 的 \texttt{mpmath} 计算，给出的位数足以核对；“$\approx$”表示四舍五入。
 \end{itemize}
 
 \noindent\textbf{修订备忘：}
 \begin{itemize}
   \item 2026 年 10 月 23 日：依据早期审查意见改正了习题 2.2、3.4、4.1、4.3、5.2、6.3、6.4 解答中的错误或不严密之处，修改了 1.1、1.2、5.4 的题设，并新增习题 2.6、4.5。
   \item 2026 年 11 月 13 日：完成第 1–6 章全部 26 题的逐题复核与数值重算，同步最新书稿编号，修正了 1.1–1.3、2.1、2.4、2.5、3.4、4.3、4.5、5.1、6.2–6.4 及提示编排顺序中的细节与严谨性问题。
+  \item 2026 年 12 月 20 日：增补习题 3.5、4.6、5.5、5.6、6.5、6.6，修订大数相消、移线极限与截断误差等解答，更新书内编号。解答新增六幅插图，图号与习题号一致。
+  \item 2026 年 12 月 23 日：新增习题 4.7，由 Gauss 函数和 Poisson 求和推出 $\vartheta$ 的模反演，配习题图 4.7；增加自学路线，同步书内编号。
+  \item 2026 年 12 月 24 日：统一 Euler 常数记号为 $\gamma_E$，补充解答与学习笔记的“对读”指引。
 \end{itemize}
 
 发现错误或表述不清，请在配套仓库的 Issues 中注明题号与具体位置。
 
-\tableofcontents
+\newpage
+% 收紧目录行距，使自学路线与题号表同在一页
+\begingroup\small\renewcommand{\addvspace}[1]{\vspace{.08em}}\tableofcontents\endgroup
+\newcommand{\goq}[1]{\hyperlink{q:#1}{#1}}
+\subsection*{自学路线}
+点击题号练习，遮住解答自测。初读可先选“Euler 乘积与反演”和“积分表示与半权”。
+\begin{center}\small
+\renewcommand{\arraystretch}{1.02}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llp{6.55cm}@{}}
+\toprule
+学习目标 & 建议顺序 & 做完后应能回答的问题\\
+\midrule
+近似与截断 & \goq{1.1}$\to$\goq{1.2}$\to$\goq{1.3} & 为什么多取几项反而可能增大误差？\\
+算术函数与反演 & \goq{2.1}$\to$\goq{2.2}$\to$\goq{2.6} & 怎样从素数幂的计数还原素数计数？\\
+素数和的估计 & \goq{2.3}$\to$\goq{2.4}$\to$\goq{2.5} & 部分求和怎样改变权重？\\
+留数与围道 & \goq{3.1}$\to$\goq{3.5}$\to$\goq{3.4}$\to$\goq{3.3} & 移线时为什么还要估计水平边？\\
+辐角与零点计数 & \goq{3.2}$\to$\goq{3.5} & 怎样判断围道内零点的总重数？\\
+Fourier 与模反演 & \goq{4.7}$\to$\goq{4.3}$\to$\goq{4.4} & 模反演怎样加快级数收敛？\\
+Mellin 变换 & \goq{4.5}$\to$\goq{4.2} & 变量伸缩怎样改变变换结果？\\
+Euler 乘积与反演 & \goq{5.2}$\to$\goq{5.5}$\to$\goq{5.6} & 怎样读出对数与倒数的级数系数？\\
+乘积与特征 & \goq{5.3}$\to$\goq{5.1}$\to$\goq{5.4} & 完全积性在展开乘积时有何作用？\\
+Perron 核与截断 & \goq{4.6}$\to$\goq{4.1}$\to$\goq{6.3}$\to$\goq{6.2} & 为什么不能只收集留数？\\
+积分表示与半权 & \goq{4.6}$\to$\goq{6.1}$\to$\goq{6.3}$\to$\goq{6.5}$\to$\goq{6.6} & 跳跃点为何取半权？如何得到积分表示？\\
+移线的限制 & \goq{6.4} & 直接处理素数和会遇到什么困难？\\
+\bottomrule
+\end{tabular}
+\end{center}
+\par\noindent\textbf{按题号选读}\quad 点击题号进入题目，题末可跳转至提示或解答。
+\begin{center}\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}ll@{\qquad}lllllll@{}}
+\toprule
+章节 & 练习重点 & \multicolumn{7}{l}{题号}\\
+\midrule
+第 1 章 & 近似公式与截断 & \goq{1.1}&\goq{1.2}&\goq{1.3}&&&\\
+第 2 章 & 算术函数与反演 & \goq{2.1}&\goq{2.2}&\goq{2.3}&\goq{2.4}&\goq{2.5}&\goq{2.6}\\
+第 3 章 & 留数与围道 & \goq{3.1}&\goq{3.2}&\goq{3.3}&\goq{3.4}&\goq{3.5}&\\
+第 4 章 & 积分变换与反演 & \goq{4.1}&\goq{4.2}&\goq{4.3}&\goq{4.4}&\goq{4.5}&\goq{4.6}&\goq{4.7}\\
+第 5 章 & Euler 乘积与生成函数 & \goq{5.1}&\goq{5.2}&\goq{5.3}&\goq{5.4}&\goq{5.5}&\goq{5.6}\\
+第 6 章 & 素数计数的积分表示 & \goq{6.1}&\goq{6.2}&\goq{6.3}&\goq{6.4}&\goq{6.5}&\goq{6.6}\\
+\bottomrule
+\end{tabular}
+\end{center}
 
 % ============================================================
 \newpage
 \part*{一、题目}
+\begingroup\linespread{1.12}\selectfont
+\setlist[enumerate,1]{label=(\alph*),itemsep=1pt,topsep=2pt}
 \addcontentsline{toc}{part}{一、题目}
 % ============================================================
 
+\Needspace{7\baselineskip}
 \section*{第 \bref{ch:prime_distribution} 章\quad 素数分布：从古典经验公式到解析数论}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:prime_distribution} 章\quad }{}素数分布：从古典经验公式到解析数论}
 
@@ -137,7 +199,7 @@
 \begin{enumerate}
   \item 证明：对固定的 $x>e$，$t_k$ 随 $k$ 先减后增，最小项出现在 $k\approx\log x$ 处。
   \item 取 $x=10^6$，对 $n=1,\dots,25$ 计算 $S_n(x)-\li(x)$，其中 $\li(x)=\Li(x)+\li(2)$，$\li(2)\approx1.04516$。$n$ 取多少时误差最小？最小误差与最小项相比如何？
-  \item 式~(\bref{eq:Li-parts-finite}) 是精确等式。若在其中取 $n=14$，来自积分下限的常数项 $-\sum_{k\le n}(k-1)!\,2/(\log 2)^k$ 有多大？这说明式~(\bref{eq:Li-asymptotic}) 中「$\sim$」的含义是什么？为什么不能把它当作收敛级数？有限公式在大 $n$ 处仍是精确等式，为什么在数值计算中却不宜直接使用？
+  \item 式~(\bref{eq:Li-parts-finite}) 是精确等式。若在其中取 $n=14$，来自积分下限的常数项 $-\sum_{k\le n}(k-1)!\,2/(\log 2)^k$ 有多大？这说明式~(\bref{eq:Li-asymptotic}) 中“$\sim$”的含义是什么？为什么不能把它当作收敛级数？有限公式在大 $n$ 处仍是精确等式，为什么在数值计算中却不宜直接使用？
 \end{enumerate}
 \toHint{1.2}
 
@@ -151,6 +213,7 @@
 \toHint{1.3}
 
 % ------------------------------------------------------------
+\Needspace{7\baselineskip}
 \section*{第 \bref{ch:elementary_number_theoretic_functions} 章\quad 初等数论函数与素数计数函数}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:elementary_number_theoretic_functions} 章\quad }{}初等数论函数与素数计数函数}
 
@@ -205,6 +268,7 @@
 \toHint{2.6}
 
 % ------------------------------------------------------------
+\Needspace{7\baselineskip}
 \section*{第 \bref{ch:complex_analysis_intro} 章\quad 解析数论的复变函数基础}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:complex_analysis_intro} 章\quad }{}解析数论的复变函数基础}
 
@@ -245,7 +309,16 @@
 \end{enumerate}
 \toHint{3.4}
 
+\Q{3.5}{\lvII}{辐角原理与对数导数}
+\begin{enumerate}
+ \item 设 $f(z)=(z-a)^m g(z)$，其中 $m$ 为整数，$g$ 在 $a$ 附近解析且 $g(a)\ne0$。求 $f'/f$ 在 $a$ 处的留数，并说明如何由此得到辐角原理。
+ \item 取 $f(z)=(z^5+3z+1)^2/(z-1/2)^3$。对 $R=1,2$，求
+ $\displaystyle\frac1{2\pi i}\oint_{|z|=R}\frac{f'(z)}{f(z)}\dd z$（逆时针）。已知极点的阶数，如何恢复零点总数？
+\end{enumerate}
+\toHint{3.5}
+
 % ------------------------------------------------------------
+\Needspace{7\baselineskip}
 \section*{第 \bref{ch:integral_transforms} 章\quad 积分变换：从 Fourier、Mellin 变换到 Perron 公式}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:integral_transforms} 章\quad }{}积分变换：从 Fourier、Mellin 变换到 Perron 公式}
 
@@ -264,6 +337,7 @@
 \end{enumerate}
 \toHint{4.1}
 
+\Needspace{14\baselineskip}
 \Q{4.2}{\lvII}{由 Mellin 联系延拓 $\zeta$}
 \begin{enumerate}
   \item 在定理~\bref{thm:mellin_dirichlet_connection} 中取 $a_n=1$，证明对 $\Re s>1$，
@@ -276,7 +350,7 @@
   \[
     \lim_{s\to1}\Bigl(\zeta(s)-\frac1{s-1}\Bigr)=1-\int_1^\infty\frac{\{x\}}{x^2}\dd x ,
   \]
-  并证明它等于 Euler 常数 $\gamma=\lim_{N\to\infty}\bigl(\sum_{n\le N}1/n-\log N\bigr)$。
+  并证明它等于 Euler 常数 $\gamma_E=\lim_{N\to\infty}\bigl(\sum_{n\le N}1/n-\log N\bigr)$。
 \end{enumerate}
 \toHint{4.2}
 
@@ -310,7 +384,36 @@
 \end{enumerate}
 \toHint{4.5}
 
+\Q{4.6}{\lvII}{Perron 核与跳跃点的半权}
+设 $c>0$、$y>0$、$T>0$，记
+\[
+ K_T(y)=\frac1{2\pi i}\int_{c-iT}^{c+iT}\frac{y^s}{s}\dd s.
+\]
+\begin{enumerate}
+ \item 对 $y>1$ 和 $0<y<1$ 分别用矩形围道直接求 $\lim_{T\to\infty}K_T(y)$，并给出误差界。不得直接引用 Perron 公式。
+ \item 直接计算 $K_T(1)$。由此说明对任意正整数 $N$ 和 $x>0$，$\sum_{n=1}^N a_nK_T(x/n)$ 在极限中如何给跳跃点赋权。
+\end{enumerate}
+\toHint{4.6}
+
+\Needspace{10\baselineskip}
+\Q{4.7}{\lvII}{从 Gauss 函数推出模反演}
+习题 4.3、4.4 与第二部分的习题 9.10 都直接使用了模反演，本题把它推导出来。设 $t>0$，$f_t(x)=e^{-\pi tx^2}$，Fourier 变换采用第~\bref{subsec:fourier_def}~节的约定 $\hat f(\xi)=\int_{-\infty}^{\infty}f(x)e^{-2\pi ix\xi}\dd x$。
+\begin{enumerate}
+ \item 不移动积分路径，改用求导计算 $\hat f_t$：证明 $\hat f_t{}'(\xi)=-\dfrac{2\pi\xi}{t}\hat f_t(\xi)$，再由 $\hat f_t(0)$ 定出 $\hat f_t(\xi)=t^{-1/2}e^{-\pi\xi^2/t}$。
+ \item 对实数 $a$，令 $F(a)=\sum_{n\in\mathbb Z}f_t(n+a)$。求这个周期函数的 Fourier 系数，证明
+ \[
+  \sum_{n\in\mathbb Z}e^{-\pi t(n+a)^2}
+  =\frac1{\sqrt t}\Bigl(1+2\sum_{k\ge1}e^{-\pi k^2/t}\cos2\pi ka\Bigr).
+ \]
+ 取 $a=0$，得到定理~\bref{thm:theta_inversion}。快速衰减用在了哪几步？
+ \item 证明 $\bigl|\sqrt t\,F(a)-1\bigr|\le\dfrac{2e^{-\pi/t}}{1-e^{-\pi/t}}$。对 $t=1$ 和 $t=0.1$，分别在 $a=0$、$a=\frac12$ 处计算左端。把 $F(a)$ 看作积分 $\int_{-\infty}^{\infty}f_t(x)\dd x$ 的步长为 $1$ 的求和近似，结果说明什么？
+ \item 设 $g$ 在 $[0,1]$ 上取 $1$，在其余各点取 $0$。计算 $\sum_ng(n)$ 与 $\sum_k\hat g(k)$。两者为何不等？要使两者相等，两个端点值须满足什么条件？若在各跳跃点都取左右极限的平均值，端点值各是多少？与习题 4.6(b) 比较。
+\end{enumerate}
+\exerciseplot{4.7}{\includegraphics[width=.96\linewidth]{插图/fig-4-7.pdf}}{Poisson 求和的两端，$t=0.1$。（a）$f_t$ 在整数处的取值。（b）$\hat f_t$ 在整数处的取值，只有 $k=0$ 处的竖线看得见。图中仅画出有限项。将所有整数处的取值分别求和，两端的总和相等。}
+\toHint{4.7}
+
 % ------------------------------------------------------------
+\Needspace{7\baselineskip}
 \section*{第 \bref{ch:riemann_zeta_intro} 章\quad 黎曼 \texorpdfstring{$\zeta$}{ζ} 函数初探}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:riemann_zeta_intro} 章\quad }{}黎曼 \texorpdfstring{$\zeta$}{ζ} 函数初探}
 
@@ -346,13 +449,28 @@
     \qquad
     -\frac{L'}{L}(s,\chi)=\sum_{n\ge1}\frac{\chi(n)\Lambda(n)}{n^s}.
   \]
-  证明中哪一步用到「完全积性」，只有积性为什么不够？
+  证明中哪一步用到“完全积性”，只有积性为什么不够？
   \item 以模 $4$ 的非主特征 $\chi_4$（$n\equiv1,3\pmod 4$ 时取 $1,-1$，$n$ 为偶数时取 $0$）为例，写出 $L(s,\chi_4)$ 的前几项与 Euler 乘积的前几个因子。
 \end{enumerate}
 满足这些条件的函数不一定是 Dirichlet 特征；Dirichlet 特征（如 (b) 中的 $\chi_4$）是其中最重要的一类例子，相应的 Dirichlet $L$ 函数是第~\bref{sec:grh}~节广义黎曼猜想讨论的对象。
 \toHint{5.4}
 
+\Q{5.5}{\lvII}{从 Euler 乘积到 $\log\zeta(s)$}
+设 $\sigma=\Re s>1$，按注~\bref{rem:log_zeta_branch} 取对数分支。
+\begin{enumerate}
+ \item 从有限 Euler 乘积出发证明
+ $\displaystyle\log\zeta(s)=\sum_p\sum_{k\ge1}\frac{p^{-ks}}k$，说明收敛性及分支的选取。
+ \item 把右端写成 $\sum_{n\ge1}b_nn^{-s}$，确定 $b_1$、$b_{p^k}$ 及其余系数。求其部分和，并由逐项求导恢复 $-\zeta'/\zeta$ 的 Dirichlet 级数。
+\end{enumerate}
+\toHint{5.5}
+
+\Q{5.6}{\lvII}{Möbius 函数与 $1/\zeta(s)$}
+设 $\Re s>1$。用 Dirichlet 卷积证明
+$\displaystyle\sum_{n\ge1}\mu(n)n^{-s}=1/\zeta(s)$，并说明交换求和的依据。再展开有限乘积 $\prod_{p\le P}(1-p^{-s})$ 验证同一结论。为什么在展开式中看不到 $n=12$ 的项，却能在 $P\ge5$ 时看到 $n=30$ 的项？
+\toHint{5.6}
+
 % ------------------------------------------------------------
+\Needspace{7\baselineskip}
 \section*{第 \bref{ch:discrete_continuous} 章\quad 数论函数的积分表示：离散部分和与 Perron 积分}
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:discrete_continuous} 章\quad }{}数论函数的积分表示：离散部分和与 Perron 积分}
 
@@ -383,25 +501,54 @@
 $\sum_n(x/n)^c\min\bigl(1,1/(T|\log(x/n)|)\bigr)$ 对照。误差是否随 $T$ 单调下降？界与实际误差相差多少？
 \toHint{6.3}
 
-\Q{6.4}{\lvIII}{为什么不直接对 $\theta$ 用 Perron 公式}
-记 $P(s)=\sum_p(\log p)\,p^{-s}$，它是 $\theta$ 的 Dirichlet 生成函数。
+\Needspace{14\baselineskip}
+\Q{6.4}{\lvIII}{为什么不直接对 $\theta$ 的 Dirichlet 生成函数移线}
+记 $P(s)=\sum_p(\log p)\,p^{-s}$，它是 $\theta$ 的跳跃量所对应的 Dirichlet 级数。
 \begin{enumerate}
   \item 证明 $\Re s>1$ 时 $\displaystyle-\frac{\zeta'}{\zeta}(s)=\sum_{k\ge1}P(ks)$，并用 Möbius 反演证明
   \[
     P(s)=\sum_{k\ge1}\mu(k)\Bigl(-\frac{\zeta'}{\zeta}\Bigr)(ks)\qquad(\Re s>1),
   \]
   说明所需的绝对收敛。
-  \item 设 $-\zeta'/\zeta$ 已延拓为全平面上的亚纯函数，其极点为 $s=1$ 与 $\zeta$ 的零点。说明上式右端在 $\Re s>0$ 上给出 $P$ 的亚纯延拓，并指出 $P$ 在 $s=1/k$（$\mu(k)\ne0$）及 $s=\rho/k$ 处可能有极点。这些点在哪里聚集？
+  \item 设 $-\zeta'/\zeta$ 已延拓为全平面上的亚纯函数，其极点为 $s=1$ 与 $\zeta$ 的零点。说明上式右端在 $\Re s>0$ 上给出 $P$ 的亚纯延拓，并指出 $P$ 在 $s=1/k$（$\mu(k)\ne0$）及 $s=\rho/k$ 处可能有极点。其中 $\rho$ 为非平凡零点，两类候选点均只取 $\mu(k)\ne0$ 的 $k$。这些点在哪里聚集？可直接使用第~\bref{ch:zero_distribution}~章定理~\bref{thm:rvm} 的零点计数渐近公式。
   \item 结合 (b) 说明第~\bref{sec:theta_integral}~节为什么先把 $\theta$ 化归为 $\psi$，而不直接对 $P(s)x^s/s$ 移动积分路径。
 \end{enumerate}
 \toHint{6.4}
 
+\Q{6.5}{\lvII}{从 Dirichlet 级数推导四个 Perron 积分}
+设 $x>0$、$c>1$。对 $\psi(x)$、$J(x)$、$M(x)$ 和 $\lfloor x\rfloor$，分别完成下列步骤。
+\begin{enumerate}
+ \item 写出部分和的系数 $a_n$ 与生成函数 $F(s)=\sum_{n\ge1}a_nn^{-s}$，说明为何可以统一取 $c>1$。
+ \item 用定理~\bref{thm:perron_formula} 写出四个积分表示，注明积分的极限约定，并在 $x=8$ 处分别计算积分值与右连续函数值之差。
+\end{enumerate}
+\toHint{6.5}
+
+\Needspace{15\baselineskip}
+\Q{6.6}{\lvII}{从 $J_0(x)$ 到 $\pi_0(x)$ 的积分表示}
+设 $x>1$、$c>1$，记 $\nu(x)=\lfloor\log x/\log2\rfloor$。沿用习题 6.5 的对称截断约定。
+\begin{enumerate}
+ \item 从 Euler 乘积出发，说明为何 $\log\zeta(s)$ 的 Dirichlet 级数在 $n=p^j$ 处的系数为 $1/j$。写出该级数。
+ \item 利用 Perron 公式求 $J_0(x)$ 的积分表示，说明 $x=p^j$ 时末项的权重。
+ \item 由 Möbius 反演和左右平均证明
+ \[
+ \pi_0(x)=\sum_{k=1}^{\nu(x)}\frac{\mu(k)}{k}\,
+ \frac1{2\pi i}\int_{(c)}\log\zeta(s)\frac{x^{s/k}}s\dd s .
+ \]
+ 解释 $x$ 为 $2$ 的整数次幂时如何处理求和上限。
+ \item 在 $x=7,8,9,10$ 处逐一验证反演关系。为什么 $8$ 和 $9$ 是 $J$ 的跳跃点，却不是 $\pi$ 的跳跃点？
+ \item 为什么仅有 $\Re s>1$ 内的积分表示还不足以得到含有非平凡零点的显式公式？
+\end{enumerate}
+\toHint{6.6}
+
 % ============================================================
 \newpage
+\endgroup
 \part*{二、提示}
+\begingroup\linespread{1.11}\selectfont
 \addcontentsline{toc}{part}{二、提示}
 % ============================================================
 
+\Needspace{7\baselineskip}
 \subsection*{第 1 章}
 \Hint{1.1}(c) 把两种展开逐项相减：$L_A(x)-\Li(x)=(A-1)\dfrac{x}{(\log x)^2}+(A^2-2)\dfrac{x}{(\log x)^3}+\cdots$。再与 $\pi-\Li$ 的大小比较。
 
@@ -409,10 +556,11 @@ $\sum_n(x/n)^c\min\bigl(1,1/(T|\log(x/n)|)\bigr)$ 对照。误差是否随 $T$ �
 
 \Hint{1.3}(a) $D(x)=\int_2^x(\log t)^{-2}\dd t-2/\log2$。(b) $D'(x)=(\log x)^{-2}$，从 $x=6.5$ 出发。
 
+\Needspace{7\baselineskip}
 \subsection*{第 2 章}
 \Hint{2.1}(b) $\nu(30)=4$，$\mu(4)=0$；$J(\sqrt{30})=J(5)$，$J(30^{1/3})=J(3)$。(d) 比较两边每个素数 $p$ 的指数。
 
-\Hint{2.2}(b) 看 $n=6$。积性要求的是「$\gcd(m,n)=1$ 时 $f(mn)=f(m)f(n)$」，而 $\log$ 满足的是加法关系。
+\Hint{2.2}(b) 看 $n=6$。积性要求的是“$\gcd(m,n)=1$ 时 $f(mn)=f(m)f(n)$”，而 $\log$ 满足的是加法关系。
 
 \Hint{2.3}对 $\log n=\sum_{d\mid n}\Lambda(d)$ 关于 $n\le x$ 求和，交换求和得 $\sum_{d\le x}\Lambda(d)\lfloor x/d\rfloor$；左端与 $\int_1^x\log t\dd t$ 比较。
 
@@ -422,6 +570,7 @@ $\sum_n(x/n)^c\min\bigl(1,1/(T|\log(x/n)|)\bigr)$ 对照。误差是否随 $T$ �
 
 \Hint{2.6}(c) 交换求和次序：$\sum_{n\le x}\sum_{k\le x/n}\mu(k)=\sum_{m\le x}\sum_{k\mid m}\mu(k)$，令 $m=nk$。
 
+\Needspace{7\baselineskip}
 \subsection*{第 3 章}
 \Hint{3.1}(a)(b) 用命题~\bref{prop:residue_formulas}；$x^s$ 在 $s=0$ 的 Taylor 展开为 $1+s\log x+\cdots$。(c) 当 $R>1$ 时积分与 $R$ 无关。
 
@@ -431,9 +580,13 @@ $\sum_n(x/n)^c\min\bigl(1,1/(T|\log(x/n)|)\bigr)$ 对照。误差是否随 $T$ �
 
 \Hint{3.4}(a) 矩形 $[c_1,c_2]\times[-T,T]$ 内 $x^s/s$ 解析。(b) 水平边上 $|s|\ge T$，$|x^s|\le x^{c_2}$。
 
+\Hint{3.5}先把 $f^\prime/f$ 分成一个简单分式与一个解析函数，再用习题 3.2 的计数结果。
+
+\Needspace{7\baselineskip}
 \subsection*{第 4 章}
 \Hint{4.1}(a) 留数见习题 3.1(a)；$y>1$ 向左闭合，$0<y\le1$ 向右闭合。(b) $n\le x$ 时 $1-n/x=\max(0,1-1/y)$，$y=x/n$。
 
+\Needspace{4\baselineskip}
 \Hint{4.2}(a) $\lfloor x\rfloor=x-\{x\}$。(b) 在 $\Re s\ge\delta$ 上用 $|\{x\}x^{-s-1}|\le x^{-1-\delta}$ 作控制。(c) $\int_n^{n+1}\{x\}x^{-2}\dd x$ 可显式算出。
 
 \Hint{4.3}项 $2e^{-\pi n^2/10}$ 的大小：$n=8$ 时约 $4\times10^{-9}$，$n=9$ 时约 $2\times10^{-11}$。
@@ -442,6 +595,11 @@ $\sum_n(x/n)^c\min\bigl(1,1/(T|\log(x/n)|)\bigr)$ 对照。误差是否随 $T$ �
 
 \Hint{4.5}(a) $\mathcal M[f(ax)](s)=a^{-s}\mathcal Mf(s)$。(b) 先对各项的模使用单调收敛定理（Tonelli）证明绝对可积，再用 Fubini 定理交换原复值级数与积分。(c) $\mathcal M[x^cf(x)](s)=\mathcal Mf(s+c)$。
 
+\Hint{4.6}固定 $T$，沿 $y^{\Re s}$ 衰减的方向闭合围道，先移远另一条竖边。$y=1$ 时把 $1/(c+it)$ 分成实部和虚部。
+
+\Hint{4.7}(a) $xe^{-\pi tx^2}=-\dfrac1{2\pi t}\dfrac{\mathrm d}{\mathrm dx}e^{-\pi tx^2}$，再分部积分。(b) 把 $[0,1]$ 上的积分逐项平移，拼成全直线上的积分。(c) $k^2\ge k$。(d) 整数 $k\ne0$ 时，$\int_0^1e^{-2\pi ikx}\dd x=0$。
+
+\Needspace{7\baselineskip}
 \subsection*{第 5 章}
 \Hint{5.1}$1/|\zeta(s)|=\prod_p|1-p^{-s}|\le\prod_p(1+p^{-\sigma})$，而 $1+p^{-\sigma}=(1-p^{-2\sigma})/(1-p^{-\sigma})$。
 
@@ -451,6 +609,11 @@ $\sum_n(x/n)^c\min\bigl(1,1/(T|\log(x/n)|)\bigr)$ 对照。误差是否随 $T$ �
 
 \Hint{5.4}(a) 注意 $n=1$ 一项需要 $\chi(1)=1$。展开 $\prod_{p\le P}\sum_k\chi(p)^kp^{-ks}$ 时需要 $\chi(p)^k=\chi(p^k)$。(b) $\chi_4(2)=0$。
 
+\Hint{5.5}用 $-\log(1-z)$ 在原点的幂级数定义每个局部对数。注意 $\log(p^k)=k\log p$。
+
+\Hint{5.6}把级数与 $\zeta(s)$ 相乘，按乘积下标分组。有限乘积中，每个素数最多选一次。
+
+\Needspace{7\baselineskip}
 \subsection*{第 6 章}
 \Hint{6.1}$8=2^3$ 是 $\psi$ 的跳跃点，$8^{1/3}=2$ 也是；$9=3^2$ 与 $9^{1/2}=3$ 同理。$\nu(7)=2$，$\sqrt7$ 不是跳跃点。
 
@@ -460,12 +623,18 @@ $\sum_n(x/n)^c\min\bigl(1,1/(T|\log(x/n)|)\bigr)$ 对照。误差是否随 $T$ �
 
 \Hint{6.4}(a) $\Lambda$ 只在素数幂上非零，按 $n=p^k$ 分组。(b) 固定 $s$ 后，只有有限个 $k$ 满足 $k\Re s\le1+\delta$。
 
+\Hint{6.5}先写出每个整数处的跳跃量。习题 5.5、5.6 给出了相应的生成函数。注意 $\mu(8)=0$。
+
+\Hint{6.6}(a)(b) 连用习题 5.5 和 6.5。(c) 在 $x$ 的小邻域内先统一有限和的上限，再分别取左右极限。(d) 分清 $J_0(2)$ 与 $J(2)$。
+
 % ============================================================
 \newpage
+\endgroup
 \part*{三、解答}
 \addcontentsline{toc}{part}{三、解答}
 % ============================================================
 
+\Needspace{7\baselineskip}
 \subsection*{第 1 章}
 
 \Sol{1.1}{Legendre 型近似与 $\Li$ 的比较}
@@ -484,6 +653,7 @@ $10^6$ & $78498$ & $78030.45$ & $78543.18$ & $78626.50$\\
 \end{center}
 在这两处，带拟合常数的 $L_A$ 最接近 $\pi$：误差分别约为 $1.5$ 与 $45$，而 $\Li$ 的误差约为 $16$ 与 $128.5$。
 
+\Needspace{10\baselineskip}
 (b)
 \begin{center}
 \begin{tabular}{rrr}
@@ -504,9 +674,11 @@ $10^{18}$ & $\approx-3.53\times10^{13}$ & $\approx-2.19\times10^{7}$\\
 \]
 两种展开的首项相同，差别从第二项开始：$L_A$ 的系数是 $1,A,A^2,A^3,\dots$，按几何级数增长；$\Li$ 的系数是 $1,1,2,6,\dots$，按阶乘增长。$A=1.08366$ 时 $A-1\approx0.084$ 很小，而 $A^2-2\approx-0.826$，$A^3-6\approx-4.73$。在 $x=10^4$--$10^6$，$\log x$ 只有 $9$--$14$，展开中相邻几项量级相近（$x=10^6$ 时差式前三项约为 $438$、$-313$、$-130$），截断后无法据此判断谁更好；这两处的比较只能说明该参数在所选样本点上的拟合效果。$x$ 增大后，$x/L^2$ 比后面各项高出若干个 $\log x$ 因子，第一项占主导，$L_A-\Li\approx0.084\,x/L^2$ 无限增长。例如 $x=10^{18}$ 时，两项截断 $0.084x/L^2-0.826x/L^3$ 给出约 $3.7\times10^{13}$；而由 (b) 的数值独立相减得到精确差 $L_A(10^{18})-\Li(10^{18})\approx3.53\times10^{13}$，两者量级一致（差额在被略去的 $O(x/L^4)$ 项范围之内）。
 
-另一方面，由题中给出的前提 $\pi(x)=\Li(x)+O\bigl(x\,e^{-c\sqrt{\log x}}\bigr)$，$\pi(x)-\Li(x)$ 比任意 $x/L^k$ 都小，因而比 $x/L^2$ 小得多。因此只要 $A\ne1$，$L_A$ 的误差最终约为 $|A-1|x/L^2$；即使取 $A=1$，第二项 $-x/L^3$ 仍然存在。在充分大的 $x$ 上，任何 $L_A$ 都不如 $\Li$。有限范围内的拟合效果不能代替渐近比较。
+另一方面，由题中给出的前提 $\pi(x)=\Li(x)+O\bigl(x\,e^{-c\sqrt{\log x}}\bigr)$，$\pi(x)-\Li(x)$ 比任意 $x/L^k$ 都小，因而比 $x/L^2$ 小得多。因此只要 $A\ne1$，$L_A$ 的误差最终约为 $|A-1|x/L^2$；即使取 $A=1$，第二项 $-x/L^3$ 仍然存在。对每个固定的实常数 $A$，当 $x$ 充分大时，$L_A$ 的绝对误差都大于 $\Li$ 的绝对误差。有限范围内的拟合效果不能代替渐近比较。
 
+\Needspace{7\baselineskip}
 \Sol{1.2}{渐近展开的最优截断}
+{\small\noindent\textbf{对读}\quad 学习笔记第 28 篇用末项指标 $K$，本题用项数 $n=K+1$，两图的横坐标相差 $1$。第 05 篇末节比较以 $\li$ 与 $\Li$ 为目标时的最佳截断。\par}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~1.2 对应单元。
 
 (a) $t_{k+1}/t_k=k/\log x$。故 $k<\log x$ 时项严格递减（$t_{k+1}<t_k$），$k>\log x$ 时项严格递增（$t_{k+1}>t_k$）；若 $\log x$ 不是整数，最小项唯一，位于 $k=\lceil\log x\rceil$ 处；若 $\log x=m$ 为整数，则第 $m$ 项与第 $m+1$ 项并列最小。
@@ -525,11 +697,18 @@ $13$ & $0.7171$ & $-0.326$ & $25$ & $19.21$ & $+50.79$\\
 \bottomrule
 \end{tabular}
 \end{center}
-因为对固定的 $x$ 各项 $t_k(x)>0$，部分和 $S_n(x)$ 随 $n$ 严格递增。由表可见 $S_{13}-\li(x)=-0.326<0<+0.348=S_{14}-\li(x)$，故所有 $n<13$ 处的误差绝对值都大于 $n=13$ 处，所有 $n>14$ 处的误差绝对值都大于 $n=14$ 处；因此确定最优截断只须比较 $n=13$ 与 $n=14$ 两处，绝对误差在 $n=13$ 处最小（$0.326$）。本例中最小项位于 $k=14$，而最优截断为 $n=13$，可见「最小项」与「最优截断」不必在同一处。此后误差随 $n$ 增大而迅速扩大，到 $n=25$ 已超过 $50$；级数本身发散，但在 $n\approx\log x$ 处截断仍能给出相当好的近似。
+因为对固定的 $x$ 各项 $t_k(x)>0$，部分和 $S_n(x)$ 随 $n$ 严格递增。由表可见 $S_{13}-\li(x)=-0.326<0<+0.348=S_{14}-\li(x)$，故所有 $n<13$ 处的误差绝对值都大于 $n=13$ 处，所有 $n>14$ 处的误差绝对值都大于 $n=14$ 处；因此确定最优截断只须比较 $n=13$ 与 $n=14$ 两处，绝对误差在 $n=13$ 处最小（$0.326$）。本例中最小项位于 $k=14$，而最优截断为 $n=13$，可见“最小项”与“最优截断”不必在同一处。此后误差随 $n$ 增大而迅速扩大，到 $n=25$ 已超过 $50$；级数本身发散，但在 $n\approx\log x$ 处截断仍能给出相当好的近似。
 
-(c) $n=14$ 时下限常数项为 $-\sum_{k\le14}(k-1)!\,2/(\log2)^k\approx-2.227\times10^{12}$，其绝对值远大于所求的 $\Li(10^6)\approx7.863\times10^4$。式~(\bref{eq:Li-parts-finite}) 在 $n=14$ 时仍是精确等式，但右端由这个巨大的负常数与同样巨大的余项 $R_{14}(10^6)$ 相互抵消：两个约 $2.2\times10^{12}$ 量级的数直接相减以得到约 $7.9\times10^4$ 的结果，会损失约 $7$--$8$ 位十进制有效数字；究竟需要保留多少位工作精度，取决于目标结果的精度要求。问题出在数值计算中的大数相消，而不是公式本身失效。
+(c) $n=14$ 时下限常数项为 $-\sum_{k\le14}(k-1)!\,2/(\log2)^k\approx-2.227\times10^{12}$，其绝对值远大于所求的 $\Li(10^6)\approx7.863\times10^4$。式~(\bref{eq:Li-parts-finite}) 在 $n=14$ 时仍是精确等式，但右端的负常数与正余项几乎抵消。由 (b) 和 $\Li(x)=\li(x)-\li(2)$，记下限常数为 $C_{14}$，则
+\[
+ C_{14}+R_{14}(10^6)=\Li(10^6)-S_{14}(10^6)
+ \approx-1.045164-0.348415=-1.393579.
+\]
+两个绝对值约为 $2.2\times10^{12}$ 的数相加，所得差值只有约 $-1.39$，直接计算这一差值可能损失约 $12$ 位十进制有效数字。再加上 $S_{14}(10^6)$ 才得到约 $7.86\times10^4$ 的最终结果。相对于最终结果，工作精度仍可能损失约 $7$ 至 $8$ 位。问题出在数值计算中的大数相消，而不是公式本身失效。
 
-式~(\bref{eq:Li-asymptotic}) 中的「$\sim$」是渐近展开：对每个\textbf{固定}的 $n$，当 $x\to\infty$ 时余项比最后保留的一项小一个 $1/\log x$ 因子，下限常数可并入 $O(1)$。它不断言对固定 $x$ 令 $n\to\infty$ 时级数收敛（实际上发散）。有限公式（带下限常数与余项）对每个 $n$ 都精确成立，但 $n$ 很大时它在数值上不宜直接使用。渐近展开只确定函数到 $o\bigl(x/(\log x)^n\bigr)$ 为止，因此它区分不开相差常数的 $\Li$ 与 $\li$；本题与 $\li$ 比较，只是因为 (b) 中最优截断的误差已小于 $\li(2)\approx1.045$。
+式~(\bref{eq:Li-asymptotic}) 中的“$\sim$”是渐近展开：对每个\textbf{固定}的 $n$，当 $x\to\infty$ 时余项比最后保留的一项小一个 $1/\log x$ 因子，下限常数可并入 $O(1)$。它不断言对固定 $x$ 令 $n\to\infty$ 时级数收敛（实际上发散）。有限公式（带下限常数与余项）对每个 $n$ 都精确成立，但 $n$ 很大时它在数值上不宜直接使用。渐近展开只确定函数到 $o\bigl(x/(\log x)^n\bigr)$ 为止，因此它区分不开相差常数的 $\Li$ 与 $\li$；本题与 $\li$ 比较，只是因为 (b) 中最优截断的误差已小于 $\li(2)\approx1.045$。
+
+\exerciseplot{1.2}{\includegraphics[width=.92\linewidth]{插图/fig-1-2.pdf}}{渐近展开的项与绝对误差（$x=10^6$）。纵轴采用对数刻度。虚线在 $n=13$ 处最低，实线在 $n=14$ 处最低，最优截断比最小项早一项。}
 
 \Sol{1.3}{$\Li(x)>x/\log x$ 的分界点}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~1.3 对应单元。
@@ -540,6 +719,9 @@ $13$ & $0.7171$ & $-0.326$ & $25$ & $19.21$ & $+50.79$\\
 
 (c) $\Li(3)\approx1.118<3/\log3\approx2.731$；$\Li(10)\approx5.120>10/\log10\approx4.343$。
 
+函数 $\Li(x)$、$x/\log x$ 与 $\pi(x)$ 的相对位置可参看正文图~\bref{fig:pix_compare}。
+
+\Needspace{7\baselineskip}
 \subsection*{第 2 章}
 
 \Sol{2.1}{在 $x=30$ 处手算并核对互换关系}
@@ -562,6 +744,8 @@ $\pi(30)=\tfrac{149}{12}-\tfrac74-\tfrac23=\tfrac{149-21-8}{12}=10$。
 直接按定义：$2$ 出现于 $2,4,8,16$，$3$ 出现于 $3,9,27$，$5$ 出现于 $5,25$，于是 $e^{\psi(30)}=2^4\cdot3^3\cdot5^2\cdot7\cdot11\cdots29$，结果相同。
 
 (d) $e^{\psi(n)}=\prod_{p^k\le n}p=\prod_{p\le n}p^{a_p}$，其中 $a_p$ 是满足 $p^k\le n$ 的 $k\ge1$ 的个数，即 $p^{a_p}\le n<p^{a_p+1}$。另一方面，$\operatorname{lcm}(1,\dots,n)$ 中 $p$ 的指数是 $1,\dots,n$ 中各数所含 $p$ 的最高指数，也就是满足 $p^k\le n$ 的最大 $k$，恰为 $a_p$。两边每个素数的指数相同，故相等。
+
+可对照正文图~\bref{fig:J-staircase-small} 与图~\bref{fig:psi-theta-small}，分别核对每个素数幂对 $J$ 和 $\psi$ 的贡献。
 
 \Sol{2.2}{$\Lambda$ 的三个恒等式}
 (a) $n=12$ 的因子为 $1,2,3,4,6,12$，$\Lambda$ 依次为 $0,\log2,\log3,\log2,0,0$，和为 $\log12$，即式~(\bref{eq:log_sum_Lambda})。$\mu$ 非零的因子为 $1,2,3,6$（$\mu=1,-1,-1,1$），于是
@@ -624,6 +808,7 @@ $x\sum_{d\le x}\Lambda(d)/d=x\log x+O(x)$，两边除以 $x$ 即得结论。
 \]
 存在；该常数即 Meissel--Mertens 常数，数值计算（另见相关文献）得其值约为 $0.2615\ldots$。
 
+\Needspace{16\baselineskip}
 \Sol{2.6}{$\mu$ 与 Mertens 函数的手算}
 (a)
 \begin{center}
@@ -640,7 +825,7 @@ $M(n)$ & $-1$&$-2$&$-2$&$-3$&$-3$&$-2$&$-1$&$-2$&$-2$&$-2$&$-1$&$-1$&$-1$&$-2$&$
 \bottomrule
 \end{tabular}
 \end{center}
-最小值为 $-3$，出现在 $n=13,19,20,30$。各处都有 $|M(n)|\le\sqrt n$（如 $n=13$ 时 $3<\sqrt{13}\approx3.61$）。这类小范围的观察曾支持「$|M(x)|<\sqrt x$」的旧猜想，它后来被否定（第~\bref{sec:mertens-rh}~节）。
+最小值为 $-3$，出现在 $n=13,19,20,30$。各处都有 $|M(n)|\le\sqrt n$（如 $n=13$ 时 $3<\sqrt{13}\approx3.61$）。这类小范围的观察曾支持“$|M(x)|<\sqrt x$”的旧猜想，它后来被否定（第~\bref{sec:mertens-rh}~节）。
 
 (b) $n=12$：因子 $1,2,3,4,6,12$ 的 $\mu$ 依次为 $1,-1,-1,0,1,0$，和为 $0$。$n=30$：因子 $1,2,3,5,6,10,15,30$ 的 $\mu$ 依次为 $1,-1,-1,-1,1,1,1,-1$，和为 $0$。一般地，$n>1$ 有 $r\ge1$ 个不同素因子时，和为 $\sum_j\binom rj(-1)^j=(1-1)^r=0$。
 
@@ -650,9 +835,13 @@ $M(n)$ & $-1$&$-2$&$-2$&$-3$&$-3$&$-2$&$-1$&$-2$&$-2$&$-2$&$-1$&$-1$&$-1$&$-2$&$
 \]
 $x=30$ 时，逐项相加确得 $1$（例如前几项为 $M(30)+M(15)+M(10)+M(7)+M(6)+M(5)=-3-1-1-2-1-2$，其余 $n\ge7$ 各项合计 $+11$）。
 
+正文图~\bref{fig:mobius-values} 给出 $\mu(n)$ 的逐项取值，图~\bref{fig:mertens-staircase} 给出累加所得的阶梯函数。
+
+\Needspace{7\baselineskip}
 \subsection*{第 3 章}
 
 \Sol{3.1}{后文常用的几个留数}
+{\small\noindent\textbf{对读}\quad 学习笔记第 18 篇第 1 节用绕原点的圆周积分说明留数从何而来，第 4 节把留数用于显式公式。\par}
 (a) 两处均为单极点。$\Res_{s=0}=\lim_{s\to0}x^s/(s+1)=1$；$\Res_{s=-1}=\lim_{s\to-1}x^s/s=-1/x$。
 
 (b) $x^s/s^2=\bigl(1+s\log x+\tfrac12s^2\log^2x+\cdots\bigr)/s^2$，$s^{-1}$ 的系数为 $\log x$。
@@ -667,6 +856,33 @@ $x=30$ 时，逐项相加确得 $1$（例如前几项为 $M(30)+M(15)+M(10)+M(7)
 在 $|z|=2$ 上，$|3z+1|\le7<32=|z^5|$，故 $p$ 在 $|z|<2$ 内有 $5$ 个零点。
 
 在 $|z|=1$ 上 $|p(z)|\ge|3z|-|z^5+1|\ge1>0$，没有零点。所以 $1<|z|<2$ 内恰有 $5-1=4$ 个零点。（数值上，$|z|<1$ 内的零点为实根 $z\approx-0.3320$，其余四个零点的模约为 $1.263$ 与 $1.374$。）
+
+\exerciseplot{3.2}{%
+\begin{tikzpicture}[x=1.12cm,y=1.12cm,>=Stealth,font=\small]
+\foreach \shift/\panel in {0/a,5.9/b}{
+ \begin{scope}[shift={(\shift,0)}]
+ \draw[->,gray](-2.25,0)--(2.35,0) node[right,black]{$\Re z$};
+ \draw[->,gray](0,-2.15)--(0,2.35) node[above,black]{$\Im z$};
+ \draw[gray!85!black,dashed] (0,0) circle[radius=1];
+ \draw[gray!85!black] (0,0) circle[radius=2];
+ \foreach \R in {1,2}{
+  \draw[->,semithick] (58:\R) arc[start angle=58,end angle=79,radius=\R];
+  \node[below right,inner sep=1pt] at (\R,0) {\scriptsize $\R$};
+ }
+ \foreach \x/\y in {-0.331989/0,1.005067/0.937259,1.005067/-0.937259,-0.839072/0.943852,-0.839072/-0.943852}{
+  \fill[lineblue] (\x,\y) circle[radius=2.1pt];
+  \ifdim\shift pt>0pt \draw[lineblue] (\x,\y) circle[radius=3.9pt];\fi
+ }
+ \ifdim\shift pt>0pt
+   \draw[lineorange,very thick] (.4,-.1)--(.6,.1) (.4,.1)--(.6,-.1);
+   \node[below,lineorange] at (.5,-.09) {$\tfrac12$};
+   \node at (0,-2.52) {(b) $p(z)^2/(z-1/2)^3$};
+ \else
+   \node at (0,-2.52) {(a) $p(z)=z^5+3z+1$};
+ \fi
+ \end{scope}
+}
+\end{tikzpicture}}{零点与计数围道。两圆均取逆时针方向。左图中单位圆内有一个零点，圆环内有四个。右图供习题 3.5 使用，带圈的点表示二重零点，叉号表示三阶极点。}
 
 \Sol{3.3}{割线两沿与整数点处的 Hankel 积分}
 (a) 设 $z$ 趋于正实轴上的点 $x>0$。上沿 $\arg z\to0^+$，$\log z\to\log x$；下沿 $\arg z\to2\pi^-$，$\log z\to\log x+2\pi i$。故下沿
@@ -700,11 +916,47 @@ $n\ge1$ 时被积函数在 $0$ 解析，$H(n)=0$。$s=-m$（$m\ge0$）时，$z^{
 
 (c) 数值：$I(2)\approx1.5072$，$I(1)\approx1.0636$，$I(1/2)\approx1.0220$（虚部为零：被积函数关于 $t\mapsto-t$ 共轭对称）。$I(2)-I(1)\approx0.4436$，与直接计算的 $-(H_{\mathrm{top}}+H_{\mathrm{bot}})$ 一致，也不超过 (b) 的界 $2\times100/(2\pi\cdot10)\approx3.18$。
 
-有限高度 $T$ 时，竖线端点 $c\pm iT$ 随 $c$ 移动，不满足同伦不变性「端点固定」的条件，差额正是水平边积分，所以 $I(c)$ 依赖 $c$。仅由 (b) 的水平边估计即可知 $|I(c_2)-I(c_1)|\le\frac{x^{c_2}(c_2-c_1)}{\pi T}\to0$（$T\to\infty$），这在本章有界围道变形范围内已足以说明不同竖线的积分随 $T\to\infty$ 趋于同一极限；要进一步确定该极限值恰为 $\delta(10)=1$，则须调用第~\bref{ch:integral_transforms}~章的 Perron 核引理~\bref{lem:perron-trunc-kernel}（$y=x=10>1$ 给出 $|I(c)-1|<10^c/(T\log10)\to0$）。例~\bref{ex:homotopy_pole} 讨论的是同一现象，只是被积函数换成 $\zeta(s)x^s/s$，矩形内还多了 $s=1$ 处的极点。
+有限高度 $T$ 时，竖线端点 $c\pm iT$ 随 $c$ 移动，不满足同伦不变性“端点固定”的条件，差额正是水平边积分，所以 $I(c)$ 依赖 $c$。把高度 $T$ 显写为下标。由 (b)，
+\[
+ |I_T(c_2)-I_T(c_1)|\le\frac{x^{c_2}(c_2-c_1)}{\pi T}\longrightarrow0 .
+\]
+这只能说明若一条竖线上的积分有极限，另一条也有相同极限。要证明极限存在，可用第~\bref{ch:integral_transforms}~章引理~\bref{lem:perron-trunc-kernel}。当 $x=10$ 时，$|I_T(1)-1|<10/(T\log10)$，故 $I_T(1)\to1$，另外两条竖线上的积分也趋于 $1$。例~\bref{ex:homotopy_pole} 讨论的是同一现象，只是被积函数换成 $\zeta(s)x^s/s$，矩形内还多了 $s=1$ 处的极点。
 
+\exerciseplot{3.4}{%
+\begin{tikzpicture}[>=Stealth,font=\small,x=1cm,y=1cm]
+ \draw[->,gray] (-.8,0)--(9.1,0) node[right,black]{$\Re s$};
+ \draw[->,gray] (0,-1.95)--(0,2.12) node[above,black]{$\Im s$};
+ \foreach \y/\lab in {1.48/T,-1.48/-T}{
+ \draw[densely dotted,gray] (0,\y) node[left,black]{$\lab$}--(2.3,\y);}
+ \draw[lineorange,very thick] (-.085,-.085)--(.085,.085) (-.085,.085)--(.085,-.085);
+ \node[below left] at (0,0) {$0$};
+ \draw[lineblue,thick] (2.3,1.48)--(2.3,-1.48) (7.2,-1.48)--(7.2,1.48);
+ \draw[lineorange,thick,dashed] (7.2,1.48)--(2.3,1.48) (2.3,-1.48)--(7.2,-1.48);
+ \draw[lineblue,thick,->] (2.3,1.15)--(2.3,.57) node[left]{$-I_T(c_1)$};
+ \draw[lineblue,thick,->] (7.2,.22)--(7.2,.8) node[right]{$I_T(c_2)$};
+ \draw[lineorange,thick,->] (5.1,1.48)--(4.4,1.48) node[midway,above]{$H_{\mathrm{top}}$};
+ \draw[lineorange,thick,->] (4.4,-1.48)--(5.1,-1.48) node[midway,below]{$H_{\mathrm{bot}}$};
+ \node[below right] at (2.3,0) {$c_1$};
+ \node[below left] at (7.2,0) {$c_2$};
+\end{tikzpicture}}{有限高度的矩形围道。极点 $0$ 在围道外。沿正向边界，左边向下，故其贡献为 $-I_T(c_1)$。两条虚线连接移动前后的端点。}
+
+\Sol{3.5}{辐角原理与对数导数}
+(a) 在去心邻域内，
+\[
+ \frac{f'(z)}{f(z)}=\frac{m}{z-a}+\frac{g'(z)}{g(z)}.
+\]
+第二项在 $a$ 附近解析，故留数为 $m$。零点贡献正的重数，极点贡献负的阶数，普通非零点贡献零。若 $f$ 在正向简单闭围道及其内部的邻域亚纯，围道上既无零点又无极点，由留数定理得
+$\frac1{2\pi i}\oint f'/f\dd z=N_{\mathrm z}-N_{\mathrm p}$，其中 $N_{\mathrm z}$ 为内部零点总重数，$N_{\mathrm p}$ 为内部极点总阶数。这就是定理~\bref{thm:argument_principle}。
+
+(b) $z=1/2$ 处的分子非零，两个圆内均只有这一个三阶极点。习题 3.2 表明两圆周上分子均非零，两圆内原多项式分别有 $1$ 和 $5$ 个零点（计重数）。平方后重数加倍，故积分值依次为 $2-3=-1$ 和 $10-3=7$。分别加回 $3$，得到 $f$ 的零点总重数 $2$ 和 $10$。
+
+零极点的位置见习题图~\hyperlink{plot:3.2}{3.2}(b)，绕数的几何含义见正文图~\bref{fig:argument_principle}。
+
+\Needspace{7\baselineskip}
 \subsection*{第 4 章}
 
 \Sol{4.1}{Cesàro 型 Perron 核}
+{\small\noindent\textbf{对读}\quad 学习笔记第 01 篇由乘法卷积得到同一权重，第 02 篇推导一般平滑核，第 08 篇将一次平滑用于计数素数幂。\par}
 (a) 竖线 $s=c+it$ 上，$|s|\ge c$，$|s+1|\ge c+1$，又 $|s|\ge|t|$，$|s+1|\ge|t|$，故
 \[
   \Bigl|\frac{y^s}{s(s+1)}\Bigr|\le y^c\min\Bigl(\frac1{c(c+1)},\,\frac1{t^2}\Bigr).
@@ -721,9 +973,16 @@ $0<y\le1$ 时向右闭合，右边取 $\Re s=U$。内部无极点；$y<1$ 时估
 \]
 由于 $\sum_n|a_n|n^{-c}\int_{\RR}\frac{x^c\dd t}{|s||s+1|}<\infty$，求和与积分可以交换（Fubini），得到所述公式。
 
-(c) 好处：核多了一个 $1/|s|$ 量级的衰减，竖线积分绝对收敛；截断到 $|t|\le T$ 时，每一项的误差一致地不超过 $\frac1\pi(x/n)^c/T$，不再含 $1/|\log(x/n)|$ 因子，$x$ 靠近整数时也不变坏；跳跃点处也不需要平均。代价：左端不再是部分和本身，而是加权平均 $\sum_{n\le x}a_n(1-n/x)=\frac1x\int_0^xA(t)\dd t$；要回到 $A(x)$ 还须作差分或求导，信息并没有凭空增加。
+(c) 好处：核多了一个 $1/|s|$ 量级的衰减，竖线积分绝对收敛；截断到 $|t|\le T$ 时，由 (a) 的估计，第 $n$ 项的误差不超过 $|a_n|(x/n)^c/(\pi T)$。将各项相加，整体误差满足
+\[
+ |E_T(x)|\le\frac{x^c}{\pi T}\sum_{n\ge1}\frac{|a_n|}{n^c}.
+\]
+这个界不含 $1/|\log(x/n)|$，在 $x$ 靠近整数时仍适用，跳跃点也无须另取平均。代价：左端不再是部分和本身，而是加权平均 $\sum_{n\le x}a_n(1-n/x)=\frac1x\int_0^xA(t)\dd t$；要回到 $A(x)$ 还须作差分或求导，信息并没有凭空增加。
+
+普通阶跃核与本题连续核的比较见习题图~\hyperlink{plot:4.6}{4.6}(b)。
 
 \Sol{4.2}{由 Mellin 联系延拓 $\zeta$}
+{\small\noindent\textbf{对读}\quad 学习笔记第 04 篇从有限上限的恒等式推出同一积分表示，并逐个单位区间算出常数 $\gamma_E$。\par}
 (a) 取 $a_n=1$，$\sigma_a=1$，$A(x)=\lfloor x\rfloor=x-\{x\}$。对 $\Re s>1$，
 \[
   \zeta(s)=s\int_1^\infty\lfloor x\rfloor x^{-s-1}\dd x=s\int_1^\infty x^{-s}\dd x-s\int_1^\infty\{x\}x^{-s-1}\dd x=\frac{s}{s-1}-s\int_1^\infty\{x\}x^{-s-1}\dd x .
@@ -737,9 +996,9 @@ $0<y\le1$ 时向右闭合，右边取 $\Re s=U$。内部无极点；$y<1$ 时估
 \]
 对 $n=1,\dots,N-1$ 求和：$\int_1^N\{x\}x^{-2}\dd x=\log N-\bigl(\sum_{k\le N}1/k-1\bigr)$。于是
 \[
-  1-\int_1^N\frac{\{x\}}{x^2}\dd x=\sum_{k\le N}\frac1k-\log N\longrightarrow\gamma\qquad(N\to\infty).
+  1-\int_1^N\frac{\{x\}}{x^2}\dd x=\sum_{k\le N}\frac1k-\log N\longrightarrow\gamma_E\qquad(N\to\infty).
 \]
-数值上 $\gamma\approx0.5772157$。
+数值上 $\gamma_E\approx0.5772157$。
 
 \Sol{4.3}{模反演的数值意义}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~4.3 对应单元。
@@ -774,6 +1033,70 @@ $\int_0^\infty\sum_ne^{-nx}x^{\sigma-1}\dd x=\sum_nn^{-\sigma}G(\sigma)$，在 $
 
 (c) 幂乘性质（$c=1$）给出 $\mathcal M[xe^{-x}](s)=G(s+1)$（$\Re s>-1$）。另一方面，分部积分：$\int_0^\infty e^{-x}x^{s}\dd x=\bigl[-e^{-x}x^s\bigr]_0^\infty+s\int_0^\infty e^{-x}x^{s-1}\dd x=sG(s)$（$\Re s>0$ 时边界项为零）。故 $G(s+1)=sG(s)$；这里的 $G$ 就是第~\bref{ch:gamma_function}~章的 $\Gamma$。
 
+\Sol{4.6}{Perron 核与跳跃点的半权}
+{\small\noindent\textbf{对读}\quad 学习笔记第 25 篇由对称截断解释素数点的半权。\par}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~4.6 图示，可调节 $T$ 与 $c$。
+
+(a) 若 $y>1$，用直线 $\Re s=-U$（$U>0$）向左闭合，正向围道内只有 $s=0$，留数为 $1$。计入因子 $1/(2\pi i)$ 后，左边积分的模至多为 $Ty^{-U}/(\pi U)$，每条水平边的贡献至多为
+\[
+ \frac1{2\pi T}\int_{-\infty}^c y^\sigma\dd\sigma
+ =\frac{y^c}{2\pi T\log y}.
+\]
+固定 $T$ 令 $U\to\infty$，得 $|K_T(y)-1|\le y^c/(\pi T\log y)$。若 $0<y<1$，向右闭合至 $U>c$，围道内无极点。右边贡献至多为 $Ty^U/(\pi U)$，水平边估计中改用 $\int_c^\infty y^\sigma\dd\sigma=y^c/|\log y|$。故 $|K_T(y)|\le y^c/(\pi T|\log y|)$。再令 $T\to\infty$，两种情形的极限分别为 $1$ 和 $0$。
+
+(b) 令 $s=c+it$，虚部为奇函数，故
+\[
+ K_T(1)=\frac1{2\pi}\int_{-T}^T\frac{c}{c^2+t^2}\dd t
+ =\frac1\pi\arctan(T/c)\longrightarrow\frac12 .
+\]
+有限和可逐项取极限，$n<x$ 的项取全权，$n>x$ 的项不计，若 $x$ 是 $1$ 到 $N$ 间的整数，则第 $x$ 项计 $a_x/2$。这正是阶梯函数 $\sum_{n\le N,\,n\le x}a_n$ 的左右平均。推广到无穷级数时还需控制尾和，见定理~\bref{thm:perron_formula}。
+
+\exerciseplot{4.6}{\includegraphics[width=.96\linewidth]{插图/fig-4-6.pdf}}{截断 Perron 核与平滑核。（a）增大 $T$ 时，振荡集中到 $y=1$ 附近。黑色虚线及实心点表示极限核，有限高度处 $K_T(1)<1/2$。（b）习题 4.1 的平滑核在 $y=1$ 处连续，取值为零。}
+
+\Needspace{10\baselineskip}
+\Sol{4.7}{从 Gauss 函数推出模反演}
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~4.7 对应单元。
+
+(a) 被积函数对 $\xi$ 的导数的模不超过 $2\pi|x|e^{-\pi tx^2}$，它可积且与 $\xi$ 无关，故可在积分号下求导。利用 $xe^{-\pi tx^2}=-\frac1{2\pi t}\frac{\mathrm d}{\mathrm dx}e^{-\pi tx^2}$ 并分部积分，边界项为零，
+\[
+ \hat f_t{}'(\xi)=-2\pi i\int_{-\infty}^{\infty}xe^{-\pi tx^2}e^{-2\pi ix\xi}\dd x
+ =\frac it\int_{-\infty}^{\infty}\Bigl(\frac{\mathrm d}{\mathrm dx}e^{-\pi tx^2}\Bigr)e^{-2\pi ix\xi}\dd x
+ =-\frac{2\pi\xi}t\hat f_t(\xi).
+\]
+于是 $\hat f_t(\xi)e^{\pi\xi^2/t}$ 的导数为零。由引理~\bref{lem:real_gauss}，$\hat f_t(0)=t^{-1/2}$，即得所求。正文用配平方和围道平移得到同一结果。
+
+(b) $a\in[0,1]$ 时，$f_t(n+a)$ 及其各阶导数都由 $|n|^me^{-\pi t(|n|-1)^2}$ 型的收敛级数控制（$|n|\ge1$，$m$ 随求导次数而定），故 $F$ 光滑，周期为 $1$，且可逐项积分：
+\[
+ \int_0^1F(a)e^{-2\pi ika}\dd a
+ =\sum_{n\in\mathbb Z}\int_n^{n+1}f_t(x)e^{-2\pi ikx}\dd x=\hat f_t(k).
+\]
+第一步用到 $e^{-2\pi ik(x-n)}=e^{-2\pi ikx}$。由于 $F$ 光滑且周期为 $1$，有 $F(a)=\sum_k\hat f_t(k)e^{2\pi ika}$。代入 (a)，把 $\pm k$ 合并，即得所求。取 $a=0$，左端为 $\vartheta(t)$，右端为 $t^{-1/2}\vartheta(1/t)$。
+
+快速衰减保证了积分号下求导、分部积分时边界项消失以及周期化时的逐项求导与积分。所得 $F$ 光滑，故其 Fourier 级数收敛到 $F$ 本身。
+
+(c) 由 (b) 与 $k^2\ge k$，
+\[
+ \bigl|\sqrt t\,F(a)-1\bigr|\le2\sum_{k\ge1}e^{-\pi k^2/t}
+ \le2\sum_{k\ge1}e^{-\pi k/t}=\frac{2e^{-\pi/t}}{1-e^{-\pi/t}} .
+\]
+数值如下，表中列出带符号的 $\sqrt t\,F(a)-1$。
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$t$ & $a=0$ & $a=\frac12$ & 上界\\
+\midrule
+$1$ & $+0.086435$ & $-0.086421$ & $0.090331$\\
+$0.1$ & $+4.54\times10^{-14}$ & $-4.54\times10^{-14}$ & $4.54\times10^{-14}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+积分的准确值为 $1/\sqrt t$。$t=0.1$ 时，每隔 $1$ 取一个点相加，相对误差已小到 $10^{-14}$ 量级，而且与取样的起点 $a$ 几乎无关。这个差由 $k=\pm1$ 两项决定。所以离散和与积分之差不是杂乱的，而是由 $\hat f_t$ 在非零整数处的值精确给出。
+
+(d) $\sum_ng(n)=g(0)+g(1)=2$。$\hat g(0)=1$，$k\ne0$ 时 $\hat g(k)=0$，故 $\sum_k\hat g(k)=1$，两者不等。$g$ 在 $0$、$1$ 处有跳跃，不满足 Poisson 求和公式的条件。改变这两点的值不影响 $\hat g$，却会改变左端。两端相等的充要条件是 $g(0)+g(1)=1$。例如取 $g(0)=1$、$g(1)=0$ 也满足等式，因此单凭总和不能确定各端点值。
+
+若在每个跳跃点都取左右极限的平均值，则 $g(0)=(0+1)/2$，$g(1)=(1+0)/2$，两个端点各取半权，与习题 4.6(b) 中端点项取半权一致。两处的原因也相同：积分变换看不见单个点的取值，反演时在跳跃处给出左右平均。这里只核对了一个例子，对一般的分段光滑函数，还须说明右端按 $|k|\le K$ 对称求和，以及求和的收敛性。
+
+\Needspace{7\baselineskip}
 \subsection*{第 5 章}
 
 \Sol{5.1}{无零点的定量形式}
@@ -825,16 +1148,51 @@ $(1-\chi(p)p^{-s})^{-1}=\sum_{k\ge0}\chi(p)^kp^{-ks}=\sum_{k\ge0}\chi(p^k)p^{-ks
 
 非零性：取 $a_p=\chi(p)p^{-s}/(1-\chi(p)p^{-s})$，$|a_p|\le2p^{-\sigma}$，各因子非零，由引理~\bref{lem:product_nonzero} 得 $L(s,\chi)\ne0$。
 
-对数导数：与定理~\bref{thm:Lambda_dirichlet} 的证明相同，$\log L(s,\chi)=\sum_p\sum_{k\ge1}\chi(p)^kp^{-ks}/k$（取 $\sigma\to+\infty$ 时趋于 $0$ 的分支），逐项求导得
+对数导数：与定理~\bref{thm:Lambda_dirichlet} 的证明相同，$\log L(s,\chi)=\sum_p\sum_{k\ge1}\chi(p)^kp^{-ks}/k$（取 $\sigma\to+\infty$ 时趋于 $0$ 的分支）。对任意 $\delta>0$，在 $\Re s\ge1+\delta$ 上，导数级数有与 $s$ 无关的可求和控制
+\[
+ \sum_p\sum_{k\ge1}|\chi(p)^k\log p\cdot p^{-ks}|
+ \le\sum_{n\ge2}\frac{\Lambda(n)}{n^{1+\delta}}
+ \le\sum_{n\ge2}\frac{\log n}{n^{1+\delta}}<\infty .
+\]
+故可逐项求导，得
 \[
   -\frac{L'}{L}(s,\chi)=\sum_p\sum_{k\ge1}\chi(p^k)\log p\cdot p^{-ks}=\sum_{n\ge1}\frac{\chi(n)\Lambda(n)}{n^s}.
 \]
 
 (b) $L(s,\chi_4)=1-3^{-s}+5^{-s}-7^{-s}+9^{-s}-11^{-s}+\cdots$。Euler 乘积中 $p=2$ 的因子为 $1$，其余为 $(1+3^{-s})^{-1}(1-5^{-s})^{-1}(1+7^{-s})^{-1}(1+11^{-s})^{-1}(1-13^{-s})^{-1}\cdots$（$p\equiv1\pmod4$ 时取减号，$p\equiv3\pmod4$ 时取加号）。在 $s=1$ 处级数条件收敛于 $\pi/4$（Leibniz 级数），但这已超出绝对收敛半平面，需要另外论证。
 
+\Sol{5.5}{从 Euler 乘积到 $\log\zeta(s)$}
+{\small\noindent\textbf{对读}\quad 学习笔记第 09 篇第 3 节用 Möbius 权重从各个 $\log\zeta(ks)$ 中取回素数和 $\sum_p p^{-s}$。\par}
+(a) 对 $|z|<1$，令 $h(z)=\sum_{k\ge1}z^k/k$，则 $e^{h(z)}=(1-z)^{-1}$。因此 $\sum_{p\le P}h(p^{-s})$ 的指数恰为有限 Euler 乘积。在 $\sigma\ge1+\delta$（$\delta>0$）上，
+\[
+ \sum_p\sum_{k\ge1}\frac{|p^{-ks}|}{k}
+ \le\sum_p\frac{p^{-\sigma}}{1-p^{-\sigma}}
+ \le 2\sum_{n\ge2}n^{-1-\delta}<\infty .
+\]
+故极限解析，取指数后为 $\zeta(s)$。又 $2\sum_{n\ge2}n^{-\sigma}\to0$（$\sigma\to\infty$），故所得对数正是题设分支。
+
+(b) 由素因子分解的唯一性，$b_1=0$，$b_{p^k}=1/k$，其余系数为零。于是 $n\ge2$ 时 $b_n=\Lambda(n)/\log n$，部分和为 $J(x)$。由于 $\sum_{n\ge2}(\log n)n^{-1-\delta}<\infty$，可逐项求导。乘以 $-1$ 后得
+\[
+ -\frac{\zeta'(s)}{\zeta(s)}=\sum_{n\ge2}b_n\log n\cdot n^{-s}
+ =\sum_{n\ge1}\Lambda(n)n^{-s}.
+\]
+
+\Sol{5.6}{Möbius 函数与 $1/\zeta(s)$}
+{\small\noindent\textbf{对读}\quad 学习笔记第 27 篇用 $\mu$ 改写平方自由整数的计数，主项系数正是 $1/\zeta(2)$。\par}
+记 $\sigma=\Re s$。由 $\sum_{m,n\ge1}|\mu(n)|(mn)^{-\sigma}\le\zeta(\sigma)^2<\infty$，可以重排。利用引理~\bref{lem:musum}，
+\[
+ \zeta(s)\sum_{n\ge1}\frac{\mu(n)}{n^s}
+ =\sum_{r\ge1}\frac1{r^s}\sum_{n\mid r}\mu(n)=1 .
+\]
+两边除以 $\zeta(s)$ 即得结论。
+
+展开有限乘积时，选取 $j$ 个不同素数贡献符号 $(-1)^j$，所得整数无平方因子。$12=2^2\cdot3$ 不能出现，$30=2\cdot3\cdot5$ 对应 $-30^{-s}$。展开式包含所有 $n\le P$ 的非零项，与完整级数之差的模不超过 $\sum_{n>P}n^{-\sigma}\to0$。另一方面，有限乘积趋于 $1/\zeta(s)$，与卷积法一致。
+
+\Needspace{7\baselineskip}
 \subsection*{第 6 章}
 
 \Sol{6.1}{跳跃点处的左右平均}
+{\small\noindent\textbf{对读}\quad 学习笔记第 25 篇比较单侧极限与跳点取值，并给出连续逼近的误差下界。\par}
 (a) $\psi(8)=3\log2+\log3+\log5+\log7$，$8=2^3$ 处跳跃 $\log2$，故 $\psi_0(8)=\psi(8)-\tfrac12\log2$。$\sqrt8\approx2.83$ 不是跳跃点，$\psi_0(\sqrt8)=\log2$。$8^{1/3}=2$ 是跳跃点，$\psi_0(2)=\tfrac12\log2$。于是
 \[
   \psi_0(8)-\psi_0(\sqrt8)-\psi_0(2)=\psi(8)-2\log2=\log2+\log3+\log5+\log7=\theta(8)=\theta_0(8),
@@ -852,7 +1210,10 @@ $(1-\chi(p)p^{-s})^{-1}=\sum_{k\ge0}\chi(p)^kp^{-ks}=\sum_{k\ge0}\chi(p^k)p^{-ks
 \]
 若左端用右连续的 $\theta(7)$，两边相差 $\tfrac12\log7$。右连续形式的反演~(\bref{eq:theta_from_psi}) 本身也是正确的恒等式；两种约定各自自洽，但不能混用：由 Perron 积分得到的是 $\psi_0$，代入后左端必须是 $\theta_0$。
 
+同样的跳跃抵消现象也出现在由 $J_0$ 恢复 $\pi_0$ 的过程中，见习题图~\hyperlink{plot:6.6}{6.6}。
+
 \Sol{6.2}{只收集留数为什么不够}
+{\small\noindent\textbf{对读}\quad 学习笔记第 18 篇第 4 节逐项核对 $\psi_0$ 显式公式中的极点贡献，可与本题的 $\zeta(s)x^s/s$ 比较。\par}
 (a) $s=1$：$\Res=x\cdot\Res_{s=1}\zeta=x$。$s=0$：$\Res=\zeta(0)x^0=-\tfrac12$。和为 $x-\tfrac12$。
 
 (b) 非整数 $x$ 处 $\lfloor x\rfloor_0-(x-\tfrac12)=\tfrac12-\{x\}$，在 $(-\tfrac12,\tfrac12)$ 内来回摆动，不随 $x$ 增大而变小；整数 $x$ 处差为 $0$。
@@ -863,8 +1224,10 @@ $(1-\chi(p)p^{-s})^{-1}=\sum_{k\ge0}\chi(p)^kp^{-ks}=\sum_{k\ge0}\chi(p^k)p^{-ks
 \]
 对固定的非整数 $x$，只要 $\{x\}\ne\tfrac12$，右端后几项之和就必须等于非零的 $\tfrac12-\{x\}$；因此在截断误差随 $T\to\infty$ 趋于零的移线过程中，左竖线与水平边的积分不可能全部趋于零。在整数 $x$ 或半整数 $\{x\}=\tfrac12$ 处虽然留数和恰等于 $\lfloor x\rfloor_0$，但也只说明各补充边与截断误差相互抵消、总和为零，并不说明各条边界上的积分分别趋于零。第~\bref{sec:what_remains}~节正是指出：解析延拓使围道可以移动，但留数之和一般不等于原部分和，边界积分必须保留并估计。对 $\psi$ 而言，$-\zeta'/\zeta$ 在每个零点都有极点，移线后得到的是包含零点项的显式公式（第~\bref{ch:riemann_explicit_formula}~章），情形不同于本题。
 
+\exerciseplot{6.2}{\includegraphics[width=.92\linewidth]{插图/fig-6-2.pdf}}{阶梯函数与留数和。下图为上图实线减虚线所得的差 $E(x)$。整数处空心点为左右极限，实心点为实际取值。每个单位区间内，误差都从接近 $1/2$ 降到接近 $-1/2$。}
+
 \Sol{6.3}{截断 Perron 积分的数值实验}
-数值结果（$c=2$，$x=10.5$）：
+\emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~6.3（$c=2$，$x=10.5$）。
 \begin{center}
 \begin{tabular}{rrrr}
 \toprule
@@ -877,8 +1240,16 @@ $200$ & $9.9378$ & $-0.062$ & $0.872$\\
 \bottomrule
 \end{tabular}
 \end{center}
-误差有正有负，不随 $T$ 单调下降：它主要来自 $n$ 靠近 $x$ 的几项（如 $n=10,11$），记 $u=\log(x/n)$，这些项的截断误差含有因子 $e^{\pm iTu}$，随 $T$ 振荡，并大致按 $1/(T|u|)$ 衰减。表中的「误差界」取自第~\bref{subsec:perron_truncation}~节截断误差界公式中 $a_n=1$ 的情形，即按 $1/T$ 衰减的绝对求和上界 $\sum_{n=1}^\infty(x/n)^2\min\bigl(1,1/(T|\log(x/n)|)\bigr)$（计算时截取至 $N=20\,000$，剩余尾和 $\sum_{n>N}(x/n)^2/(T\log(n/x))<10^{-4}$，不影响表中有效数字）。本例中界与实际误差之比依次约为 $21$、$830$、$10$、$14$ 倍：$T=50$ 时实际误差恰好很小，比值接近三个数量级，其余情形约为一个数量级。界给出的是保证，不是对误差的预测。
+误差有正有负，其绝对值也不随 $T$ 单调下降。把 $\zeta(s)$ 展开，记习题 4.6 的截断核为 $K_T$，则
+\[
+ I_T-10=\sum_{n\ge1}e_n(T),\qquad
+ e_n(T)=K_T(x/n)-\mathbf{1}_{\{n<x\}}.
+\]
+对于 $n$ 接近 $x$ 的项，$|\log(x/n)|$ 很小；对于较小的 $n$，权重 $(x/n)^2$ 又可能很大。例如 $T=25$ 时，$e_1\approx0.396234$，而 $e_{10}+e_{11}\approx-0.004576$。各项的振荡因子 $e^{\pm iT\log(x/n)}$ 不同，误差有时相互加强，有时相互抵消。仅凭 $n$ 与 $x$ 的距离无法判断哪几项主导总误差。
 
+表中的“误差界”取自第~\bref{subsec:perron_truncation}~节截断误差界公式中 $a_n=1$ 的情形，即在本题所取的四个高度下按 $1/T$ 衰减的绝对求和上界 $\sum_{n=1}^\infty(x/n)^2\min\bigl(1,1/(T|\log(x/n)|)\bigr)$（计算时截取至 $N=20\,000$，剩余尾和 $\sum_{n>N}(x/n)^2/(T\log(n/x))<10^{-4}$，不影响表中有效数字）。本例中界与实际误差之比依次约为 $21$、$830$、$10$、$14$ 倍：$T=50$ 时实际误差恰好很小，比值接近三个数量级，其余情形约为一个数量级。界给出的是保证，不是对误差的预测。
+
+\Needspace{8\baselineskip}
 参考程序（运行约数分钟）：
 \begin{lstlisting}[language=Python]
 from mpmath import mp, mpf, mpc, zeta, quad, pi, linspace
@@ -890,17 +1261,90 @@ def I(T):
     return quad(f, pts) / (2*pi)                 # ds = i dt
 for T in [25, 50, 100, 200]:
     v = I(mpf(T)); print(T, v.real, v.real - 10)
+
+def error(n, T):
+    y = x/n
+    f = lambda t: (y**mpc(c,t)/mpc(c,t)).real
+    return quad(f, range(T+1))/pi - int(n < x)
+print(error(1,25), error(10,25) + error(11,25))
 \end{lstlisting}
 
-\Sol{6.4}{为什么不直接对 $\theta$ 用 Perron 公式}
+\Sol{6.4}{为什么不直接对 $\theta$ 的 Dirichlet 生成函数移线}
 (a) $\Re s>1$ 时，$-\frac{\zeta'}{\zeta}(s)=\sum_n\Lambda(n)n^{-s}=\sum_p\sum_{k\ge1}\log p\cdot p^{-ks}=\sum_{k\ge1}P(ks)$，二重级数绝对收敛，可按 $k$ 分组。
 
 代入右端：$\sum_k\mu(k)\bigl(-\frac{\zeta'}{\zeta}\bigr)(ks)=\sum_k\mu(k)\sum_mP(kms)=\sum_{n\ge1}P(ns)\sum_{k\mid n}\mu(k)=P(s)$。重排的依据：$|P(ns)|\le\sum_p\log p\cdot p^{-n\sigma}\le2^{-(n-1)\sigma}\sum_p\log p\cdot p^{-\sigma}$，而按 $n=km$ 重排的项数为除数个数 $d(n)\le n$，$\sum_nn\,2^{-(n-1)\sigma}<\infty$，故三重级数绝对收敛。
 
-(b) 固定 $s$（$\Re s=\sigma>0$），取包含 $s$ 的紧邻域使区域内满足 $\Re w\ge\sigma'>0$，再取 $K$ 使 $K\sigma'>2$。对 $k>K$ 的项，$\bigl(-\frac{\zeta'}{\zeta}\bigr)(kw)$ 由绝对收敛的 Dirichlet 级数给出，模不超过 $\sum_{n\ge2}\Lambda(n)n^{-k\sigma'}\le4\cdot2^{-k\sigma'}\sum_{n\ge2}\Lambda(n)n^{-2}\ll2^{-k\sigma'}$；该上界在所述邻域内一致成立，由 Weierstrass 判别法知尾部级数在该邻域内一致收敛从而解析。前 $K$ 项各是亚纯函数 $-\zeta'/\zeta$ 在 $kw$ 处的值。因此右端在 $\Re s>0$ 上是亚纯函数，并在 $\Re s>1$ 上等于 $P$，从而给出 $P$ 的亚纯延拓。可能的极点来自 $ks=1$ 与 $ks=\rho$，即 $s=1/k$（$\mu(k)\ne0$）与 $s=\rho/k$。这些点的实部 $1/k$ 与 $\Re\rho/k$ 在 $k\to\infty$ 时趋于 $0$；对任意非空开区间 $(a,b)\subset(0,+\infty)$，取充分大的素数 $k=p$（满足 $\mu(p)=-1\ne0$），由零点计数渐近 $N(T)\sim\frac{T}{2\pi}\log T$ 可知 $N(pb)-N(pa)\to+\infty$，故区间 $(pa,pb)$ 内必有零点纵坐标 $\gamma$，即存在 $\gamma/p\in(a,b)$（由零点对称性 $-\gamma/p\in(-b,-a)$，而 $1/p\to0$），所以这些候选极点以虚轴 $\Re s=0$ 上的每一点为聚点。
+(b) 固定 $s$（$\Re s=\sigma>0$），取包含 $s$ 的紧邻域使区域内满足 $\Re w\ge\sigma'>0$，再取 $K$ 使 $K\sigma'>2$。对 $k>K$ 的项，$\bigl(-\frac{\zeta'}{\zeta}\bigr)(kw)$ 由绝对收敛的 Dirichlet 级数给出，模不超过 $\sum_{n\ge2}\Lambda(n)n^{-k\sigma'}\le4\cdot2^{-k\sigma'}\sum_{n\ge2}\Lambda(n)n^{-2}\ll2^{-k\sigma'}$；该上界在所述邻域内一致成立，由 Weierstrass 判别法知尾部级数在该邻域内一致收敛从而解析。前 $K$ 项各是亚纯函数 $-\zeta'/\zeta$ 在 $kw$ 处的值。因此右端在 $\Re s>0$ 上是亚纯函数，并在 $\Re s>1$ 上等于 $P$，从而给出 $P$ 的亚纯延拓。可能的极点来自 $ks=1$ 与 $ks=\rho$，即 $s=1/k$（$\mu(k)\ne0$）与 $s=\rho/k$。这些点的实部 $1/k$ 与 $\Re\rho/k$ 在 $k\to\infty$ 时趋于 $0$；对任意非空开区间 $(a,b)\subset(0,+\infty)$，取充分大的素数 $k=p$（满足 $\mu(p)=-1\ne0$），由定理~\bref{thm:rvm} 的零点计数渐近 $N(T)\sim\frac{T}{2\pi}\log T$ 可知，对 $a<u<v<b$ 有 $N(pv)-N(pu)\sim p(v-u)\log p/(2\pi)\to+\infty$。故区间 $(pa,pb)$ 内必有零点纵坐标 $\gamma$，即存在 $\gamma/p\in(a,b)$（由零点对称性 $-\gamma/p\in(-b,-a)$，而 $1/p\to0$），所以这些候选极点以虚轴 $\Re s=0$ 上的每一点为聚点。
 
-需要注意：以上只说明了\textbf{可能的}极点在虚轴上聚集，还不足以推出 $P$ 不能越过虚轴延拓。不同的 $k$ 可能把奇点映到同一点（例如 $\rho/k=\rho'/k'$），其奇异部分也可能相消；要得到自然边界，还须证明虚轴上每一点附近确有不可去的奇点。这一结论是 Landau 与 Walfisz（1920）证明的：$\Re s=0$ 是 $P$ 的自然边界（参见 Montgomery--Vaughan，\emph{Multiplicative Number Theory I}）。本题只把它作为引用结论，不在此证明。
+需要注意：以上只说明了\textbf{可能的}极点在虚轴上聚集，还不足以推出 $P$ 不能越过虚轴延拓。不同的 $k$ 可能把奇点映到同一点（例如 $\rho/k=\rho'/k'$），其奇异部分也可能相消；要得到自然边界，还须证明虚轴上每一点附近确有不可去的奇点。为说明所引用的结论，记通常的素数 $\zeta$ 函数为 $P_0(s)=\sum_p p^{-s}$。在 $\Re s>1$ 上逐项求导得 $P=-P_0'$。这里引用 Landau 与 Walfisz 关于 $P_0$ 的结论，即虚轴是其自然边界。若 $P$ 能亚纯延拓到某段虚轴的邻域，可在该段上避开孤立极点，取一个跨越虚轴且 $P$ 解析的小圆盘。在盘内对 $-P$ 取原函数，选取积分常数使它与从右半平面绕开奇点延拓而来的 $P_0$ 的一个分支在盘内右侧一点相合。两者导数相同，由此便将该分支延拓过虚轴，矛盾。
 
-(c) 对 $\psi$ 移线时，被积函数 $-\zeta'/\zeta\cdot x^s/s$ 在全平面亚纯，极点孤立，可以在每个有限区域内用留数定理。对 $P(s)x^s/s$，虽然在任一固定的有限矩形 $[\sigma_0,c]\times[-T,T]$（$\sigma_0>0$）内极点仍只有有限个，但候选奇点在虚轴附近无限聚集（且由上述引用结论，$\Re s=0$ 确为自然边界），因而围道无法越过 $\Re s=0$，在 $\sigma_0\to0^+$ 或 $T\to\infty$ 的移线取极限过程中也难以在 $0<\Re s<1$ 上对无穷多个奇点作一致控制。因此书中先用有限的 Möbius 反演把 $\theta$ 化归为 $\psi$，所有解析工作都在 $-\zeta'/\zeta$ 上完成。仓库「学习笔记」中《从 Euler 乘积到素数 zeta 函数》讨论了 $\sum_p p^{-s}$ 与 $\log\zeta$ 之间的同类 Möbius 反演及其在 $s=1$ 附近的行为；自然边界问题该笔记未涉及。
+\noindent{\small 文献：E.~Landau 与 A.~Walfisz，\emph{Über die Nichtfortsetzbarkeit einiger durch Dirichletsche Reihen definierter Funktionen}，Rend. Circ. Mat. Palermo \textbf{44} (1920), 82--86。}
+
+(c) 对 $\theta$ 可在 $c>1$ 上直接使用 Perron 公式得到 $\theta_0(x)$。困难出现在向左移线时。对 $\psi$ 移线时，被积函数 $-\zeta'/\zeta\cdot x^s/s$ 在全平面亚纯，极点孤立，可以在每个有限区域内用留数定理。对 $P(s)x^s/s$，虽然在任一固定的有限矩形 $[\sigma_0,c]\times[-T,T]$（$\sigma_0>0$）内极点仍只有有限个，但候选奇点在虚轴附近无限聚集（且由上述引用结论，$\Re s=0$ 确为自然边界），因而围道无法越过 $\Re s=0$，在 $\sigma_0\to0^+$ 或 $T\to\infty$ 的移线取极限过程中也难以在 $0<\Re s<1$ 上对无穷多个奇点作一致控制。因此书中先用有限的 Möbius 反演把 $\theta$ 化归为 $\psi$，所有解析工作都在 $-\zeta'/\zeta$ 上完成。仓库“学习笔记”中《从 Euler 乘积到素数 zeta 函数》讨论了 $\sum_p p^{-s}$ 与 $\log\zeta$ 之间的同类 Möbius 反演及其在 $s=1$ 附近的行为；自然边界问题该笔记未涉及。
+
+\Sol{6.5}{从 Dirichlet 级数推导四个 Perron 积分}
+(a) 令 $b_1=0$，$b_n=\Lambda(n)/\log n$（$n\ge2$）。按题中次序，系数分别为 $\Lambda(n)$、$b_n$、$\mu(n)$ 和 $1$。由习题 5.5、5.6 及 $\zeta$ 的定义，相应的生成函数依次为
+\[
+ -\frac{\zeta'}{\zeta},\qquad \log\zeta,\qquad \frac1{\zeta},\qquad\zeta .
+\]
+四组系数的绝对值都不超过 $1+\log n$，故在 $c>1$ 时由 $\sum_{n\ge1}(1+\log n)n^{-c}<\infty$ 得绝对收敛。
+
+(b) 记 $\int_{(c)}=\lim_{T\to\infty}\int_{c-iT}^{c+iT}$。将四个生成函数分别代入 Perron 公式，得
+\[
+\begin{aligned}
+ \psi_0(x)&=\frac1{2\pi i}\int_{(c)}\left(-\frac{\zeta'(s)}{\zeta(s)}\right)\frac{x^s}{s}\dd s,
+ & J_0(x)&=\frac1{2\pi i}\int_{(c)}\log\zeta(s)\frac{x^s}{s}\dd s,\\
+ M_0(x)&=\frac1{2\pi i}\int_{(c)}\frac1{\zeta(s)}\frac{x^s}{s}\dd s,
+ & \lfloor x\rfloor_0&=\frac1{2\pi i}\int_{(c)}\zeta(s)\frac{x^s}{s}\dd s .
+\end{aligned}
+\]
+在整数 $8$ 处，积分值减去右连续函数值为 $-a_8/2$。因 $8=2^3$，四个差值依次为
+$-\tfrac12\log2$、$-\tfrac16$、$0$ 和 $-\tfrac12$。特别地，虽然 $8$ 是整数，$M$ 在这里却没有跳跃。
+
+\Sol{6.6}{从 $J_0(x)$ 到 $\pi_0(x)$ 的积分表示}
+{\small\noindent\textbf{对读}\quad 学习笔记第 25 篇用 4、8、9 演示高次素数幂处的半权怎样抵消。\par}
+(a) 在 $\Re s>1$ 内，将每个 Euler 因子的对数展开，按习题 5.5 的绝对收敛估计可重排为
+\[
+ \log\zeta(s)=\sum_p\sum_{j\ge1}\frac{(p^j)^{-s}}{j}
+ =\sum_{n\ge2}\frac{\Lambda(n)}{\log n}\,n^{-s}.
+\]
+每个素数幂只出现一次，权重 $1/j$ 来自对数幂级数。
+
+(b) 这些系数的部分和是 $J(x)$。由习题 6.5，
+\[
+ J_0(x)=\frac1{2\pi i}\int_{(c)}\log\zeta(s)\frac{x^s}s\dd s .
+\]
+若 $x=p^j$，末项只计 $1/(2j)$，故 $J_0(x)=J(x)-1/(2j)$。
+
+(c) 取整数 $K$ 使 $2^K>x$。当 $1<t<2^K$ 时，式~(\bref{eq:pi_from_J}) 可统一写成
+\[
+ \pi(t)=\sum_{k=1}^K\frac{\mu(k)}k J(t^{1/k}),
+\]
+因为 $k>\nu(t)$ 时 $t^{1/k}<2$。每个映射 $t\mapsto t^{1/k}$ 连续且严格递增，因而从左、右趋向 $x$ 时，像也分别从左、右趋向 $x^{1/k}$。对有限和取左右极限并平均，得
+\[
+ \pi_0(x)=\sum_{k=1}^{\nu(x)}\frac{\mu(k)}k J_0(x^{1/k})
+ =\sum_{k=1}^{\nu(x)}\frac{\mu(k)}k\,
+ \frac1{2\pi i}\int_{(c)}\log\zeta(s)\frac{x^{s/k}}s\dd s .
+\]
+这里删去了 $x^{1/k}<2$ 的零项。若 $x=2^m$，第 $m$ 项在左极限中为零，右极限中为 $\mu(m)/m$，平均后恰为 $\mu(m)/(2m)$，与 $J_0(2)=1/2$ 一致。
+
+(d) 这些例子至多用到 $k=3$，相应系数为 $1,-1/2,-1/3$。下表中 $x=7$ 时补入的第三项为零。
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+$x$ & $J_0(x)$ & $J_0(\sqrt x)$ & $J_0(x^{1/3})$ & $\pi_0(x)$\\
+\midrule
+$7$  & $4$    & $1$   & $0$   & $7/2$\\
+$8$  & $14/3$ & $1$   & $1/2$ & $4$\\
+$9$  & $61/12$ & $3/2$ & $1$   & $4$\\
+$10$ & $16/3$ & $2$   & $1$   & $4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+例如 $x=9$ 时，$J_0(9)=4+1/2+1/3+1/4=61/12$，反演后为 $61/12-3/4-1/3=4$。在 $8$ 处，$J(x)$ 的跳跃 $1/3$ 与 $-J(x^{1/3})/3$ 的跳跃抵消；在 $9$ 处，跳跃 $1/2$ 与 $-J(\sqrt x)/2$ 的跳跃抵消。这四点中只有 $7$ 是素数，故仅在 $7$ 处 $\pi_0$ 比 $\pi$ 少 $1/2$。
+
+(e) 在 $\Re s>1$ 内，Euler 乘积保证 $\zeta$ 无零点。为显出零点的贡献，须先将 $\zeta$ 延拓到更大的区域，再处理移线时 $\log\zeta$ 在极点和零点附近的分支及割线，并估计截断误差和补充边积分。习题 6.2 已说明为何不能省略最后一步。
+
+\exerciseplot{6.6}{\includegraphics[width=.86\linewidth]{插图/fig-6-6.pdf}}{素数幂跳跃的抵消。在 $2\le x\le15$ 上，修正项 $C(x)=-J_0(\sqrt{x})/2-J_0(\sqrt[3]{x})/3$。将上两行的函数值相加即得 $\pi_0(x)$。灰带标出 $4,8,9$，这些点处的跳跃恰好抵消。空心点表示左右极限，实心点表示左右平均。}
 
 \end{document}

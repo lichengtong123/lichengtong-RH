@@ -1,0 +1,9 @@
+\begin{tikzpicture}[x=.47cm,y=.48cm,font=\small,>=stealth]
+\foreach \y in {1,3,5,7}{\draw[gray!25] (0,\y)--(20,\y);\node[left] at (0,\y) {$\y$};}
+\foreach \x in {0,5,10,15,20}\node[below] at (\x,0) {$\x$};
+\draw[->] (0,0)--(21,0) node[right] {$u=\log x$};
+\draw[->] (0,0)--(0,8.5) node[above] {$e^{\delta u}$};
+\draw[ink,thick] (0,1)--(20,1) node[right] {$\delta=0$};
+\draw[ink,thick,dashed] plot[domain=0:20,samples=60] (\x,{exp(.05*\x)}) node[right] {$\delta=0.05$};
+\draw[warm,thick] plot[domain=0:20,samples=60] (\x,{exp(.1*\x)}) node[right] {$\delta=0.10$};
+\end{tikzpicture}

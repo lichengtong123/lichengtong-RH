@@ -14,7 +14,7 @@
 
 ## 二、第 22 章前沿文献与纪录的更新
 
-第 22 章的前沿文献选取截至 **2026 年 10 月 27 日**，另补记 2026 年 11 月 20 日公布的黎曼猜想形式化证明及其核验（状态记录至 11 月 26 日，见第 22.6.3 节），章末表（纪录与预印本一览）中各条以所列版本为准。此后的变化在此补充，包括：
+第 22 章以 **2026 年 12 月 21 日** 为资料选取截止日。第 22.5 节依据精简证明提纲介绍 Alpöge 与 Claude 的路线，第 22.6 节依据 OpenAI 于 12 月 11 日公布的预印本及阅读指南介绍另一条路线。两组材料的核验范围见第 22.8.2 节。章末“文献与核验范围”中的表“代表性结果与本章采用的证明材料”列明各项结果的出处。下表保留修订前的更新记录，并注明新版如何处理相关内容。后续更新包括以下三类。
 
 - 数值纪录的更新（零点验证高度、零点比例、零点自由区常数等）；
 - 表中预印本的状态变化（正式发表、修订、撤回，或发现错误）；
@@ -24,18 +24,28 @@
 
 | 日期 | 类别 | 内容与出处 | 书中位置 | 说明 |
 |------|------|------------|----------|------|
-| 2026-11-26 | 对形式化证明的质疑 | J. L. Nielsen（Center for Topological Physics, Lawrence, Kansas）在 PhilArchive 发表 *Invalidity of the Alpoge Proposed Proof of the Riemann Hypothesis*（[PhilArchive](https://philpapers.org/rec/NIEIOT-2)，2026 年 11 月 20–21 日），指出 Lean 代码中的几何谓词 `anyGeometry` 被定义为恒真（`fun _ _ _ => True`），高度等式由定义（`rfl`）成立，据此认为证明无效。一份独立审计（[ArtificialZeng/Riemann-hypothesis-Auditing #1](https://github.com/ArtificialZeng/Riemann-hypothesis-Auditing/pull/1)）核对后认为：上述定义确实存在，但最终定理 `riemannHypothesis` 是不带假设的闭定理，类型为 Mathlib 的 `RiemannHypothesis`，只依赖 `propext`、`Quot.sound`、`Classical.choice`；该几何参数在证明路径上未被使用，填入 `True` 相当于删去，因此推不出证明无效。该审计未经同行评议，未从源码重建全部依赖库，也未审读其中的数学。 | 第 22.6.2、22.6.3 节；后记 | 该审计认为，上述质疑尚未说明最终定理的陈述或核验存在错误，书中关于黎曼猜想“已有形式化证明”的记述暂不改动。它说明代码中部分“几何”构造并不承担论证作用，代码实际走的路线与 Alpöge 说明所述思路之间的关系有待厘清，这属于“理解它为何成立”的问题。据 11 月 23 日前后的报道，尚未见 Alpöge 或 Lean FRO、Mathlib Initiative 的公开回应；有回应后再更新本条。 |
-| 2026-12-14 | 新结果（扩展黎曼猜想的形式化证明） | 2026 年 12 月 12 日，OpenAI 在公开仓库 [openai/math](https://github.com/openai/math) 中加入 12 篇由其内部模型生成的手稿（PDF 署 12 月 11 日）。其中第 384 族约 145 页，声称证明了数域 Dedekind zeta 函数的扩展黎曼猜想（ERH）：对每个数域 $K$，$\zeta_K(s)$ 在 $0<\mathrm{Re}\,s<1$ 内的零点实部均为 $1/2$；取 $K=\mathbb Q$ 即经典 RH。所附 Lean 4 代码 1081 个模块、约 20 万行；论证与 11 月 20 日 Alpöge 的证明不同，OpenAI 未主张优先权。MIT 的 A. V. Sutherland 当日公布独立核验（[核验页](https://math.mit.edu/~drew/erh)，12 月 12 日 21:00 UTC 更新）：RH（采用 Mathlib 的 `RiemannHypothesis`）、本原 Dirichlet 特征的 GRH、每个数域的 ERH，以及 Hecke 与 Artin $L$ 函数的两条存在性陈述，共 5 个形式定理，全部通过构建、`comparator` 比对与多种独立检查器重放，只依赖 `propext`、`Classical.choice`、`Quot.sound`。 | 第 22.5.2、22.6.3 节；章末表 | 核验页明确说明：检查只确认代码证明了 OpenAI 挑战文件中写下的陈述，这些陈述是否与论文主张一致是另一问题。ERH 的形式陈述对满足 `IsDedekindZeta` 的延拓函数量化，而非直接使用 Mathlib 的 `dedekindZeta`；Hecke 与 Artin 两条依赖文件中的自定义定义，需对照原文核查。12 篇手稿均未经同行评议，尚无外部专家通读论证，也有数论学者认为其论证与可辨认的人类数学相去甚远。第 22.5.2 节“数域的 Dedekind zeta 函数所对应的黎曼猜想一般尚未证明”一句暂不改动；待 ERH 的形式陈述得到社区确认后，再修订该句及章末表。 |
+| 2026-11-26 | 对形式化证明的质疑 | J. L. Nielsen（Center for Topological Physics, Lawrence, Kansas）在 PhilArchive 发表 *Invalidity of the Alpoge Proposed Proof of the Riemann Hypothesis*（[PhilArchive](https://philpapers.org/rec/NIEIOT-2)，2026 年 11 月 20–21 日），指出 Lean 代码中的几何谓词 `anyGeometry` 被定义为恒真（`fun _ _ _ => True`），高度等式由定义（`rfl`）成立，据此认为证明无效。一份独立审计（[ArtificialZeng/Riemann-hypothesis-Auditing #1](https://github.com/ArtificialZeng/Riemann-hypothesis-Auditing/pull/1)）核对后认为：上述定义确实存在，但最终定理 `riemannHypothesis` 是不带假设的闭定理，类型为 Mathlib 的 `RiemannHypothesis`，只依赖 `propext`、`Quot.sound`、`Classical.choice`；该几何参数在证明路径上未被使用，填入 `True` 相当于删去，因此推不出证明无效。该审计未经同行评议，未从源码重建全部依赖库，也未审读其中的数学。 | 第 22.5、22.8.2 节 | 2026 年 12 月 21 日修订稿已纳入第一条路线及其核验范围。第 22.5 节依据精简提纲解释数学思路，第 22.8.2 节依据联合声明说明经典 RH 的核验结果。此处保留对代码的质疑和审计意见，供查阅原始讨论。 |
+| 2026-12-14 | 新结果（扩展黎曼猜想的形式化证明） | 2026 年 12 月 12 日，OpenAI 在公开仓库 [openai/math](https://github.com/openai/math) 中加入 12 篇由其内部模型生成的手稿（PDF 署 12 月 11 日）。其中第 384 族约 145 页，声称证明了数域 Dedekind zeta 函数的扩展黎曼猜想（ERH）：对每个数域 $K$，$\zeta_K(s)$ 在 $0<\mathrm{Re}\,s<1$ 内的零点实部均为 $1/2$；取 $K=\mathbb Q$ 即经典 RH。所附 Lean 4 代码 1081 个模块、约 20 万行；论证与 11 月 20 日 Alpöge 的证明不同，OpenAI 未主张优先权。MIT 的 A. V. Sutherland 当日公布独立核验（[核验页](https://math.mit.edu/~drew/erh/)，12 月 14 日 01:05 UTC 更新，核验版本 `0a7d702ba75d`）：RH（采用 Mathlib 的 `RiemannHypothesis`）、本原 Dirichlet 特征的 GRH、每个数域的 ERH，以及 Hecke 与 Artin $L$ 函数的两条存在性陈述，共 5 个形式定理，全部通过构建、`comparator` 比对与多种独立检查器重放，只依赖 `propext`、`Classical.choice`、`Quot.sound`。 | 第 22.6、22.8.2 节及章末表 | 2026 年 12 月 21 日修订稿已纳入这条路线，说明一般数域定理怎样特化为经典 RH。核验页区分了两项工作：检查代码是否证明了挑战文件中的陈述，以及核对陈述是否准确表达论文主张。阅读 ERH 的陈述时，须留意它对满足 `IsDedekindZeta` 的延拓函数量化。Hecke 与 Artin 两条陈述涉及的自定义概念也须另行核对。 |
 
-截至 2026 年 12 月 14 日，共 2 条补充条目。
+截至 2026 年 12 月 21 日，保留上述 2 条补充记录。
 
 ## 三、中文书稿修订记录
+
+### 2026 年 12 月 24 日 · 中文审阅稿与配套资源
+
+本次中文 PDF 共 356 页，附录 I 位于第 309–313 页。第 22 章原有的传统路线论述及书目可在[补充阅读](../学习笔记/第22章-传统研究途径补充阅读/README.md)中查阅。对照显式公式时，可从[知识谱系图中的常数项推导](https://lichengtong123.github.io/lichengtong-RH/知识谱系图/#L34)进入习题 14.7、14.8 及学习笔记第 31 篇。
+
+### 2026 年 12 月 21 日 · 第 22 章与附录 H
+
+第 22 章从第 14 章显式公式的逆向应用出发，说明偏离临界线的零点会怎样影响素数分布。第 22.2 节概述传统研究途径，详细讨论见[传统研究途径补充阅读](../学习笔记/第22章-传统研究途径补充阅读/README.md)。第 22.3–22.7 节解释并比较两条证明路线，第 22.8 节区分数学论证、形式化陈述与独立核验，第 22.9 节回到素数计数的误差估计。
+
+附录 H《重数方法与近期证明的数学背景》以有限域上的 Stepanov 方法说明重数怎样用于点数估计，再讨论向整数情形推广的困难及 theta 提升的背景。可对读[学习笔记第 30 篇](../学习笔记/30-Stepanov方法与theta提升链.pdf)。核对形式化证明的实例见[学习笔记第 21 篇](../学习笔记/21-AI时代的形式化验证.pdf)和[配套 Lean 栏目](../命题的形式化验证-Lean4/README.md#对读第-22-章)。
 
 ### 2026 年 12 月 19 日 · 第 14 章与附录 I
 
 中文修订稿共 354 页，正文页码仍为 1–264。新增附录 I《Riemann 显式公式中常数项 $-\log 2$ 的严格确定》（第 305–309 页），原附录 A–H 编号不变。
 
-第 14.6 节先由 $\psi_0$ 的截断显式公式得到 $J_0(x)=\Phi(x)+C$。附录 I 令 $u=\log x$，用权函数 $u^2e^{-su}$（实数 $s>1$）积分，在第 I.3 节证明零点和可以逐项积分，再在第 I.5 节比较两个表达式，得到 $C=\log\xi(0)=-\log 2$。导论、第 10 章、第 16 章的证明状态索引与[交互知识谱系图](https://lichengtong123.github.io/lichengtong-RH/知识谱系图/)已相应更新。前言中关于该常数依赖外部完整公式的旧说明尚未同步，请以第 14.6 节和附录 I 为准。
+第 14.6 节先由 $\psi_0$ 的截断显式公式得到 $J_0(x)=\Phi(x)+C$。附录 I 令 $u=\log x$，用权函数 $u^2e^{-su}$（实数 $s>1$）积分，在第 I.3 节证明零点和可以逐项积分，再在第 I.5 节比较两个表达式，得到 $C=\log\xi(0)=-\log 2$。导论、第 10 章、第 16 章的证明状态索引与[交互知识谱系图](https://lichengtong123.github.io/lichengtong-RH/知识谱系图/)已相应更新。前言现已同步说明该常数项在附录 I 中确定。
 
 各语种、格式的实际发布版本见[同行审阅说明](../同行审阅/README.md)。
 

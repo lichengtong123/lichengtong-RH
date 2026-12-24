@@ -1,0 +1,13 @@
+\exerciseplot{22.15}{%
+\begin{tikzpicture}[font=\small,box/.style={rounded corners=3pt,align=center,text width=6.2cm,minimum height=1.1cm,inner sep=4pt},l/.style={box,draw=blue!55!black,fill=blue!4},r/.style={box,draw=orange!68!black,fill=orange!6},arr/.style={->,>=stealth,thick,black!65}]
+\node[box,draw=black!45,fill=black!4] (top) at (0,0) {假设有零点 $\beta>1/2$\\加权偏差可能衰减过慢};
+\node[l] (a) at (-3.55,-1.65) {\textbf{Alp\"oge--Claude 路线}\\选择扭转，防止极点抵消};
+\node[r] (b) at (3.55,-1.65) {\textbf{OpenAI 路线}\\P 给出任意大的可用尺度};
+\node[l] (c) at (-3.55,-3.2) {重复提升，比较行列式上下界\\消去共同主项，控制余项};
+\node[r] (d) at (3.55,-3.2) {固定度量与常数，选共同尺度\\L 构造表，U 限制同一张表};
+\node[l] (e) at (-3.55,-4.75) {所有充分大的 $y$ 有单侧界\\解析判据排除目标零点};
+\node[r] (f) at (3.55,-4.75) {同一增量必须同时满足\\$G\ge B_0+1$ 与 $G\le B_0$};
+\draw[arr] (top.west) -| (a.north);
+\draw[arr] (top.east) -| (b.north);
+\foreach \i/\j in {a/c,c/e,b/d,d/f} \draw[arr] (\i)--(\j);
+\end{tikzpicture}}{两条路线的矛盾出现在不同位置。左列需要核对单侧界的有效范围，右列需要核对尺度、度量和表是否相同。图中各技术输入的引用范围见正文。}

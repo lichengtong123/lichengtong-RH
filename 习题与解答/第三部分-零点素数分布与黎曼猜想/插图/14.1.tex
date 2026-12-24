@@ -1,0 +1,20 @@
+\begin{tikzpicture}[x=1.15cm,y=1cm,font=\small,>=stealth]
+\fill[ink!7] (0,-1.75) rectangle (1,1.75);
+\draw[->,gray] (-6.7,0)--(2.9,0) node[right,black] {$\operatorname{Re}s$};
+\draw[->,gray] (0,-2.25)--(0,2.35) node[above,black] {$\operatorname{Im}s$};
+\draw[gray,densely dashed] (.5,-1.75)--(.5,1.75);
+\draw[ink,thick] (1.6,-1.75)--(1.6,1.75);
+\draw[ink,thick,->] (1.6,.45)--(1.6,.95) node[right] {$P_T$};
+\draw[warm,thick] (1.6,1.75)--(-5,1.75)--(-5,-1.75)--(1.6,-1.75);
+\draw[warm,thick,->] (-2.2,1.75)--(-2.8,1.75) node[above] {$B_{U,T}$};
+\draw[warm,thick,->] (-5,1)--(-5,.5);
+\draw[warm,thick,->] (-2.8,-1.75)--(-2.2,-1.75);
+\foreach \x in {-4,-2,0,1}{\draw[thick] (\x-.07,-.08)--(\x+.07,.08) (\x-.07,.08)--(\x+.07,-.08);}
+\draw[gray,thick] (-6.07,-.08)--(-5.93,.08) (-6.07,.08)--(-5.93,-.08);
+\foreach \y in {.72,1.08,1.38,-.72,-1.08,-1.38}{\fill (.5,\y) circle (1.5pt);}
+\node[below] at (-6,-.08) {$-6$};\node[below] at (-4,-.08) {$-4$};\node[below] at (-2,-.08) {$-2$};
+\node[below left] at (0,-.02) {$0$};\node[below] at (1,-.08) {$1$};
+\node[below left] at (-5,-.02) {$-U$};\node[below right] at (1.6,-.02) {$c$};
+\node[right] at (1.6,1.75) {$c+iT$};\node[right] at (1.6,-1.75) {$c-iT$};
+\node[left] at (-.02,1.08) {$\rho$};
+\end{tikzpicture}

@@ -4,7 +4,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 import BookExamples.S1b_RHStatement
 
 /-!
-# 第 4 阶段 · 例题 8：非平凡零点位于开临界带（本书第 9–11 章）
+# 第 4 阶段 · 例题 8：非平凡零点位于开临界带（本书第 9–11、22 章）
 
 书中第二部分的结论之一：ζ 的零点除平凡零点 −2, −4, −6, … 外，都在开临界带 0 < Re s < 1 内。
 本例把三块已知结果拼接起来证明它：
@@ -148,5 +148,10 @@ theorem riemannHypothesis_iff_book : RiemannHypothesis ↔ RHBook := by
     intro h s hz hnt _
     obtain ⟨h0, h1⟩ := mem_criticalStrip hz hnt
     exact h s hz h0 h1
+
+-- 对读第 22.8.1 节。先看结论中的 ↔，再查证明的公理依赖。
+-- 若要由此得到 RHBook，还需给出 RiemannHypothesis 的证明。
+#check riemannHypothesis_iff_book
+#print axioms riemannHypothesis_iff_book
 
 end BookExamples.CriticalStrip

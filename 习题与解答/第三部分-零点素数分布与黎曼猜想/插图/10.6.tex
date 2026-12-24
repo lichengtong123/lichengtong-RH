@@ -1,0 +1,25 @@
+\begin{tikzpicture}[font=\small,>=stealth]
+\begin{scope}[x=1.55cm,y=1.55cm]
+\draw[->,gray] (-1.75,0)--(1.8,0) node[right,black] {$\operatorname{Re}t$};
+\draw[->,gray] (0,-1.05)--(0,1.1) node[above,black] {$\operatorname{Im}t$};
+\foreach \sx in {-1,1}{\foreach \sy in {-1,1}{
+ \draw[->,warm] (\sx*1.1,\sy*.5)--(\sx*1.1,\sy*.09);
+ \fill[ink] (\sx*1.1,\sy*.55) circle (1.7pt);}}
+\node[right] at (1.13,.6) {$\bar\alpha$};\node[right] at (1.13,-.6) {$\alpha$};
+\node[left] at (-1.13,.6) {$-\alpha$};\node[left] at (-1.13,-.6) {$-\bar\alpha$};
+\node[below right] at (1.12,0) {$\gamma$};\node[below left] at (-1.12,0) {$-\gamma$};
+\node at (0,-1.4) {(a) $t$ 平面上的四点};
+\end{scope}
+\begin{scope}[shift={(4.4,-1.35)},x=2.75cm,y=2.35cm]
+\foreach \y/\l in {.5/0.5,1/1}{\draw[gray!25] (0,\y)--(1.4,\y);\node[left] at (0,\y) {$\l$};}
+\draw[->] (0,0) node[below left] {$0$}--(1.6,0) node[right] {$t$};
+\draw[->] (0,0)--(0,1.32);
+\draw[warm,thick,dashed] plot[domain=0:1.4,samples=80] (\x,{((1-.16-\x*\x)^2+4*.16)/(1.16*1.16)}) node[right] {$\delta=0.4$};
+\draw[gray,thick,densely dotted] plot[domain=0:1.4,samples=80] (\x,{((1-.04-\x*\x)^2+4*.04)/(1.04*1.04)});
+\draw[ink,thick] plot[domain=0:1.4,samples=80] (\x,{(1-\x*\x)^2});
+\node[gray,right] at (1.4,1.0) {$\delta=0.2$};
+\node[ink,right] at (1.4,.8) {$\delta=0$};
+\fill[ink] (1,0) circle (1.6pt) node[below,black] {$\gamma=1$};
+\node at (.72,-.32) {(b) 实轴上的因子};
+\end{scope}
+\end{tikzpicture}

@@ -2,7 +2,7 @@
 """由 谱系图-网页版.pdf / .coords、正文 .aux 与 内容-简略版.json 生成交互网页 index.html。
 
 用法：python3 生成网页.py
-依赖：pdftoppm（poppler，用于实测坐标）；pdftocairo（poppler）或 dvisvgm（TeX 发行版自带），二者有一即可。
+依赖：pdftotext（定位习题）、pdftoppm（poppler，用于实测坐标）；pdftocairo（poppler）或 dvisvgm（TeX 发行版自带），二者有一即可。
 """
 import json, re, subprocess, shutil, html, sys
 from pathlib import Path
@@ -10,7 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PDF = HERE / '谱系图-网页版.pdf'
 COORDS = HERE / '谱系图-网页版.coords'
-BOOK = HERE.parent / '哈尔滨工业大学出版社' / '素数计数与黎曼猜想-LaTeX源码包' / '书稿'   # 取节号用的正文目录
+BOOK = HERE.parent / '书稿'   # 取节号用的正文目录
 AUX = BOOK / '素数计数与黎曼猜想-预印本.aux'
 DATA = HERE / '内容-简略版.json'
 SVG = HERE / '谱系图.svg'
@@ -23,15 +23,55 @@ PROOF_SRC = HERE / '证明要点.json'        # 各条关系的证明要点（�
 PROOF_ITER = 310000                     # PBKDF2-SHA256 迭代次数
 
 
-def proofs_data(n_edges):
+def prepare(data):
+    lessons = json.loads((HERE / '详细推导.json').read_text(encoding='utf-8'))
+    if len(lessons) != len(data['edges']) or len(lessons) != 28:
+        sys.exit('推导与关系数量不符')
+    exercises, solutions = {}, {}
+    for pdf in sorted((HERE.parent / '习题与解答').glob('第*/*.pdf')):
+        pages = subprocess.check_output(['pdftotext', '-layout', str(pdf), '-']).decode().split('\f')
+        for page, body in enumerate(pages, 1):
+            for num, desc in re.findall(r'(?m)^[ \t]*习题[ \t]*(\d+\.\d+)[ \t]+(.+)$', body):
+                url = f'../{pdf.relative_to(HERE.parent)}#page={page}'
+                if '（题目）' in desc:
+                    solutions[num] = url
+                elif '⋆' in desc or '★' in desc:
+                    exercises[num] = url
+    apps = dict(zip('ABCDEFGHI', ['Möbius 反演','Abel 求和与 Stieltjes 积分','Hankel 围道','Weierstrass 乘积','Jensen 公式','素数定理的误差估计','Hardy 定理','重数方法与近期证明的数学背景','显式公式中常数项的确定']))
+    for i, (d, edge) in enumerate(zip(lessons, data['edges'])):
+        if (d['id'] != i or d['ends'] != [edge['a'], edge['b']] or
+                len(d['steps']) < 3 or not d['formula'] or
+                any(j == i or not 0 <= j < len(lessons) for j in d['before'] + d['after'])):
+            sys.exit(f'请检查第 {i+1} 条推导')
+        edge['name'] = d['title']
+        edge['formula'] = d['formula']
+        refs = edge['sources'] = []
+        for key in d['read']:
+            if key in apps:
+                refs.append(['附录 ' + key + '　' + apps[key], ''])
+            elif '.' in key:
+                if key not in exercises or key not in solutions:
+                    sys.exit('未找到习题 ' + key)
+                refs.extend([['习题 ' + key, exercises[key]], ['解答 ' + key, solutions[key]]])
+            else:
+                note, = (HERE.parent / '学习笔记').glob(key + '-*.pdf')
+                refs.append(['笔记 ' + key + '　' + note.stem[3:], '../学习笔记/' + note.name])
+                folder = '数值计算/numerical/note' + key
+                if (HERE.parent / folder / 'README.md').is_file():
+                    refs.append(['复算 ' + key, '../' + folder + '/README.md'])
+    return lessons
+
+
+def proofs_data(lessons):
     """读取证明要点。默认原样嵌入网页，公开阅读；若设置环境变量 LCT_PROOF_PASSWORD，则改为加密嵌入、凭该密码阅读
-    （PBKDF2-SHA256 派生密钥，AES-256-GCM，需要 Python 的 cryptography 包）。无证明要点文件时返回 None。"""
-    if not PROOF_SRC.exists():
-        return None
+    （PBKDF2-SHA256 派生密钥，AES-256-GCM，需要 Python 的 cryptography 包）。"""
+    n_edges = len(lessons)
     import os
     pf = json.loads(PROOF_SRC.read_text(encoding='utf-8'))
     if len(pf['edges']) != n_edges:
         sys.exit(f'证明要点有 {len(pf["edges"])} 条，内容数据有 {n_edges} 条关系，数目不符')
+    for summary, detail in zip(pf['edges'], lessons):
+        summary['detail'] = detail
     pw = os.environ.get('LCT_PROOF_PASSWORD')
     if not pw:
         return {'plain': pf['edges']}
@@ -177,7 +217,8 @@ class Raster:
 
 def main():
     svg, vb = pdf_to_svg()
-    a3_downloads()
+    if '--web-only' not in sys.argv:
+        a3_downloads()
     lab = labels()
     data = json.loads(DATA.read_text(encoding='utf-8'))
 
@@ -194,6 +235,7 @@ def main():
         n['secs'] = secs(n.pop('sec'))
     for e in data['edges']:
         e['secs'] = secs(e.pop('sec'))
+    data['jTheorems'] = [lab['thm:ef-explicit-J'], lab['thm:J-constant']]
     boxes, labs = coords(vb)
     # 公式标注：按次序对应——内容数据中的 L1, L2, … 即源文件中 lab 节点出现的次序
     if len(data['labels']) != len(labs):
@@ -211,7 +253,7 @@ def main():
     missing = set(data['nodes']) - set(boxes)
     if missing:
         sys.exit(f'坐标文件缺少节点 {missing}')
-    proof = proofs_data(len(data['edges']))
+    proof = proofs_data(prepare(data))
     page = TEMPLATE.replace('%%SVG%%', svg) \
         .replace('%%PROOF%%', json.dumps(proof)) \
         .replace('%%DATA%%', json.dumps(data, ensure_ascii=False)) \
@@ -222,211 +264,7 @@ def main():
           + ('' if proof else '；不含证明要点') + ('；证明要点已加密，凭密码阅读' if proof and 'ct' in proof else ''))
 
 
-TEMPLATE = r'''<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>黎曼猜想知识谱系图（交互版）</title>
-<link rel="stylesheet" href="katex/katex.min.css">
-<script defer src="katex/katex.min.js"></script>
-<script defer src="katex/contrib/auto-render.min.js"></script>
-<style>
-  :root { --ink:#1d2330; --muted:#5f6470; --line:#d9dde4; --accent:#194178; --bg:#fbfbfa; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: "Songti SC","STSong","Noto Serif SC",serif; color:var(--ink); background:var(--bg); }
-  header { padding:10px 16px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
-  header h1 { font-size:18px; margin:0; color:var(--accent); }
-  header .note { font-size:13px; color:var(--muted); }
-  header .dl { font-size:13px; margin-left:auto; }
-  header .dl a { color:var(--accent); font-weight:bold; text-decoration:none; border:1px solid var(--line); border-radius:6px; padding:1px 7px; background:#fff; }
-  header .dl a:hover { border-color:var(--accent); }
-  main { display:flex; height:calc(100vh - 52px); }
-  #wrap { flex:1 1 auto; position:relative; overflow:hidden; background:#fff; cursor:grab; touch-action:none; }
-  #wrap.drag { cursor:grabbing; }
-  #map { width:100%; height:100%; display:block; }
-  .hot { fill:transparent; stroke:transparent; stroke-width:2.2; cursor:pointer; }
-  .hot:hover { fill:rgba(25,65,120,.08); stroke:rgba(25,65,120,.55); }
-  .hot.sel { fill:rgba(255,170,0,.10); stroke:#e08a00; }
-  .hot.nb { stroke:#2f8f4a; stroke-dasharray:4 3; }
-  .hotl { fill:transparent; stroke:transparent; stroke-width:1.6; cursor:pointer; }
-  .hotl:hover { fill:rgba(47,143,74,.08); stroke:rgba(47,143,74,.6); }
-  .hotl.sel { fill:rgba(255,170,0,.10); stroke:#e08a00; }
-  #tools { position:absolute; left:10px; top:10px; display:flex; gap:6px; }
-  #tools button { font:inherit; font-size:13px; padding:3px 9px; border:1px solid var(--line); background:#fff; border-radius:6px; cursor:pointer; }
-  aside { width:420px; flex:0 0 420px; border-left:1px solid var(--line); overflow:auto; padding:14px 16px 40px; font-size:14.5px; line-height:1.65; }
-  aside h2 { font-size:17px; margin:0 0 6px; color:var(--accent); }
-  aside h3 { font-size:14px; margin:16px 0 6px; color:var(--muted); font-weight:normal; border-bottom:1px solid var(--line); padding-bottom:3px; }
-  .secs { color:var(--muted); font-size:13px; }
-  .rel { border:1px solid var(--line); border-radius:8px; padding:7px 9px; margin:7px 0; background:#fff; cursor:pointer; }
-  .rel:hover { border-color:#9fb3cf; }
-  .rel .to { font-size:13px; color:var(--muted); }
-  .badge { display:inline-block; font-size:12px; padding:0 6px; border-radius:4px; margin-left:4px; }
-  .b-inbook { background:#e6f2e8; color:#245c32; } .b-cited { background:#eef0f7; color:#2d3f73; }
-  .b-def { background:#f2f2f2; color:#444; } .b-rh { background:#fdeedd; color:#8a4b00; } .b-equiv { background:#fbf3d9; color:#6e5300; }
-  .hint { color:var(--muted); }
-  footer { font-size:12px; color:var(--muted); margin-top:24px; }
-  details.pf { margin-top:6px; border-top:1px dashed var(--line); padding-top:4px; }
-  details.pf summary { cursor:pointer; color:var(--accent); font-size:13px; }
-  .pf ol { margin:4px 0 2px; padding-left:20px; } .pf li { margin:3px 0; }
-  .pfst { font-size:12px; color:#8a4b00; }
-  #lock { margin-top:18px; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:#f6f7f9; font-size:13.5px; }
-  #lock input { font:inherit; width:150px; padding:2px 6px; margin:0 4px; border:1px solid var(--line); border-radius:5px; }
-  #lock button { font:inherit; padding:2px 10px; border:1px solid var(--line); border-radius:5px; background:#fff; cursor:pointer; }
-  #lock .err { color:#b00020; }
-  @media (max-width: 900px) { main { flex-direction:column; height:auto; } #wrap { height:70vh; } aside { width:auto; flex:none; border-left:none; border-top:1px solid var(--line); } }
-</style>
-</head>
-<body>
-<header>
-  <h1>黎曼猜想知识谱系图</h1>
-  <span class="note">点击函数框或公式标注查看说明；滚轮缩放，拖动平移。§ 为《素数计数与黎曼猜想》节号。</span>
-  <span class="dl">下载 A3 全图：<a href="黎曼猜想知识谱系图-A3.pdf" download>PDF</a>（打印用 A3 纸、不缩放）｜<a href="黎曼猜想知识谱系图-A3.svg" download>SVG</a>（矢量图，可插入文档或幻灯片）</span>
-</header>
-<main>
-  <div id="wrap">
-    %%SVG%%
-    <div id="tools"><button id="zin">放大</button><button id="zout">缩小</button><button id="zreset">全图</button></div>
-  </div>
-  <aside id="panel">
-    <h2>使用说明</h2>
-    <p>本页与书中第 16 章的谱系全图为同一底图。点击任一函数框，右侧显示该对象的定义、在全书中的作用，以及与它相连的全部关系（公式、成立条件、证明状态与出处节号）；点击一条关系，图中会标出它连接的另一个对象。点击图中的公式标注，右侧显示这条公式的简单说明。</p>
-    <p class="hint">本页为简略版：列出定义、陈述与出处，每条关系附证明要点（点开关系卡片下方的“证明要点”）；完整证明见书中相应章节。</p>
-    <h3>证明状态的含义</h3>
-    <div id="legend"></div>
-    <footer>文字与图形采用 CC BY-NC-SA 4.0 许可。</footer>
-  </aside>
-</main>
-<script>
-const DATA = %%DATA%%;
-const PROOF = %%PROOF%%;   // 证明要点：{plain: [...]} 为公开，{salt, iv, iter, ct} 为加密；无则为 null
-let PROOFS = PROOF && PROOF.plain ? PROOF.plain : null, CUR = null;
-try { const c = sessionStorage.getItem('lctProofs'); if (c && PROOF && !PROOFS) PROOFS = JSON.parse(c); } catch (e) {}
-const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-async function unlock(pw) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:b64d(PROOF.salt), iterations:PROOF.iter, hash:'SHA-256'},
-    base, {name:'AES-GCM', length:256}, false, ['decrypt']);
-  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64d(PROOF.iv)}, key, b64d(PROOF.ct));
-  return JSON.parse(new TextDecoder().decode(pt));
-}
-function lockBox() {
-  if (!PROOF || PROOFS) return '';
-  return `<div id="lock">证明要点需密码阅读：<input id="pw" type="password" autocomplete="off"><button id="pwgo">解锁</button> <span class="err" id="pwerr"></span></div>`;
-}
-function bindLock() {
-  const b = document.getElementById('pwgo'); if (!b) return;
-  const go = async () => {
-    const pw = document.getElementById('pw').value; if (!pw) return;
-    try { PROOFS = await unlock(pw); try { sessionStorage.setItem('lctProofs', JSON.stringify(PROOFS)); } catch (e) {}
-          if (CUR) show(CUR); }
-    catch (e) { document.getElementById('pwerr').textContent = '密码不对'; }
-  };
-  b.addEventListener('click', go);
-  document.getElementById('pw').addEventListener('keydown', ev => { if (ev.key === 'Enter') go(); });
-}
-function proofHTML(e, open, bare) {
-  if (!PROOFS || !e) return '';
-  const p = PROOFS[DATA.edges.indexOf(e)]; if (!p) return '';
-  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');   // 公式中的 < > 不可当作 HTML
-  const body = `${p.status ? `<div class="pfst">${esc(p.status)}</div>` : ''}<ol>${p.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
-  if (bare) return `<div class="pf">${body}</div>`;   // 公式标注页：直接列出，不折叠
-  return `<details class="pf"${open ? ' open' : ''}><summary>证明要点</summary>${body}</details>`;
-}
-const BOXES = %%BOXES%%;
-const VB0 = %%VB%%;
-const svg = document.getElementById('map');
-const NS = 'http://www.w3.org/2000/svg';
-const hot = document.createElementNS(NS, 'g');
-svg.appendChild(hot);
-const rects = {};
-for (const [k, b] of Object.entries(BOXES)) {
-  if (!DATA.nodes[k]) continue;
-  const r = document.createElementNS(NS, 'rect');
-  r.setAttribute('x', b[0]); r.setAttribute('y', b[1]);
-  r.setAttribute('width', b[2]); r.setAttribute('height', b[3]);
-  r.setAttribute('rx', 5); r.setAttribute('class', 'hot');
-  const t = document.createElementNS(NS, 'title'); t.textContent = DATA.nodes[k].title.replace(/\$/g, '');
-  r.appendChild(t);
-  r.addEventListener('click', ev => { ev.stopPropagation(); show(k); });
-  hot.appendChild(r); rects[k] = r;
-}
-for (const L of DATA.labels) {
-  const b = L.box, r = document.createElementNS(NS, 'rect');
-  r.setAttribute('x', b[0]); r.setAttribute('y', b[1]);
-  r.setAttribute('width', b[2]); r.setAttribute('height', b[3]);
-  r.setAttribute('rx', 3); r.setAttribute('class', 'hotl');
-  const t = document.createElementNS(NS, 'title'); t.textContent = L.title.replace(/\$/g, '');
-  r.appendChild(t);
-  r.addEventListener('click', ev => { ev.stopPropagation(); showLabel(L, r); });
-  hot.appendChild(r);
-}
-const panel = document.getElementById('panel');
-const legendHTML = Object.entries(DATA['状态']).map(([k, v]) => `<div><span class="badge b-${k}">${v.split('（')[0]}</span> ${v}</div>`).join('');
-document.getElementById('legend').innerHTML = legendHTML;
-function tex(el) { if (window.renderMathInElement) renderMathInElement(el, {delimiters:[{left:'$', right:'$', display:false}], throwOnError:false}); }
-function clearMarks() { document.querySelectorAll('.hot, .hotl').forEach(r => r.classList.remove('sel', 'nb')); }
-function showLabel(L, r) {
-  clearMarks(); r.classList.add('sel'); CUR = null;
-  let h = `<h2>${L.title}</h2><div class="secs">${L.secs.join('，')}<span class="badge b-${L.st}">${DATA['状态'][L.st].split('（')[0]}</span></div>`;
-  h += `<h3>说明</h3><div>${L.expl}</div>`;
-  if (L.e !== undefined && PROOFS) {
-    const e = DATA.edges[L.e];
-    h += `<h3>证明要点（所属关系：${DATA.nodes[e.a].title} — ${DATA.nodes[e.b].title}）</h3>` + proofHTML(e, true, true);
-  }
-  h += `<footer>公式见图中标注。本页为简略版，完整证明见书中相应章节。文字与图形采用 CC BY-NC-SA 4.0 许可。</footer>`;
-  panel.innerHTML = h; tex(panel); panel.scrollTop = 0;
-}
-function show(k) {
-  const n = DATA.nodes[k];
-  clearMarks(); rects[k].classList.add('sel');
-  const rels = DATA.edges.filter(e => e.a === k || e.b === k);
-  CUR = k;
-  let h = `<h2>${n.title}</h2><div class="secs">${n.secs.join('，')}</div>`;
-  h += `<h3>定义</h3><div>${n.def}</div><h3>在全书中的作用</h3><div>${n.role}</div>`;
-  h += `<h3>相关关系（${rels.length}）</h3>`;
-  rels.forEach((e, i) => {
-    const o = e.a === k ? e.b : e.a;
-    const to = o === k ? '自身（延拓或改写）' : DATA.nodes[o].title;
-    h += `<div class="rel" data-o="${o}"><div class="to">${e.a === k ? '→' : '←'} ${to}<span class="badge b-${e.st}">${DATA['状态'][e.st].split('（')[0]}</span></div><div>${e.f}</div><div class="secs">${e.secs.join('，')}</div>${proofHTML(e)}</div>`;
-  });
-  h += lockBox();
-  h += `<footer>本页为简略版，完整证明见书中相应章节。文字与图形采用 CC BY-NC-SA 4.0 许可。</footer>`;
-  panel.innerHTML = h; tex(panel); panel.scrollTop = 0;
-  bindLock();
-  panel.querySelectorAll('details.pf').forEach(d => d.addEventListener('click', ev => ev.stopPropagation()));
-  panel.querySelectorAll('.rel').forEach(d => d.addEventListener('click', () => {
-    Object.values(rects).forEach(r => r.classList.remove('nb'));
-    const o = d.dataset.o; if (o !== k) rects[o].classList.add('nb');
-  }));
-}
-// 缩放与平移
-let vb = VB0.slice();
-function setVB() { svg.setAttribute('viewBox', vb.join(' ')); }
-function zoom(f, cx, cy) {
-  const nw = Math.min(Math.max(vb[2] * f, VB0[2] / 12), VB0[2] * 1.2), nh = nw * VB0[3] / VB0[2];
-  if (cx === undefined) { cx = vb[0] + vb[2] / 2; cy = vb[1] + vb[3] / 2; }
-  vb = [cx - (cx - vb[0]) * nw / vb[2], cy - (cy - vb[1]) * nh / vb[3], nw, nh]; setVB();
-}
-function toSVG(ev) { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
-const wrap = document.getElementById('wrap');
-wrap.addEventListener('wheel', ev => { ev.preventDefault(); const p = toSVG(ev); zoom(ev.deltaY > 0 ? 1.15 : 1 / 1.15, p.x, p.y); }, {passive:false});
-let drag = null;
-wrap.addEventListener('pointerdown', ev => { if (ev.target.closest('#tools')) return; drag = {x:ev.clientX, y:ev.clientY, vb:vb.slice()}; wrap.classList.add('drag'); });
-window.addEventListener('pointermove', ev => {
-  if (!drag) return;
-  const s = vb[2] / svg.getBoundingClientRect().width;
-  vb[0] = drag.vb[0] - (ev.clientX - drag.x) * s; vb[1] = drag.vb[1] - (ev.clientY - drag.y) * s; setVB();
-});
-window.addEventListener('pointerup', () => { drag = null; wrap.classList.remove('drag'); });
-document.getElementById('zin').onclick = () => zoom(1 / 1.4);
-document.getElementById('zout').onclick = () => zoom(1.4);
-document.getElementById('zreset').onclick = () => { vb = VB0.slice(); setVB(); };
-window.addEventListener('load', () => tex(panel));
-</script>
-</body>
-</html>
-'''
+TEMPLATE = (HERE / '网页模板.html').read_text(encoding='utf-8')
 
 if __name__ == '__main__':
     main()
