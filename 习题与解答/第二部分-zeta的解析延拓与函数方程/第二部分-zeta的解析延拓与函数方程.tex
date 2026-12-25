@@ -126,7 +126,7 @@
   \item 2026 年 10 月 23 日：依据早期审查意见改正了习题 7.1 的题设与 8.2 的论证，补充了 7.4、8.1、9.1、9.5 等题的关键理由，统一 Euler 常数记号为 $\gamma_E$，并新增习题 9.7（Riemann 第二法）。
   \item 2026 年 11 月 13 日：完成第 7–9 章全部 14 题的首轮逐题复核与数值重算，同步最新书稿编号，改引 7.2 的 Gauss 极限定理，修正 9.7(b) 的数值与推导路线，补强 9.4(a) 等题的条件与表述细节。
   \item 2026 年 12 月 21 日：增补 10 题及 6 幅习题图，细化解答，更新书内引用与复算材料。
-  \item 2026 年 12 月 24 日：补充解答与学习笔记的“对读”指引，统一引号，更新书内编号。
+  \item 2026 年 12 月 24 日：补充解答与学习笔记的“配合阅读”指引，统一引号，更新书内编号。
 \end{itemize}
 
 发现错误或表述不清，请在配套仓库的 Issues 中注明题号与具体位置。
@@ -475,7 +475,7 @@ $\Gamma(-\tfrac32)=\Gamma(-\tfrac12)/(-\tfrac32)=\tfrac43\sqrt\pi\approx2.36327$
 \exerciseplot{7.1}{\includegraphics[width=.91\linewidth]{插图/fig-7-1.pdf}}{实轴上的 $\Gamma$ 函数。虚线表示单极点，各分支在极点处断开。纵轴仅显示 $[-6,6]$ 内的值。注意负半轴上靠近横轴的分支也不穿过横轴。}
 
 \Sol{7.2}{Legendre 倍元公式}
-{\small\noindent\textbf{对读}\quad 学习笔记第 03 篇用 Beta 积分和对数导数的配对给出另外两种证法。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 03 篇用 Beta 积分和对数导数的配对给出另外两种证法。\par}
 记 $P_n(z)=z(z+1)\cdots(z+n)$。由于 $(s+k)(s+k+\tfrac12)=\tfrac14(2s+2k)(2s+2k+1)$，
 \[
   P_n(s)\,P_n\bigl(s+\tfrac12\bigr)=2^{-2n-2}\prod_{k=0}^{2n+1}(2s+k)=2^{-2n-2}P_{2n+1}(2s).
@@ -642,7 +642,7 @@ $m=0$ 时分母为空积，所得留数为 $1$。最后取 $N=3$，有
 \subsection*{第 8 章}
 
 \Sol{8.1}{收敛边界之外的部分和}
-{\small\noindent\textbf{对读}\quad 学习笔记第 04 篇末节找出边界线 $\Re s=1$（$s\ne1$）上部分和的全部聚点。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 04 篇末节找出边界线 $\Re s=1$（$s\ne1$）上部分和的全部聚点。\par}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~8.1 对应单元。
 
 (a) 有限 Abel 求和（$A(x)=\lfloor x\rfloor$，$A(N)=N$）：
@@ -729,7 +729,7 @@ $10000$ & $7.071$ & $0.0050$\\
 \end{tikzpicture}}{单位根逐级加密。箭头以 $\omega=i$ 为例表示 $r\omega$ 趋向圆周。每幅图只有有限个点，稠密性来自角间距 $2\pi/2^k$ 可任意小。}
 
 \Sol{8.4}{几何级数能否在单位圆外表示同一个函数？}
-{\small\noindent\textbf{对读}\quad 学习笔记第 11 篇把同样的区分用于 $1+2+3+\cdots$ 与 $\zeta(-1)$。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 11 篇把同样的区分用于 $1+2+3+\cdots$ 与 $\zeta(-1)$。\par}
 \stepx{1. 先求有限和。}
 设 $S_N=1+z+\cdots+z^N$，则 $(1-z)S_N=1-z^{N+1}$。当 $|z|<1$ 时，$z^{N+1}\to0$，故 $f(z)=1/(1-z)$。当 $|z|\ge1$ 时，通项 $z^n$ 不趋于零，级数发散。这一判断也包括 $z=1$。
 
@@ -814,7 +814,7 @@ $1000$ & $0.58909$ & $0.604895$\\
 分子为正，分母为负，结果的符号也与习题 9.11 一致。
 
 \Sol{9.2}{负整数处的值}
-{\small\noindent\textbf{对读}\quad 学习笔记第 11 篇第 1 节列表对照通常求和、解析延拓与光滑截断三种计算。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 11 篇第 1 节列表对照通常求和、解析延拓与光滑截断三种计算。\par}
 由 $\zeta(s)=2^s\pi^{s-1}\sin(\pi s/2)\Gamma(1-s)\zeta(1-s)$（在 $s=-m$，$m\ge1$ 处，因 $1-s\ge2$，右端各因子均解析有限，可直接代入计算）：
 \[
   \zeta(-1)=2^{-1}\pi^{-2}\cdot\sin(-\tfrac\pi2)\cdot\Gamma(2)\cdot\zeta(2)=\frac1{2\pi^2}\cdot(-1)\cdot1\cdot\frac{\pi^2}6=-\frac1{12},
@@ -841,7 +841,7 @@ $m=0$ 时为 $2\pi i\cdot(-1)\cdot(-\tfrac12)=\pi i$，与正文的 $I(0)$ 一�
 (c) $\zeta(0)=B_1=-\tfrac12$；$\zeta(-1)=-B_2/2=-\tfrac1{12}$；$\zeta(-3)=-B_4/4=\tfrac1{120}$，与习题 9.2 一致。$m=2n\ge2$ 时 $B_{2n+1}=0$（因为 $\frac z{e^z-1}+\frac z2$ 是偶函数，大于 $1$ 的奇数下标 Bernoulli 数都为零），故 $\zeta(-2n)=0$。
 
 \Sol{9.4}{为什么是 3--4--1}
-{\small\noindent\textbf{对读}\quad 学习笔记第 20 篇从一般的余弦多项式出发，讨论怎样选取最优系数。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 20 篇从一般的余弦多项式出发，讨论怎样选取最优系数。\par}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~9.4 对应单元。
 
 (a) 由 $\log|\zeta(\sigma+it)|=\sum\frac{\Lambda(n)}{n^\sigma\log n}\cos(t\log n)$ 与 $1+\cos\theta\ge0$，得 $\zeta(\sigma)|\zeta(\sigma+it)|\ge1$（$\sigma>1$）。若 $1+it$ 是 $m$ 阶零点（$m\ge1$），左端 $\asymp(\sigma-1)^{-1}(\sigma-1)^m=(\sigma-1)^{m-1}$。$m=1$ 时左端趋于 $|\zeta'(1+it)|$，该不等式只迫使 $|\zeta'(1+it)|\ge1$，在没有额外估计时不能排除单零点；只有 $m\ge2$ 才使左端趋于 $0$ 而矛盾。所以这一不等式只能排除重零点，排除不了单零点。
@@ -891,7 +891,7 @@ $1=\chi(s)\chi(\bar s)=|\chi(s)|^2$。这比习题 7.3 的渐近结论更强：�
 其中第二个等号用了 $\zeta(\tfrac12-it)=\chi(\tfrac12-it)\zeta(\tfrac12+it)$ 与 $\chi(\tfrac12-it)=\overline{\chi(\tfrac12+it)}$。所以 $Z(t)$ 取实值且 $|Z(t)|=|\zeta(\tfrac12+it)|$，这就是 Hardy $Z$ 函数的构造。以上推导始终使用乘法形式 $\zeta(s)=\chi(s)\zeta(1-s)$，没有写成商 $\zeta(s)/\zeta(\bar s)$，所以在 $\zeta$ 的零点处同样成立（那里商是 $0/0$，无定义）。
 
 \Sol{9.6}{$\zeta'(0)=-\tfrac12\log(2\pi)$}
-{\small\noindent\textbf{对读}\quad 学习笔记第 18 篇第 4 节用 $\zeta'(0)$ 的值得出显式公式中的 $-\log(2\pi)$。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 18 篇第 4 节用 $\zeta'(0)$ 的值得出显式公式中的 $-\log(2\pi)$。\par}
 先确定展开的阶数。$\zeta(1-s)$ 的首项是 $-1/s$，所以要求乘积的一次项，就得把 $\chi(s)$ 展开到二次项。反过来，$\chi(s)$ 在 $0$ 处有单零点，因此 $\zeta(1-s)$ 只须保留极点项与常数项。
 
 在 $s=0$ 附近展开 $\chi(s)=2^s\pi^{s-1}\sin(\pi s/2)\Gamma(1-s)$ 的各因子：

@@ -149,7 +149,7 @@ theorem riemannHypothesis_iff_book : RiemannHypothesis ↔ RHBook := by
     obtain ⟨h0, h1⟩ := mem_criticalStrip hz hnt
     exact h s hz h0 h1
 
--- 对读第 22.8.1 节。先看结论中的 ↔，再查证明的公理依赖。
+-- 参看第 22.8.1 节。先看结论中的 ↔，再查证明的公理依赖。
 -- 若要由此得到 RHBook，还需给出 RiemannHypothesis 的证明。
 #check riemannHypothesis_iff_book
 #print axioms riemannHypothesis_iff_book

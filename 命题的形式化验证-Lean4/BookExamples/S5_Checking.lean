@@ -55,7 +55,7 @@ namespace BookExamples.Checking
 theorem vacuous (s : ℂ) (h1 : 1 < s.re) (h2 : riemannZeta s = 0) : s.re = 1 / 2 :=
   absurd h2 (riemannZeta_ne_zero_of_one_le_re h1.le)
 
--- 对读第 22.8.1 节。第一行显示两个前提，第二行的公理列表里却没有它们。
+-- 参看第 22.8.1 节。第一行显示两个前提，第二行的公理列表里却没有它们。
 -- 与例题 8 的等价定理比较，公理相同，陈述的意义却截然不同。
 #check vacuous
 #print axioms vacuous

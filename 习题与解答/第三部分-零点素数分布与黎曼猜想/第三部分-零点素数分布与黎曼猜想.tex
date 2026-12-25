@@ -114,7 +114,7 @@
   \item \textbf{主选与可选。}
     星级表示完成难度，不等于题目的作用。初读时建议以理解正文主线的子问为主；以下为可选延伸：习题 10.2，10.3 与 10.5(b) 的尾部修正，10.4 的 Stirling 乘子估计，11.2、11.5 的完整推导，11.6，12.3(c)，14.4，14.7(d)，14.8，15.2，15.4，15.8。
   \item \textbf{第 16 章。}
-    第~\bref{ch:spectrum_map}~章不引入新定理，相应四题练习追溯证明依据、辨析推理方向和对读第~\bref{ch:contemporary_research}~章。
+    第~\bref{ch:spectrum_map}~章不引入新定理，相应四题练习追溯证明依据、辨析推理方向和对照第~\bref{ch:contemporary_research}~章。
 \end{itemize}
 \newpage
 \section*{自学路线}
@@ -133,7 +133,7 @@
 \bottomrule
 \end{tabular}
 \end{center}
-\noindent\textbf{显式公式专题。}先做 \go{14.1}，再按 \go{13.4}、\go{14.7}、\go{14.8}、\go{14.6} 的顺序推导。最后用 \go{15.6}、\go{15.7} 和 \go{16.4} 对读第~\bref{ch:contemporary_research}~章。
+\noindent\textbf{显式公式专题。}先做 \go{14.1}，再按 \go{13.4}、\go{14.7}、\go{14.8}、\go{14.6} 的顺序推导。最后用 \go{15.6}、\go{15.7} 和 \go{16.4} 对照阅读第~\bref{ch:contemporary_research}~章。
 
 \tableofcontents
 
@@ -665,7 +665,7 @@ $W(y)=\log y+B+O(y^{-1/2}\log^2y)$。若只用 $E(t)=o(t)$，上述绝对值估�
 \item 计算一个零点在加权后留下的幂次。
 \item 证明适当选取权重或区间后，整个算术和仍须出现可检测的异常。
 \end{enumerate}
-对读第~\bref{sec:inert-route}、\bref{sec:digit-route}~节。两条路线各怎样处理抵消？若只检查了习题 15.7(c)，离核验完整证明还有多远？
+对照第~\bref{sec:inert-route}、\bref{sec:digit-route}~节。两条路线各怎样处理抵消？若只检查了习题 15.7(c)，离核验完整证明还有多远？
 \toHint{16.4}
 
 % ============================================================
@@ -830,7 +830,7 @@ $1000$ & $0.0223761$ & $0.0230960$ & $0.0230957$ \\
 部分和收敛很慢（误差 $\asymp\log T/T$），而用 $N(T)$ 的主项修正尾部后，$N=1000$ 时与 $-b_0$ 的绝对差约 $2.9\times10^{-7}$，相对差约 $1.3\times10^{-5}$。尾部修正是基于零点计数主项的近似，不是严格的误差界。
 
 \Sol{10.4}{$\Xi$ 与 Hardy 的 $Z$ 函数}
-{\small\noindent\textbf{对读}\quad 学习笔记第 22 篇第 4 节说明怎样由 $Z$ 的变号得到临界线上的零点。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 22 篇第 4 节说明怎样由 $Z$ 的变号得到临界线上的零点。\par}
 (a) $s=\frac12+it$ 时 $s(s-1)=-(t^2+\frac14)$，$\pi^{-s/2}\Gamma(\frac s2)=\pi^{-1/4}\cdot\pi^{-it/2}\Gamma(\frac14+\frac{it}2)=\pi^{-1/4}|\Gamma(\frac14+\frac{it}2)|e^{i\vartheta(t)}$，代入定义得所述等式。
 左端实，右端前因子为非零实数，故 $Z(t)$ 为实数；两者零点相同，且对一切实数 $t$ 前因子 $-A(t)$ 严格为负，故在公共非零点处符号相反。
 
@@ -1127,7 +1127,7 @@ print(ei(w), li(mp.mpf(100)**rho))
 \clearpage\subsection*{第 14 章}
 
 \Sol{14.1}{从留数到对称截断}
-{\small\noindent\textbf{对读}\quad 学习笔记第 18 篇第 4 节在图中标出各极点，并逐项核对贡献的符号。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 18 篇第 4 节在图中标出各极点，并逐项核对贡献的符号。\par}
 (a) $s=1$：$-\zeta'/\zeta$ 的主部为 $\frac1{s-1}$，留数 $x$。
 $s=\rho$：主部 $-\frac m{s-\rho}$，留数 $-m\frac{x^\rho}\rho$（计重数后写成 $-\sum_\rho x^\rho/\rho$）。
 $s=0$：$\zeta(0)=-\frac12\neq0$，故 $-\zeta'/\zeta$ 在 $0$ 处全纯，极点只来自 $\frac1s$，是单极点，留数 $-\frac{\zeta'(0)}{\zeta(0)}=-\log(2\pi)$（注记~\bref{rem:zeta-logderiv-zero}）。
@@ -1158,7 +1158,7 @@ $s=-2n$：主部 $-\frac1{s+2n}$，留数 $-\frac{x^{-2n}}{-2n}=\frac{x^{-2n}}{2
 \exfig{14.2}{在素数 $19$ 处取左右极限的平均值。橙线是前 $100$ 对零点给出的连续近似。}
 
 \Sol{14.3}{零点和的条件收敛}
-{\small\noindent\textbf{对读}\quad 学习笔记第 08 篇图 1 比较积分前后零点项的模之和，第 07 篇第 5 节用前三个零点的频率检验不等距振荡的相消。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 08 篇图 1 比较积分前后零点项的模之和，第 07 篇第 5 节用前三个零点的频率检验不等距振荡的相消。\par}
 (a) $x>1$、$\beta>0$ 时 $|x^\rho/\rho|=x^\beta/|\rho|\ge1/|\rho|$，而 $\sum_\rho1/|\rho|=\infty$（注记~\bref{rem:sum-one-over-rho} 或习题 10.2(b)），故不绝对收敛。
 
 (b) 由式~(\bref{eq:zero-pair-cosine})，一对 $\rho,\bar\rho$ 之和为实数；单个 $x^\rho/\rho$ 一般不是实数；按共轭配对可保证每个部分和为实数。
@@ -1167,7 +1167,7 @@ $s=-2n$：主部 $-\frac1{s+2n}$，留数 $-\frac{x^{-2n}}{-2n}=\frac{x^{-2n}}{2
 (c) 习题 14.4 中的项为 $\frac{x^{\rho+1}}{\rho(\rho+1)}$，模不超过 $x^2/|\rho|^2$，而 $\sum|\rho|^{-2}<\infty$，绝对收敛，求和次序无关。代价是零点项多了一个分母因子 $\rho+1$，$\psi_1$ 比 $\psi$ 光滑一阶；在 $\psi$ 的非跳跃点仍可由 $\psi_1'=\psi$ 恢复 $\psi$，积分并没有不可逆地丢失算术信息。
 
 \Sol{14.4}{$\psi_1$ 的显式公式}
-{\small\noindent\textbf{对读}\quad 学习笔记第 08 篇末节用左右差商恢复 RH 下的平方根尺度误差界。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 08 篇末节用左右差商恢复 RH 下的平方根尺度误差界。\par}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~14.4 对应单元。
 
 (a) 被积函数 $H(s)=-\frac{\zeta'}{\zeta}(s)\frac{x^{s+1}}{s(s+1)}$ 的留数：
@@ -1292,7 +1292,7 @@ $-\tfrac12\log(1-t^{-2})$ & $-1/[t(t^2-1)]$ & $h(x)-h(a)$\\
 
 \clearpage
 \Sol{14.8}{带权积分怎样确定常数}
-{\small\noindent\textbf{对读}\quad 学习笔记第 31 篇第 3 节比较主项取 $\li$ 与 $\Li$ 时常数怎样改变。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 31 篇第 3 节比较主项取 $\li$ 与 $\Li$ 时常数怎样改变。\par}
 (a) 对非负台阶用 Tonelli 定理，端点的半权不影响普通积分。Euler 乘积给出
 \[
  \int_0^\infty e^{-su}J_0(e^u)\dd u
@@ -1412,7 +1412,7 @@ $2\sup_{u>0}ue^{-(s-1)u}+\int_0^\infty(1+su)e^{-(s-1)u}\dd u$。
 第二项与 $y$ 无关。第一项的模为 $y^{-0.4}/|\rho(1-\rho)|$，相对于平方根衰减多出 $y^{0.1}$。这是一项衰减得偏慢的信号。由有限和换序不能直接推出无穷级数换序，尤其习题 14.7 的紧区间估计要求下端点大于 $1$。这里也没有排除其他零点的抵消。
 
 \Sol{15.8}{零点自由区怎样变成误差项}
-{\small\noindent\textbf{对读}\quad 学习笔记第 20 篇讨论怎样由余弦多项式得到零点自由区，第 23 篇第 5 节估计零点和与截断余项，第 28 篇比较 RH 下取 $T=x$ 与 $T=\sqrt{x}$ 的两种估计。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 20 篇讨论怎样由余弦多项式得到零点自由区，第 23 篇第 5 节估计零点和与截断余项，第 28 篇比较 RH 下取 $T=x$ 与 $T=\sqrt{x}$ 的两种估计。\par}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~15.8 对应单元。
 
 (a) 在截断显式公式中，$|\psi(x)-\psi_0(x)|\le\frac12u$，常数项与平凡零点项有界，余项由 $\log(xT)\le2u$ 得 $R(x,T)\ll xu^2/T+u$。若 $|\gamma|<T$，由 $(*)$ 及其右端随 $|\gamma|$ 单调不减，

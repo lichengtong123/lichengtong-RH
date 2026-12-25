@@ -122,7 +122,7 @@
   \item 2026 年 11 月 13 日：完成第 1–6 章全部 26 题的逐题复核与数值重算，同步最新书稿编号，修正了 1.1–1.3、2.1、2.4、2.5、3.4、4.3、4.5、5.1、6.2–6.4 及提示编排顺序中的细节与严谨性问题。
   \item 2026 年 12 月 20 日：增补习题 3.5、4.6、5.5、5.6、6.5、6.6，修订大数相消、移线极限与截断误差等解答，更新书内编号。解答新增六幅插图，图号与习题号一致。
   \item 2026 年 12 月 23 日：新增习题 4.7，由 Gauss 函数和 Poisson 求和推出 $\vartheta$ 的模反演，配习题图 4.7；增加自学路线，同步书内编号。
-  \item 2026 年 12 月 24 日：统一 Euler 常数记号为 $\gamma_E$，补充解答与学习笔记的“对读”指引。
+  \item 2026 年 12 月 24 日：统一 Euler 常数记号为 $\gamma_E$，补充解答与学习笔记的“配合阅读”指引。
 \end{itemize}
 
 发现错误或表述不清，请在配套仓库的 Issues 中注明题号与具体位置。
@@ -678,7 +678,7 @@ $10^{18}$ & $\approx-3.53\times10^{13}$ & $\approx-2.19\times10^{7}$\\
 
 \Needspace{7\baselineskip}
 \Sol{1.2}{渐近展开的最优截断}
-{\small\noindent\textbf{对读}\quad 学习笔记第 28 篇用末项指标 $K$，本题用项数 $n=K+1$，两图的横坐标相差 $1$。第 05 篇末节比较以 $\li$ 与 $\Li$ 为目标时的最佳截断。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 28 篇用末项指标 $K$，本题用项数 $n=K+1$，两图的横坐标相差 $1$。第 05 篇末节比较以 $\li$ 与 $\Li$ 为目标时的最佳截断。\par}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~1.2 对应单元。
 
 (a) $t_{k+1}/t_k=k/\log x$。故 $k<\log x$ 时项严格递减（$t_{k+1}<t_k$），$k>\log x$ 时项严格递增（$t_{k+1}>t_k$）；若 $\log x$ 不是整数，最小项唯一，位于 $k=\lceil\log x\rceil$ 处；若 $\log x=m$ 为整数，则第 $m$ 项与第 $m+1$ 项并列最小。
@@ -841,7 +841,7 @@ $x=30$ 时，逐项相加确得 $1$（例如前几项为 $M(30)+M(15)+M(10)+M(7)
 \subsection*{第 3 章}
 
 \Sol{3.1}{后文常用的几个留数}
-{\small\noindent\textbf{对读}\quad 学习笔记第 18 篇第 1 节用绕原点的圆周积分说明留数从何而来，第 4 节把留数用于显式公式。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 18 篇第 1 节用绕原点的圆周积分说明留数从何而来，第 4 节把留数用于显式公式。\par}
 (a) 两处均为单极点。$\Res_{s=0}=\lim_{s\to0}x^s/(s+1)=1$；$\Res_{s=-1}=\lim_{s\to-1}x^s/s=-1/x$。
 
 (b) $x^s/s^2=\bigl(1+s\log x+\tfrac12s^2\log^2x+\cdots\bigr)/s^2$，$s^{-1}$ 的系数为 $\log x$。
@@ -956,7 +956,7 @@ $\frac1{2\pi i}\oint f'/f\dd z=N_{\mathrm z}-N_{\mathrm p}$，其中 $N_{\mathrm
 \subsection*{第 4 章}
 
 \Sol{4.1}{Cesàro 型 Perron 核}
-{\small\noindent\textbf{对读}\quad 学习笔记第 01 篇由乘法卷积得到同一权重，第 02 篇推导一般平滑核，第 08 篇将一次平滑用于计数素数幂。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 01 篇由乘法卷积得到同一权重，第 02 篇推导一般平滑核，第 08 篇将一次平滑用于计数素数幂。\par}
 (a) 竖线 $s=c+it$ 上，$|s|\ge c$，$|s+1|\ge c+1$，又 $|s|\ge|t|$，$|s+1|\ge|t|$，故
 \[
   \Bigl|\frac{y^s}{s(s+1)}\Bigr|\le y^c\min\Bigl(\frac1{c(c+1)},\,\frac1{t^2}\Bigr).
@@ -982,7 +982,7 @@ $0<y\le1$ 时向右闭合，右边取 $\Re s=U$。内部无极点；$y<1$ 时估
 普通阶跃核与本题连续核的比较见习题图~\hyperlink{plot:4.6}{4.6}(b)。
 
 \Sol{4.2}{由 Mellin 联系延拓 $\zeta$}
-{\small\noindent\textbf{对读}\quad 学习笔记第 04 篇从有限上限的恒等式推出同一积分表示，并逐个单位区间算出常数 $\gamma_E$。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 04 篇从有限上限的恒等式推出同一积分表示，并逐个单位区间算出常数 $\gamma_E$。\par}
 (a) 取 $a_n=1$，$\sigma_a=1$，$A(x)=\lfloor x\rfloor=x-\{x\}$。对 $\Re s>1$，
 \[
   \zeta(s)=s\int_1^\infty\lfloor x\rfloor x^{-s-1}\dd x=s\int_1^\infty x^{-s}\dd x-s\int_1^\infty\{x\}x^{-s-1}\dd x=\frac{s}{s-1}-s\int_1^\infty\{x\}x^{-s-1}\dd x .
@@ -1034,7 +1034,7 @@ $\int_0^\infty\sum_ne^{-nx}x^{\sigma-1}\dd x=\sum_nn^{-\sigma}G(\sigma)$，在 $
 (c) 幂乘性质（$c=1$）给出 $\mathcal M[xe^{-x}](s)=G(s+1)$（$\Re s>-1$）。另一方面，分部积分：$\int_0^\infty e^{-x}x^{s}\dd x=\bigl[-e^{-x}x^s\bigr]_0^\infty+s\int_0^\infty e^{-x}x^{s-1}\dd x=sG(s)$（$\Re s>0$ 时边界项为零）。故 $G(s+1)=sG(s)$；这里的 $G$ 就是第~\bref{ch:gamma_function}~章的 $\Gamma$。
 
 \Sol{4.6}{Perron 核与跳跃点的半权}
-{\small\noindent\textbf{对读}\quad 学习笔记第 25 篇由对称截断解释素数点的半权。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 25 篇由对称截断解释素数点的半权。\par}
 \emph{在线复算：}\href{https://colab.research.google.com/github/lichengtong123/lichengtong-RH/blob/main/\%E4\%B9\%A0\%E9\%A2\%98\%E4\%B8\%8E\%E8\%A7\%A3\%E7\%AD\%94/\%E4\%B9\%A0\%E9\%A2\%98\%E6\%95\%B0\%E5\%80\%BC\%E5\%A4\%8D\%E7\%AE\%97.ipynb}{《习题数值复算》Notebook}，见习题~4.6 图示，可调节 $T$ 与 $c$。
 
 (a) 若 $y>1$，用直线 $\Re s=-U$（$U>0$）向左闭合，正向围道内只有 $s=0$，留数为 $1$。计入因子 $1/(2\pi i)$ 后，左边积分的模至多为 $Ty^{-U}/(\pi U)$，每条水平边的贡献至多为
@@ -1162,7 +1162,7 @@ $(1-\chi(p)p^{-s})^{-1}=\sum_{k\ge0}\chi(p)^kp^{-ks}=\sum_{k\ge0}\chi(p^k)p^{-ks
 (b) $L(s,\chi_4)=1-3^{-s}+5^{-s}-7^{-s}+9^{-s}-11^{-s}+\cdots$。Euler 乘积中 $p=2$ 的因子为 $1$，其余为 $(1+3^{-s})^{-1}(1-5^{-s})^{-1}(1+7^{-s})^{-1}(1+11^{-s})^{-1}(1-13^{-s})^{-1}\cdots$（$p\equiv1\pmod4$ 时取减号，$p\equiv3\pmod4$ 时取加号）。在 $s=1$ 处级数条件收敛于 $\pi/4$（Leibniz 级数），但这已超出绝对收敛半平面，需要另外论证。
 
 \Sol{5.5}{从 Euler 乘积到 $\log\zeta(s)$}
-{\small\noindent\textbf{对读}\quad 学习笔记第 09 篇第 3 节用 Möbius 权重从各个 $\log\zeta(ks)$ 中取回素数和 $\sum_p p^{-s}$。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 09 篇第 3 节用 Möbius 权重从各个 $\log\zeta(ks)$ 中取回素数和 $\sum_p p^{-s}$。\par}
 (a) 对 $|z|<1$，令 $h(z)=\sum_{k\ge1}z^k/k$，则 $e^{h(z)}=(1-z)^{-1}$。因此 $\sum_{p\le P}h(p^{-s})$ 的指数恰为有限 Euler 乘积。在 $\sigma\ge1+\delta$（$\delta>0$）上，
 \[
  \sum_p\sum_{k\ge1}\frac{|p^{-ks}|}{k}
@@ -1178,7 +1178,7 @@ $(1-\chi(p)p^{-s})^{-1}=\sum_{k\ge0}\chi(p)^kp^{-ks}=\sum_{k\ge0}\chi(p^k)p^{-ks
 \]
 
 \Sol{5.6}{Möbius 函数与 $1/\zeta(s)$}
-{\small\noindent\textbf{对读}\quad 学习笔记第 27 篇用 $\mu$ 改写平方自由整数的计数，主项系数正是 $1/\zeta(2)$。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 27 篇用 $\mu$ 改写平方自由整数的计数，主项系数正是 $1/\zeta(2)$。\par}
 记 $\sigma=\Re s$。由 $\sum_{m,n\ge1}|\mu(n)|(mn)^{-\sigma}\le\zeta(\sigma)^2<\infty$，可以重排。利用引理~\bref{lem:musum}，
 \[
  \zeta(s)\sum_{n\ge1}\frac{\mu(n)}{n^s}
@@ -1192,7 +1192,7 @@ $(1-\chi(p)p^{-s})^{-1}=\sum_{k\ge0}\chi(p)^kp^{-ks}=\sum_{k\ge0}\chi(p^k)p^{-ks
 \subsection*{第 6 章}
 
 \Sol{6.1}{跳跃点处的左右平均}
-{\small\noindent\textbf{对读}\quad 学习笔记第 25 篇比较单侧极限与跳点取值，并给出连续逼近的误差下界。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 25 篇比较单侧极限与跳点取值，并给出连续逼近的误差下界。\par}
 (a) $\psi(8)=3\log2+\log3+\log5+\log7$，$8=2^3$ 处跳跃 $\log2$，故 $\psi_0(8)=\psi(8)-\tfrac12\log2$。$\sqrt8\approx2.83$ 不是跳跃点，$\psi_0(\sqrt8)=\log2$。$8^{1/3}=2$ 是跳跃点，$\psi_0(2)=\tfrac12\log2$。于是
 \[
   \psi_0(8)-\psi_0(\sqrt8)-\psi_0(2)=\psi(8)-2\log2=\log2+\log3+\log5+\log7=\theta(8)=\theta_0(8),
@@ -1213,7 +1213,7 @@ $(1-\chi(p)p^{-s})^{-1}=\sum_{k\ge0}\chi(p)^kp^{-ks}=\sum_{k\ge0}\chi(p^k)p^{-ks
 同样的跳跃抵消现象也出现在由 $J_0$ 恢复 $\pi_0$ 的过程中，见习题图~\hyperlink{plot:6.6}{6.6}。
 
 \Sol{6.2}{只收集留数为什么不够}
-{\small\noindent\textbf{对读}\quad 学习笔记第 18 篇第 4 节逐项核对 $\psi_0$ 显式公式中的极点贡献，可与本题的 $\zeta(s)x^s/s$ 比较。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 18 篇第 4 节逐项核对 $\psi_0$ 显式公式中的极点贡献，可与本题的 $\zeta(s)x^s/s$ 比较。\par}
 (a) $s=1$：$\Res=x\cdot\Res_{s=1}\zeta=x$。$s=0$：$\Res=\zeta(0)x^0=-\tfrac12$。和为 $x-\tfrac12$。
 
 (b) 非整数 $x$ 处 $\lfloor x\rfloor_0-(x-\tfrac12)=\tfrac12-\{x\}$，在 $(-\tfrac12,\tfrac12)$ 内来回摆动，不随 $x$ 增大而变小；整数 $x$ 处差为 $0$。
@@ -1302,7 +1302,7 @@ print(error(1,25), error(10,25) + error(11,25))
 $-\tfrac12\log2$、$-\tfrac16$、$0$ 和 $-\tfrac12$。特别地，虽然 $8$ 是整数，$M$ 在这里却没有跳跃。
 
 \Sol{6.6}{从 $J_0(x)$ 到 $\pi_0(x)$ 的积分表示}
-{\small\noindent\textbf{对读}\quad 学习笔记第 25 篇用 4、8、9 演示高次素数幂处的半权怎样抵消。\par}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 25 篇用 4、8、9 演示高次素数幂处的半权怎样抵消。\par}
 (a) 在 $\Re s>1$ 内，将每个 Euler 因子的对数展开，按习题 5.5 的绝对收敛估计可重排为
 \[
  \log\zeta(s)=\sum_p\sum_{j\ge1}\frac{(p^j)^{-s}}{j}
