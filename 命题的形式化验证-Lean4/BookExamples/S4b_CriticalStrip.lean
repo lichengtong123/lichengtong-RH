@@ -116,14 +116,14 @@ theorem mem_criticalStrip {s : ℂ} (hz : riemannZeta s = 0)
     (hnt : ¬∃ n : ℕ, s = -2 * (n + 1)) : 0 < s.re ∧ s.re < 1 := by
   -- 目标是“0 < Re s 且 Re s < 1”，`constructor` 拆成两个目标。
   constructor
-  · -- 反证：假设 ¬(0 < Re s)，`push_neg` 化为 Re s ≤ 0。
+  · -- 反证：假设 ¬(0 < Re s)，`push Not` 化为 Re s ≤ 0。
     -- 由第一步，s 是平凡零点，与条件 hnt（s 不是平凡零点）矛盾。
     by_contra h
-    push_neg at h
+    push Not at h
     exact hnt (trivial_of_re_nonpos hz h)
   · -- 反证：假设 ¬(Re s < 1)，即 1 ≤ Re s。此时 ζ(s) ≠ 0，与 hz 矛盾。
     by_contra h
-    push_neg at h
+    push Not at h
     exact riemannZeta_ne_zero_of_one_le_re h hz
 
 /-- 推论：mathlib 的黎曼猜想陈述与书中的陈述等价。 -/

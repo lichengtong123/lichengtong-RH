@@ -11,7 +11,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 ## 本阶段的做法：部分显式引用
 
-关键的组合估计“素数连乘积 n# = ∏_{p≤n} p ≤ 4ⁿ”直接引用 mathlib 的 `primorial_le_4_pow`；
+关键的组合估计“素数连乘积 n# = ∏_{p≤n} p ≤ 4ⁿ”直接引用 mathlib 的 `primorial_le_four_pow`；
 其余分析步骤自己写：
 1. 按书中定义写出 θ(n)，证明它等于 log(n#)——把对数之和变成乘积的对数；
 2. 由 log 的单调性与 log(4ⁿ) = n log 4 得到上界。
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 显式引用的 mathlib 定理：
 | 定理名 | 数学内容 |
 |---|---|
-| `primorial_le_4_pow` | n# ≤ 4ⁿ |
+| `primorial_le_four_pow` | n# ≤ 4ⁿ |
 | `primorial_pos` | n# > 0 |
 | `Nat.cast_prod` | 自然数乘积转为实数乘积 |
 | `Real.log_prod` | 非零数乘积的对数等于对数之和 |
@@ -57,7 +57,7 @@ theorem theta_eq_log_primorial (n : ℕ) : theta n = Real.log (primorial n) := b
 /-- 第二步：θ(n) ≤ n log 4。 -/
 theorem theta_le (n : ℕ) : theta n ≤ n * Real.log 4 := by
   -- 把 mathlib 的自然数不等式 n# ≤ 4ⁿ 转成实数不等式，记作 h。
-  have h : ((primorial n : ℕ) : ℝ) ≤ (4 : ℝ) ^ n := by exact_mod_cast primorial_le_4_pow n
+  have h : ((primorial n : ℕ) : ℝ) ≤ (4 : ℝ) ^ n := by exact_mod_cast primorial_le_four_pow n
   -- 取对数需要 n# > 0，同样由自然数的结论转成实数，记作 hpos。
   have hpos : (0 : ℝ) < primorial n := by exact_mod_cast primorial_pos n
   -- 用第一步把 θ(n) 换成 log(n#)。目标变为 log(n#) ≤ n log 4。

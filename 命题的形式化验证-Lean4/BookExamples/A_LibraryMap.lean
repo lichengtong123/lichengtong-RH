@@ -1,4 +1,4 @@
-import Mathlib.NumberTheory.VonMangoldt
+import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 import Mathlib.NumberTheory.AbelSummation
 import Mathlib.NumberTheory.EulerProduct.DirichletLSeries
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
@@ -27,7 +27,7 @@ Lean 检查这条定理的结论与 `:` 后写出的陈述是否一致；一致�
 -/
 
 open ArithmeticFunction Finset MeasureTheory
-open scoped ArithmeticFunction
+open scoped ArithmeticFunction ArithmeticFunction.Moebius ArithmeticFunction.zeta
 
 namespace BookExamples.LibraryMap
 

@@ -50,9 +50,9 @@ mathlib 中 π(n) 写作 `Nat.primeCounting n`，定义为不超过 n 的素数�
 
 `native_decide` 的输出多出一条：
 
-  depends on axioms: [propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+  depends on axioms: [propext, Classical.choice, Quot.sound, primeCounting_100_native._native.native_decide.ax_1_1]
 
-`Lean.ofReduceBool` 的意思是：编译执行这个判定程序得到 true，就承认它确实为 true。
+最后这条是 `native_decide` 生成的辅助公理（较早的 Lean 版本统一显示为 `Lean.ofReduceBool`），意思是：编译执行这个判定程序得到 true，就承认它确实为 true。
 内核没有检查这一计算，所以 Lean 把这一步作为公理记下来。它记录的是一个额外的信任前提：
 编译器、运行时以及程序中用来加速的底层实现都没有错误。
 结论相同的两个证明，信任范围不同，`#print axioms` 把这一差别如实列了出来。
@@ -83,7 +83,7 @@ theorem not_prime_91 : ¬ Nat.Prime 91 := by
 -- 输出的含义见文件开头的说明。
 -- 第一行：只有三条标准公理。
 #print axioms primeCounting_100_kernel
--- 第二行：多出 Lean.ofReduceBool。
+-- 第二行：多出 native_decide 生成的辅助公理。
 #print axioms primeCounting_100_native
 -- 第三行：与第一行相同，只有三条标准公理。
 #print axioms prime_97

@@ -4,7 +4,7 @@ in Mathlib/NumberTheory/VonMangoldt.lean, copyright (c) 2022 Bhavik Mehta.
 This file is distributed under Apache-2.0; see Apache-2.0.txt in this directory.
 The adaptation expands the proof into an annotated learning example.
 -/
-import Mathlib.NumberTheory.VonMangoldt
+import Mathlib.NumberTheory.ArithmeticFunction.VonMangoldt
 import Mathlib.Tactic
 
 /-!
@@ -50,7 +50,7 @@ mathlib 中两者都已有现成定理（`vonMangoldt_sum` 等）。本例不调
 -/
 
 open ArithmeticFunction Finset
-open scoped ArithmeticFunction
+open scoped ArithmeticFunction ArithmeticFunction.Moebius ArithmeticFunction.zeta
 
 namespace BookExamples.VonMangoldt
 

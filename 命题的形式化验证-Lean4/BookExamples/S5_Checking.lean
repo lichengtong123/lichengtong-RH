@@ -29,10 +29,10 @@ namespace BookExamples.Checking
 例题 1 中 π(100) = 25 的两种证明结论相同，但依赖的公理不同。比较下面两行输出：
 
   primeCounting_100_kernel：[propext, Classical.choice, Quot.sound]
-  primeCounting_100_native：[propext, Classical.choice, Lean.ofReduceBool, Quot.sound]
+  primeCounting_100_native：[propext, Classical.choice, Quot.sound, primeCounting_100_native._native.native_decide.ax_1_1]
 
 第一行所列的三条是 Lean 的标准公理（命题外延性、选择公理、商的可靠性），对应普通数学默认使用的公理，
-各证明实际用到的公理可能不同。`native_decide` 的证明多出 `Lean.ofReduceBool`：
+各证明实际用到的公理可能不同。`native_decide` 的证明多出一条辅助公理（名称以 `native_decide.ax_1_1` 结尾）：
 计算由编译后的程序完成、没有经内核检查，Lean 只是承认它的结果，
 因此要额外信任编译器与运行时。各条公理的详细解释见例题 1（S1a_PrimeCount.lean）的开头。 -/
 
