@@ -218,4 +218,255 @@ theorem thm_9_4_1 {s : ℂ} (hs1 : s ≠ 1) (hs : ∀ n : ℕ, s ≠ -(2 * n)) :
   rw [hLHS, completedRiemannZeta_eq, hΛ₀, hsplit, halg]
   ring
 
+/-! ## 引理 9.2.1（η 在分母附加零点处为零）
+
+η(s) = Σ (−1)^{n−1} n^{−s} 在 0 < Re s ≤ 1 上只条件收敛，而 mathlib 的 `tsum` 只处理无条件可和的级数
+（条件收敛时取值为 0），所以这里用部分和的极限来表述：部分和序列趋于 0。
+
+证明不用 ζ 的解析延拓，与书中思路一致但更直接：记 s = s_k，则 2^{−s} = 1/2，于是
+η 的前 2M 项之和 = Σ_{n=M+1}^{2M} n^{−s}；把它与积分 ∫_M^{2M} u^{−s} du 比较，
+后者因 2^{1−s} = 1 而恰为 0，逐项误差 ≤ |s|/n²，总误差 = O(1/M)。 -/
+
+open scoped Topology
+
+/-- 分母 1 − 2^{1−s} 的附加零点 s_k = 1 + 2kπi / log 2。 -/
+noncomputable def sk (k : ℤ) : ℂ := 1 + ((2 * k * π / Real.log 2 : ℝ) : ℂ) * I
+
+/-- 级数的一般项 n^{−s}。 -/
+noncomputable def gT (s : ℂ) (n : ℕ) : ℂ := (n : ℂ) ^ (-s)
+
+/-- η 的部分和 Σ_{n<N} (−1)^n (n+1)^{−s}。 -/
+noncomputable def etaPartial (s : ℂ) (N : ℕ) : ℂ :=
+  ∑ n ∈ Finset.range N, (-1 : ℂ) ^ n * gT s (n + 1)
+
+/-- ζ 级数的部分和 Σ_{n<N} n^{−s}（n = 0 项为 0）。 -/
+noncomputable def zetaPartial (s : ℂ) (N : ℕ) : ℂ := ∑ n ∈ Finset.range N, gT s n
+
+/-- u^{−s} 的原函数 u^{1−s}/(1−s)。 -/
+noncomputable def antideriv (s : ℂ) (x : ℝ) : ℂ := (x : ℂ) ^ (-s + 1) / (-s + 1)
+
+/-- η(s)：部分和的极限。 -/
+noncomputable def eta (s : ℂ) : ℂ := limUnder atTop (etaPartial s)
+
+lemma etaPartial_succ (s : ℂ) (N : ℕ) :
+    etaPartial s (N + 1) = etaPartial s N + (-1 : ℂ) ^ N * gT s (N + 1) :=
+  Finset.sum_range_succ _ _
+
+lemma zetaPartial_succ (s : ℂ) (N : ℕ) : zetaPartial s (N + 1) = zetaPartial s N + gT s N :=
+  Finset.sum_range_succ _ _
+
+lemma sk_re (k : ℤ) : (sk k).re = 1 := by
+  simp only [sk, add_re, one_re, mul_re, ofReal_re, ofReal_im, I_re, I_im, mul_zero, zero_mul,
+    sub_zero, add_zero]
+
+lemma sk_ne_zero (k : ℤ) : sk k ≠ 0 := fun h => by
+  have h1 := sk_re k
+  rw [h, zero_re] at h1
+  norm_num at h1
+
+lemma sk_ne_one {k : ℤ} (hk : k ≠ 0) : sk k ≠ 1 := by
+  have hl : Real.log 2 ≠ 0 := (Real.log_pos one_lt_two).ne'
+  have him : (sk k).im = 2 * k * π / Real.log 2 := by
+    simp only [sk, add_im, one_im, mul_im, ofReal_re, ofReal_im, I_re, I_im, mul_one, mul_zero,
+      add_zero, zero_add]
+  have hne : (sk k).im ≠ 0 := by
+    rw [him]
+    exact div_ne_zero (mul_ne_zero (mul_ne_zero two_ne_zero (Int.cast_ne_zero.mpr hk))
+      Real.pi_ne_zero) hl
+  intro h
+  exact hne (by rw [h, one_im])
+
+/-- 关键：2^{−s_k} = 1/2（因为 2^{−2kπi/log 2} = e^{−2kπi} = 1）。 -/
+lemma two_cpow_neg_sk (k : ℤ) : (2 : ℂ) ^ (-sk k) = 1 / 2 := by
+  have hl : Real.log 2 ≠ 0 := (Real.log_pos one_lt_two).ne'
+  have hlog : Complex.log 2 = (Real.log 2 : ℂ) := by rw [ofReal_log zero_le_two, ofReal_ofNat]
+  have e : Real.log 2 * (2 * k * π / Real.log 2) = 2 * k * π := by field_simp
+  have e' : (Real.log 2 : ℂ) * ((2 * k * π / Real.log 2 : ℝ) : ℂ) = 2 * k * π := by
+    exact_mod_cast e
+  have hexp : (Real.log 2 : ℂ) * -sk k = -(Real.log 2 : ℂ) + ((-k : ℤ) : ℂ) * (2 * π * I) := by
+    simp only [sk, Int.cast_neg]
+    linear_combination (-I) * e'
+  rw [cpow_def_of_ne_zero two_ne_zero, hlog, hexp, exp_add, exp_int_mul_two_pi_mul_I, mul_one,
+    ← ofReal_neg, ← ofReal_exp, Real.exp_neg, Real.exp_log two_pos]
+  push_cast
+  ring
+
+/-- 偶数项加倍：(2n)^{−s_k} = (1/2) n^{−s_k}。 -/
+lemma gT_two_mul (k : ℤ) (n : ℕ) : gT (sk k) (2 * n) = 1 / 2 * gT (sk k) n := by
+  rw [gT, gT, Nat.cast_mul, natCast_mul_natCast_cpow, Nat.cast_ofNat, two_cpow_neg_sk]
+
+/-- η 的前 2M 项 = ζ 级数第 M+1 到 2M 项之和（以 zetaPartial 之差表示）。 -/
+lemma etaPartial_two_mul (k : ℤ) (M : ℕ) :
+    etaPartial (sk k) (2 * M) = zetaPartial (sk k) (2 * M + 1) - zetaPartial (sk k) (M + 1) := by
+  induction M with
+  | zero => simp [etaPartial, zetaPartial]
+  | succ M ih =>
+    have e1 : 2 * (M + 1) = 2 * M + 1 + 1 := by ring
+    have hp1 : (-1 : ℂ) ^ (2 * M) = 1 := by rw [pow_mul]; norm_num
+    have hp2 : (-1 : ℂ) ^ (2 * M + 1) = -1 := by rw [pow_succ, pow_mul]; norm_num
+    have hhalf : gT (sk k) (2 * M + 1 + 1) = 1 / 2 * gT (sk k) (M + 1) := by
+      rw [← e1, gT_two_mul]
+    rw [e1, etaPartial_succ, etaPartial_succ, ih, zetaPartial_succ _ (2 * M + 1 + 1),
+      zetaPartial_succ _ (2 * M + 1), zetaPartial_succ _ (M + 1), hp1, hp2]
+    linear_combination (-2 : ℂ) * hhalf
+
+/-- 原函数的倍增不变性：G(2M) = G(M)（因为 2^{1−s_k} = 1）。 -/
+lemma antideriv_two_mul (k : ℤ) (M : ℕ) :
+    antideriv (sk k) ((2 * M : ℕ) : ℝ) = antideriv (sk k) (M : ℝ) := by
+  have h2 : (2 : ℂ) ^ (-sk k + 1) = 1 := by
+    rw [cpow_add _ _ two_ne_zero, two_cpow_neg_sk, cpow_one]
+    norm_num
+  have hc : (((2 * M : ℕ) : ℝ) : ℂ) = ((2 : ℕ) : ℂ) * (M : ℂ) := by push_cast; ring
+  simp only [antideriv]
+  rw [hc, natCast_mul_natCast_cpow, Nat.cast_ofNat, h2, one_mul, ofReal_natCast]
+
+/-- u^{−s} 的增量估计：Re s = 1，1 ≤ a ≤ x 时 |x^{−s} − a^{−s}| ≤ |s|(x − a)/a²。 -/
+lemma norm_cpow_sub_le {s : ℂ} (hs : s.re = 1) (hs0 : s ≠ 0) {a x : ℝ} (ha : 1 ≤ a)
+    (hx : a ≤ x) : ‖(x : ℂ) ^ (-s) - (a : ℂ) ^ (-s)‖ ≤ ‖s‖ / a ^ 2 * (x - a) := by
+  have ha0 : 0 < a := by linarith
+  refine norm_image_sub_le_of_norm_deriv_le_segment' (b := x) (f := fun y : ℝ => (y : ℂ) ^ (-s))
+    (f' := fun y => -s * (y : ℂ) ^ (-s - 1)) (fun y hy => ?_) (fun y hy => ?_) x ⟨hx, le_rfl⟩
+  · exact (hasDerivAt_ofReal_cpow_const (ha0.trans_le hy.1).ne' (neg_ne_zero.mpr hs0)).hasDerivWithinAt
+  · have hy0 : 0 < y := ha0.trans_le hy.1
+    show ‖-s * (y : ℂ) ^ (-s - 1)‖ ≤ ‖s‖ / a ^ 2
+    have hre : (-s - 1).re = -2 := by rw [sub_re, neg_re, one_re, hs]; norm_num
+    rw [norm_mul, norm_neg, norm_cpow_eq_rpow_re_of_pos hy0, hre, div_eq_mul_inv]
+    have hb : y ^ (-2 : ℝ) ≤ (a ^ 2)⁻¹ := by
+      calc y ^ (-2 : ℝ) ≤ a ^ (-2 : ℝ) := Real.rpow_le_rpow_of_nonpos ha0 hy.1 (by norm_num)
+        _ = (a ^ 2)⁻¹ := by rw [Real.rpow_neg ha0.le, Real.rpow_two]
+    exact mul_le_mul_of_nonneg_left hb (norm_nonneg _)
+
+/-- 和与积分的逐项比较：|(G(a+1) − G(a)) − a^{−s}| ≤ |s|/a²。 -/
+lemma norm_term_sub_le {s : ℂ} (hs : s.re = 1) (hs0 : s ≠ 0) (hs1 : s ≠ 1) {a : ℝ}
+    (ha : 1 ≤ a) : ‖(antideriv s (a + 1) - antideriv s a) - (a : ℂ) ^ (-s)‖ ≤ ‖s‖ / a ^ 2 := by
+  have ha0 : 0 < a := by linarith
+  have hr : -s ≠ -1 := fun h => hs1 (neg_inj.mp h)
+  have hder : ∀ y ∈ Icc a (a + 1), HasDerivWithinAt
+      (fun y : ℝ => antideriv s y - (y : ℂ) * (a : ℂ) ^ (-s))
+      ((y : ℂ) ^ (-s) - (a : ℂ) ^ (-s)) (Icc a (a + 1)) y := by
+    intro y hy
+    have hy0 : y ≠ 0 := (ha0.trans_le hy.1).ne'
+    have h1 : HasDerivAt (fun y : ℝ => antideriv s y) ((y : ℂ) ^ (-s)) y :=
+      hasDerivAt_ofReal_cpow_const' hy0 hr
+    have h2 : HasDerivAt (fun y : ℝ => (y : ℂ) * (a : ℂ) ^ (-s)) (((1 : ℝ) : ℂ) * (a : ℂ) ^ (-s)) y :=
+      (hasDerivAt_id y).ofReal_comp.mul_const _
+    have h3 := h1.sub h2
+    rw [ofReal_one, one_mul] at h3
+    exact h3.hasDerivWithinAt
+  have hbd : ∀ y ∈ Ico a (a + 1), ‖(y : ℂ) ^ (-s) - (a : ℂ) ^ (-s)‖ ≤ ‖s‖ / a ^ 2 := by
+    intro y hy
+    have hc : 0 ≤ ‖s‖ / a ^ 2 := by positivity
+    have hya : y - a ≤ 1 := by linarith [hy.2]
+    exact (norm_cpow_sub_le hs hs0 ha hy.1).trans (mul_le_of_le_one_right hc hya)
+  have hφ := norm_image_sub_le_of_norm_deriv_le_segment' hder hbd (a + 1) ⟨by linarith, le_rfl⟩
+  have e : (antideriv s (a + 1) - ((a + 1 : ℝ) : ℂ) * (a : ℂ) ^ (-s))
+      - (antideriv s a - (a : ℂ) * (a : ℂ) ^ (-s))
+      = (antideriv s (a + 1) - antideriv s a) - (a : ℂ) ^ (-s) := by push_cast; ring
+  calc ‖(antideriv s (a + 1) - antideriv s a) - (a : ℂ) ^ (-s)‖
+      ≤ ‖s‖ / a ^ 2 * (a + 1 - a) := by rw [← e]; exact hφ
+    _ = ‖s‖ / a ^ 2 := by ring
+
+lemma norm_gT (k : ℤ) {n : ℕ} (hn : 0 < n) : ‖gT (sk k) n‖ = 1 / n := by
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  rw [gT, ← ofReal_natCast, norm_cpow_eq_rpow_re_of_pos hn', neg_re, sk_re, Real.rpow_neg_one,
+    one_div]
+
+/-- 偶数项部分和的估计：|η_{2M}(s_k)| ≤ (|s_k| + 2)/M。 -/
+lemma norm_etaPartial_two_mul_le (k : ℤ) (hk : k ≠ 0) {M : ℕ} (hM : 1 ≤ M) :
+    ‖etaPartial (sk k) (2 * M)‖ ≤ (‖sk k‖ + 2) / M := by
+  set s := sk k with hs_def
+  have hre : s.re = 1 := sk_re k
+  have hs0 : s ≠ 0 := sk_ne_zero k
+  have hs1 : s ≠ 1 := sk_ne_one hk
+  have hMr : (1 : ℝ) ≤ M := by exact_mod_cast hM
+  have hM0 : (0 : ℝ) < M := by linarith
+  have hM0' : (M : ℝ) ≠ 0 := hM0.ne'
+  -- 原函数的望远镜和为 0
+  have tele : ∑ j ∈ Finset.range M,
+      (antideriv s (((M + j : ℕ) : ℝ) + 1) - antideriv s ((M + j : ℕ) : ℝ)) = 0 := by
+    have h := Finset.sum_range_sub (fun j => antideriv s ((M + j : ℕ) : ℝ)) M
+    have e : ∀ j ∈ Finset.range M,
+        antideriv s (((M + j : ℕ) : ℝ) + 1) - antideriv s ((M + j : ℕ) : ℝ)
+          = (fun j => antideriv s ((M + j : ℕ) : ℝ)) (j + 1)
+            - (fun j => antideriv s ((M + j : ℕ) : ℝ)) j := by
+      intro j _
+      dsimp only
+      congr 2
+      simp only [Nat.cast_add, Nat.cast_one]
+      ring
+    rw [Finset.sum_congr rfl e, h]
+    simp only [add_zero]
+    rw [← two_mul, hs_def, antideriv_two_mul k M, sub_self]
+  -- ζ 级数第 M 到 2M−1 项
+  have hK : zetaPartial s (2 * M) - zetaPartial s M = ∑ j ∈ Finset.range M, gT s (M + j) := by
+    rw [two_mul]
+    exact Finset.sum_range_add_sub_sum_range _ _ _
+  have hdec : etaPartial s (2 * M) = (∑ j ∈ Finset.range M, (gT s (M + j)
+      - (antideriv s (((M + j : ℕ) : ℝ) + 1) - antideriv s ((M + j : ℕ) : ℝ))))
+      + gT s (2 * M) - gT s M := by
+    rw [hs_def, etaPartial_two_mul k M, zetaPartial_succ, zetaPartial_succ, ← hs_def,
+      Finset.sum_sub_distrib, tele]
+    linear_combination hK
+  have hterm : ∀ j ∈ Finset.range M, ‖gT s (M + j)
+      - (antideriv s (((M + j : ℕ) : ℝ) + 1) - antideriv s ((M + j : ℕ) : ℝ))‖ ≤ ‖s‖ / (M : ℝ) ^ 2 := by
+    intro j _
+    have ha : (M : ℝ) ≤ ((M + j : ℕ) : ℝ) := by exact_mod_cast Nat.le_add_right M j
+    have h := norm_term_sub_le hre hs0 hs1 (hMr.trans ha)
+    rw [ofReal_natCast, norm_sub_rev] at h
+    refine h.trans ?_
+    gcongr
+  have h1 : ‖∑ j ∈ Finset.range M, (gT s (M + j)
+      - (antideriv s (((M + j : ℕ) : ℝ) + 1) - antideriv s ((M + j : ℕ) : ℝ)))‖ ≤ ‖s‖ / M := by
+    refine (norm_sum_le _ _).trans ((Finset.sum_le_sum hterm).trans (le_of_eq ?_))
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    field_simp
+  have h2 : ‖gT s (2 * M)‖ ≤ 1 / M := by
+    rw [hs_def, norm_gT k (by omega)]
+    exact one_div_le_one_div_of_le hM0 (by exact_mod_cast Nat.le_mul_of_pos_left M two_pos)
+  have h3 : ‖gT s M‖ = 1 / M := by rw [hs_def, norm_gT k (by omega)]
+  rw [hdec]
+  calc _ ≤ ‖(∑ j ∈ Finset.range M, (gT s (M + j)
+        - (antideriv s (((M + j : ℕ) : ℝ) + 1) - antideriv s ((M + j : ℕ) : ℝ))))‖
+        + ‖gT s (2 * M)‖ + ‖gT s M‖ :=
+        (norm_sub_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
+    _ ≤ ‖s‖ / M + 1 / M + 1 / M := by linarith
+    _ = (‖s‖ + 2) / M := by ring
+
+/-- 奇数项部分和的估计：|η_{2M+1}(s_k)| ≤ (|s_k| + 3)/M。 -/
+lemma norm_etaPartial_odd_le (k : ℤ) (hk : k ≠ 0) {M : ℕ} (hM : 1 ≤ M) :
+    ‖etaPartial (sk k) (2 * M + 1)‖ ≤ (‖sk k‖ + 3) / M := by
+  have hM0 : (0 : ℝ) < M := by exact_mod_cast hM
+  have hp : (-1 : ℂ) ^ (2 * M) = 1 := by rw [pow_mul]; norm_num
+  have hg : ‖gT (sk k) (2 * M + 1)‖ ≤ 1 / M := by
+    rw [norm_gT k (by omega)]
+    exact one_div_le_one_div_of_le hM0 (by push_cast; linarith)
+  rw [etaPartial_succ, hp, one_mul]
+  calc _ ≤ ‖etaPartial (sk k) (2 * M)‖ + ‖gT (sk k) (2 * M + 1)‖ := norm_add_le _ _
+    _ ≤ (‖sk k‖ + 2) / M + 1 / M := add_le_add (norm_etaPartial_two_mul_le k hk hM) hg
+    _ = (‖sk k‖ + 3) / M := by ring
+
+/-- 引理 9.2.1（η 在分母附加零点处为零）：对 k ≠ 0，s_k = 1 + 2kπi/log 2，
+交错级数 Σ (−1)^{n−1} n^{−s_k} 的部分和趋于 0。 -/
+theorem lem_9_2_1 (k : ℤ) (hk : k ≠ 0) : Tendsto (etaPartial (sk k)) atTop (𝓝 0) := by
+  set C := ‖sk k‖ + 3
+  have hbound : ∀ N ≥ 2, ‖etaPartial (sk k) N‖ ≤ C / ((N / 2 : ℕ) : ℝ) := by
+    intro N hN
+    obtain ⟨M, rfl | rfl⟩ := Nat.even_or_odd' N
+    · have hM : 1 ≤ M := by omega
+      have hM0 : (0 : ℝ) < M := by exact_mod_cast hM
+      rw [show 2 * M / 2 = M by omega]
+      calc _ ≤ (‖sk k‖ + 2) / M := norm_etaPartial_two_mul_le k hk hM
+        _ ≤ C / M := by rw [div_le_div_iff_of_pos_right hM0]; linarith
+    · have hM : 1 ≤ M := by omega
+      rw [show (2 * M + 1) / 2 = M by omega]
+      exact norm_etaPartial_odd_le k hk hM
+  have hlim : Tendsto (fun N : ℕ => C / ((N / 2 : ℕ) : ℝ)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop
+      (tendsto_natCast_atTop_atTop.comp (Nat.tendsto_div_const_atTop two_ne_zero))
+  exact squeeze_zero_norm' (eventually_atTop.mpr ⟨2, hbound⟩) hlim
+
+/-- 引理 9.2.1 的另一表述：η(s_k) = 0。 -/
+theorem lem_9_2_1_eta (k : ℤ) (hk : k ≠ 0) : eta (sk k) = 0 :=
+  (lem_9_2_1 k hk).limUnder_eq
+
 end BookTheorems.Ch09
