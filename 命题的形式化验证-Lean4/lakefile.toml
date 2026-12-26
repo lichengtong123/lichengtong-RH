@@ -1,6 +1,6 @@
 name = "BookExamples"
 version = "0.1.0"
-defaultTargets = ["BookExamples", "NotesExamples", "ReferenceExamples"]
+defaultTargets = ["BookExamples", "NotesExamples", "ReferenceExamples", "BookTheorems"]
 
 [leanOptions]
 pp.unicode.fun = true
@@ -22,3 +22,8 @@ name = "NotesExamples"
 [[lean_lib]]
 name = "ReferenceExamples"
 globs = ["ReferenceExamples.+"]
+
+# 本书定理的形式化对照：按章分文件，各文件独立构建
+[[lean_lib]]
+name = "BookTheorems"
+globs = ["BookTheorems.+"]
