@@ -11,6 +11,9 @@ import Mathlib.NumberTheory.PrimeCounting
 import BookTheorems.Ch04.Mathlib
 import BookTheorems.Ch04.Supplement
 import BookTheorems.Ch09.Mathlib
+import Mathlib.NumberTheory.Harmonic.ZetaAsymp
+import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+import Mathlib.Analysis.PSeries
 
 /-!
 # 谱系图的关系（标注 L1–L34）
@@ -21,6 +24,7 @@ import BookTheorems.Ch09.Mathlib
 -/
 
 open scoped ArithmeticFunction.vonMangoldt
+open MeasureTheory
 
 namespace BookTheorems.Genealogy
 
@@ -247,5 +251,186 @@ theorem L24_second_method :
           * Complex.Gamma (1 - s) * riemannZeta (1 - s)) :=
   ⟨fun _ hx => BookTheorems.Ch04.thm_4_2_9 hx, fun _ h1 h2 => BookTheorems.Ch09.thm_9_4_1 h1 h2,
     fun _ hs => BookTheorems.Ch09.thm_9_3_1 hs⟩
+
+/-! ### 变量代换 Ξ(z) = ξ(½ + iz) -/
+
+/-- ξ 的共轭对称性：ξ(s̄) = ξ(s)‾。由 mathlib 的 `completedRiemannZeta_conj` 得到。 -/
+theorem xi_conj (s : ℂ) :
+    BookExamples.Xi.xi (starRingEnd ℂ s) = starRingEnd ℂ (BookExamples.Xi.xi s) := by
+  have h2 : starRingEnd ℂ (2 : ℂ) = 2 := map_ofNat _ 2
+  by_cases h0 : s = 0
+  · subst h0
+    simp [BookExamples.Xi.xi_zero, h2]
+  by_cases h1 : s = 1
+  · subst h1
+    simp [BookExamples.Xi.xi_one, h2]
+  have h0' : starRingEnd ℂ s ≠ 0 := by simpa using h0
+  have h1' : starRingEnd ℂ s ≠ 1 := by
+    intro h
+    apply h1
+    simpa using congrArg (starRingEnd ℂ) h
+  rw [BookExamples.Xi.xi_eq s h0 h1, BookExamples.Xi.xi_eq _ h0' h1', completedRiemannZeta_conj]
+  simp [map_div₀, map_mul, map_sub, h2]
+
+/-- Re s ≥ 1 时 ξ(s) ≠ 0（s = 1 时 ξ(1) = ½；其余用 ζ(s) ≠ 0）。 -/
+theorem xi_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) : BookExamples.Xi.xi s ≠ 0 := by
+  by_cases h1 : s = 1
+  · subst h1
+    rw [BookExamples.Xi.xi_one]
+    norm_num
+  have h0 : s ≠ 0 := by
+    rintro rfl
+    rw [Complex.zero_re] at hs
+    linarith
+  have hG := Complex.Gammaℝ_ne_zero_of_re_pos (show 0 < s.re by linarith)
+  have hz := riemannZeta_ne_zero_of_one_le_re hs
+  have h1' : s - 1 ≠ 0 := sub_ne_zero.mpr h1
+  rw [BookExamples.Xi.xi_eq_zeta s (by linarith) h1]
+  exact div_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero h0 h1') hG) hz) two_ne_zero
+
+/-- ξ 的零点都在开临界带 0 < Re s < 1 内（Re s ≤ 0 的情形由 ξ(1 − s) = ξ(s) 化归）。 -/
+theorem xi_zero_mem_strip {s : ℂ} (h : BookExamples.Xi.xi s = 0) : 0 < s.re ∧ s.re < 1 := by
+  constructor
+  · by_contra hc
+    have hc' := not_lt.mp hc
+    apply xi_ne_zero_of_one_le_re (s := 1 - s) (by rw [Complex.sub_re, Complex.one_re]; linarith)
+    rw [BookExamples.Xi.xi_one_sub]
+    exact h
+  · by_contra hc
+    exact xi_ne_zero_of_one_le_re (not_lt.mp hc) h
+
+theorem re_half_add_I_mul (w : ℂ) : (1 / 2 + Complex.I * w).re = 1 / 2 - w.im := by
+  simp
+  ring
+
+/-- L30　变量代换 Ξ(z) = ξ(½ + iz)：Ξ 是偶函数，在实轴上取实值；
+并且 RH 等价于 Ξ 的零点全为实数。 -/
+theorem L30_Xi :
+    (∀ z : ℂ, Xi (-z) = Xi z) ∧ (∀ t : ℝ, (Xi t).im = 0) ∧
+      (RiemannHypothesis ↔ ∀ z : ℂ, Xi z = 0 → z.im = 0) := by
+  have heven : ∀ z : ℂ, Xi (-z) = Xi z := fun z => by
+    show BookExamples.Xi.xi (1 / 2 + Complex.I * -z) = BookExamples.Xi.xi (1 / 2 + Complex.I * z)
+    rw [← BookExamples.Xi.xi_one_sub (1 / 2 + Complex.I * z)]
+    congr 1
+    ring
+  refine ⟨heven, fun t => ?_, ?_⟩
+  · have hc : starRingEnd ℂ (Xi t) = Xi t := by
+      show starRingEnd ℂ (BookExamples.Xi.xi (1 / 2 + Complex.I * t))
+        = BookExamples.Xi.xi (1 / 2 + Complex.I * t)
+      rw [← xi_conj]
+      have harg : starRingEnd ℂ (1 / 2 + Complex.I * (t : ℂ)) = 1 / 2 + Complex.I * -(t : ℂ) := by
+        apply Complex.ext <;> simp
+      rw [harg]
+      exact heven (t : ℂ)
+    exact Complex.conj_eq_iff_im.mp hc
+  · rw [L28_RH_statement]
+    constructor
+    · intro h z hz
+      have hx : BookExamples.Xi.xi (1 / 2 + Complex.I * z) = 0 := hz
+      obtain ⟨h0, h1⟩ := xi_zero_mem_strip hx
+      have hζ := (BookExamples.Xi.xi_eq_zero_iff _ h0 h1).mp hx
+      have hre := h _ hζ h0 h1
+      rw [re_half_add_I_mul] at hre
+      linarith
+    · intro h s hz h0 h1
+      have hx := (BookExamples.Xi.xi_eq_zero_iff s h0 h1).mpr hz
+      have hs : 1 / 2 + Complex.I * (-Complex.I * (s - 1 / 2)) = s := by
+        linear_combination (-(s - 1 / 2)) * Complex.I_sq
+      have him := h (-Complex.I * (s - 1 / 2)) (by
+        show BookExamples.Xi.xi (1 / 2 + Complex.I * (-Complex.I * (s - 1 / 2))) = 0
+        rw [hs]
+        exact hx)
+      have hre := re_half_add_I_mul (-Complex.I * (s - 1 / 2))
+      rw [hs, him] at hre
+      linarith
+
+/-! ### ζ 的积分表示 ζ(s)Γ(s) = ∫_0^∞ x^{s−1}/(eˣ − 1) dx -/
+
+/-- 第 n 项：x^{s−1} e^{−(n+1)x}；对 n 求和得到 x^{s−1}/(eˣ − 1)。 -/
+noncomputable def l11Term (s : ℂ) (n : ℕ) (x : ℝ) : ℂ :=
+  (x : ℂ) ^ (s - 1) * Complex.exp (-((((n : ℝ) + 1 : ℝ) : ℂ) * (x : ℂ)))
+
+theorem l11Term_norm (s : ℂ) (n : ℕ) {x : ℝ} (hx : 0 < x) :
+    ‖l11Term s n x‖ = x ^ (s.re - 1) * Real.exp (-(((n : ℝ) + 1) * x)) := by
+  unfold l11Term
+  have harg : -((((n : ℝ) + 1 : ℝ) : ℂ) * (x : ℂ)) = ((-(((n : ℝ) + 1) * x) : ℝ) : ℂ) := by
+    rw [Complex.ofReal_neg, Complex.ofReal_mul]
+  rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hx, harg, Complex.norm_exp_ofReal,
+    Complex.sub_re, Complex.one_re]
+
+theorem l11Term_integrableOn {s : ℂ} (hs : 1 < s.re) (n : ℕ) :
+    IntegrableOn (l11Term s n) (Set.Ioi 0) := by
+  have hg : IntegrableOn (fun x : ℝ => x ^ (s.re - 1) * Real.exp (-(((n : ℝ) + 1) * x)))
+      (Set.Ioi 0) := by
+    have := integrableOn_rpow_mul_exp_neg_mul_rpow (p := 1) (s := s.re - 1) (b := (n : ℝ) + 1)
+      (by linarith) one_pos (by positivity)
+    refine this.congr_fun (fun x _ => ?_) measurableSet_Ioi
+    simp only [Real.rpow_one, neg_mul]
+  refine hg.mono' ?_ ?_
+  · exact (by unfold l11Term; fun_prop : Measurable (l11Term s n)).aestronglyMeasurable
+  · exact (ae_restrict_iff' measurableSet_Ioi).mpr
+      (Filter.Eventually.of_forall fun x hx => (l11Term_norm s n hx).le)
+
+theorem l11Term_integral {s : ℂ} (hs : 1 < s.re) (n : ℕ) :
+    ∫ x in Set.Ioi (0 : ℝ), l11Term s n x = 1 / ((n : ℂ) + 1) ^ s * Complex.Gamma s := by
+  unfold l11Term
+  rw [Complex.integral_cpow_mul_exp_neg_mul_Ioi (by linarith) (by positivity)]
+  have harg : ((n : ℂ) + 1).arg ≠ Real.pi := by
+    rw [show (n : ℂ) + 1 = ((n + 1 : ℕ) : ℂ) by push_cast; rfl, Complex.natCast_arg]
+    exact Real.pi_ne_zero.symm
+  congr 1
+  push_cast
+  rw [one_div, Complex.inv_cpow _ _ harg, one_div]
+
+theorem l11Term_tsum {s : ℂ} {x : ℝ} (hx : 0 < x) :
+    ∑' n, l11Term s n x = (x : ℂ) ^ (s - 1) / (Complex.exp x - 1) := by
+  set q := Real.exp (-x) with hqdef
+  have hq0 : 0 ≤ q := (Real.exp_pos _).le
+  have hq1 : q < 1 := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hx)
+  have he1 : 1 < Real.exp x := Real.one_lt_exp_iff.mpr hx
+  have hterm : ∀ n : ℕ, l11Term s n x = (x : ℂ) ^ (s - 1) * ((q ^ (n + 1) : ℝ) : ℂ) := fun n => by
+    unfold l11Term
+    congr 1
+    rw [hqdef, ← Real.exp_nat_mul, Complex.ofReal_exp]
+    push_cast
+    ring_nf
+  have hgeo : ∑' n : ℕ, q ^ (n + 1) = (Real.exp x - 1)⁻¹ := by
+    simp_rw [pow_succ']
+    rw [tsum_mul_left, tsum_geometric_of_lt_one hq0 hq1]
+    have hqe : Real.exp x * q = 1 := by
+      rw [hqdef, ← Real.exp_add, add_neg_cancel, Real.exp_zero]
+    have h1q : 1 - q ≠ 0 := sub_ne_zero.mpr hq1.ne'
+    have key : q * (Real.exp x - 1) = 1 - q := by linear_combination hqe
+    refine eq_inv_of_mul_eq_one_left ?_
+    rw [mul_right_comm, key, mul_inv_cancel₀ h1q]
+  have hr : (((Real.exp x - 1)⁻¹ : ℝ) : ℂ) = (Complex.exp x - 1)⁻¹ := by
+    rw [Complex.ofReal_inv, Complex.ofReal_sub, Complex.ofReal_exp, Complex.ofReal_one]
+  simp_rw [hterm]
+  rw [tsum_mul_left, ← Complex.ofReal_tsum, hgeo, hr, div_eq_mul_inv]
+
+/-- L11　ζ 的积分表示：ζ(s)Γ(s) = ∫_0^∞ x^{s−1}/(eˣ − 1) dx（Re s > 1）。
+
+把 1/(eˣ − 1) 展开为 Σ_{n≥1} e^{−nx}，逐项用 Γ(s)/n^s = ∫_0^∞ x^{s−1}e^{−nx} dx，
+逐项积分由各项范数积分之和收敛（Σ Γ(σ)/n^σ，σ = Re s > 1）保证。 -/
+theorem L11_zeta_Gamma_integral {s : ℂ} (hs : 1 < s.re) :
+    riemannZeta s * Complex.Gamma s
+      = ∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ (s - 1) / (Complex.exp x - 1) := by
+  have hval : ∀ n : ℕ, ∫ x in Set.Ioi (0 : ℝ), ‖l11Term s n x‖
+      = (1 / ((n : ℝ) + 1)) ^ s.re * Real.Gamma s.re := fun n => by
+    rw [setIntegral_congr_fun measurableSet_Ioi (fun x hx => l11Term_norm s n hx)]
+    exact Real.integral_rpow_mul_exp_neg_mul_Ioi (by linarith) (by positivity)
+  have hsum : Summable fun n : ℕ => ∫ x in Set.Ioi (0 : ℝ), ‖l11Term s n x‖ := by
+    simp_rw [hval]
+    refine Summable.mul_right _ ?_
+    have := (summable_nat_add_iff 1).mpr (Real.summable_one_div_nat_rpow.mpr hs)
+    refine this.congr fun n => ?_
+    push_cast
+    rw [Real.div_rpow zero_le_one (by positivity), Real.one_rpow]
+  have h1 : ∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ (s - 1) / (Complex.exp x - 1)
+      = ∫ x in Set.Ioi (0 : ℝ), ∑' n, l11Term s n x :=
+    setIntegral_congr_fun measurableSet_Ioi (fun x hx => (l11Term_tsum hx).symm)
+  rw [h1, ← integral_tsum_of_summable_integral_norm (l11Term_integrableOn hs) hsum]
+  simp_rw [l11Term_integral hs]
+  rw [tsum_mul_right, ← zeta_eq_tsum_one_div_nat_add_one_cpow hs]
 
 end BookTheorems.Genealogy
