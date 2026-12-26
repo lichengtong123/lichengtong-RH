@@ -5,6 +5,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
 
 /-!
 # 附录 D　Weierstrass 无穷乘积：补充证明（A′ 类）
@@ -216,10 +217,144 @@ theorem thm_D_4_1 (s : ℂ) :
 
 /-- 定理 D.4.1（续）：右端定义的 1/Γ 是整函数，零点恰为 s = 0, −1, −2, …。
 
-书中还说明这些零点都是单零点、乘积在紧集上一致收敛；这两点这里没有形式化。 -/
+零点为单零点见 `thm_D_4_1_simple_zero`，乘积在紧集上一致收敛见 `thm_D_4_1_uniform`。 -/
 theorem thm_D_4_1_entire :
     Differentiable ℂ (fun s : ℂ => (Gamma s)⁻¹) ∧
       ∀ s : ℂ, (Gamma s)⁻¹ = 0 ↔ ∃ m : ℕ, s = -m :=
   ⟨differentiable_one_div_Gamma, fun s => by rw [inv_eq_zero, Gamma_eq_zero_iff]⟩
+
+/-! ## 定理 D.4.1（续）：零点都是单零点 -/
+
+/-- 1/Γ(z) = z · 1/Γ(z + 1)（对一切 z 成立，含 z = 0 与极点）。 -/
+lemma inv_Gamma_eq_mul (z : ℂ) : (Gamma z)⁻¹ = z * (Gamma (z + 1))⁻¹ := by
+  by_cases hz : z = 0
+  · subst hz
+    simp [Gamma_zero]
+  · rw [Gamma_add_one z hz, mul_inv, ← mul_assoc, mul_inv_cancel₀ hz, one_mul]
+
+/-- 1/Γ(s) = s(s+1)⋯(s+n−1) · 1/Γ(s + n)。 -/
+lemma inv_Gamma_eq_prod_mul (n : ℕ) (s : ℂ) :
+    (Gamma s)⁻¹ = (∏ j ∈ Finset.range n, (s + j)) * (Gamma (s + n))⁻¹ := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [ih, inv_Gamma_eq_mul (s + n), Finset.prod_range_succ, Nat.cast_succ, ← add_assoc]
+    ring
+
+lemma differentiable_prod_add (m : ℕ) :
+    Differentiable ℂ (fun s : ℂ => ∏ j ∈ Finset.range m, (s + j)) := by
+  induction m with
+  | zero =>
+    simp only [Finset.prod_range_zero]
+    exact differentiable_const 1
+  | succ m ih =>
+    simp only [Finset.prod_range_succ]
+    exact ih.mul (differentiable_id.add_const _)
+
+/-- 定理 D.4.1（续）：1/Γ 在零点 s = −m 处的导数不为 0，即这些零点都是单零点。
+
+由 1/Γ(s) = (s + m) · ∏_{j<m}(s + j) · 1/Γ(s + m + 1)，在 s = −m 处求导得
+∏_{j<m}(j − m) · 1/Γ(1) ≠ 0。 -/
+theorem thm_D_4_1_simple_zero (m : ℕ) : deriv (fun s : ℂ => (Gamma s)⁻¹) (-m) ≠ 0 := by
+  have hfun : (fun s : ℂ => (Gamma s)⁻¹)
+      = fun s : ℂ => (s + m) * ((∏ j ∈ Finset.range m, (s + j)) * (Gamma (s + m + 1))⁻¹) := by
+    funext s
+    rw [inv_Gamma_eq_prod_mul (m + 1) s, Finset.prod_range_succ, Nat.cast_succ, ← add_assoc]
+    ring
+  have hQd : DifferentiableAt ℂ (fun s : ℂ => ∏ j ∈ Finset.range m, (s + j)) (-m) :=
+    differentiable_prod_add m _
+  have hhd : DifferentiableAt ℂ (fun s : ℂ => (Gamma (s + m + 1))⁻¹) (-m) :=
+    (differentiable_one_div_Gamma.comp ((differentiable_id.add_const (m : ℂ)).add_const 1)) (-m)
+  have hlin : HasDerivAt (fun s : ℂ => s + m) 1 (-m) := (hasDerivAt_id _).add_const _
+  have hD : HasDerivAt
+      (fun s : ℂ => (s + m) * ((∏ j ∈ Finset.range m, (s + j)) * (Gamma (s + m + 1))⁻¹)) _ (-m) :=
+    hlin.mul (hQd.mul hhd).hasDerivAt
+  rw [hfun, hD.deriv]
+  simp only [one_mul, neg_add_cancel, zero_mul, add_zero, zero_add, Gamma_one, inv_one, mul_one]
+  rw [Finset.prod_ne_zero_iff]
+  intro j hj h0
+  have : (j : ℂ) = m := by linear_combination h0
+  exact absurd (Nat.cast_inj.mp this) (Finset.mem_range.mp hj).ne
+
+/-! ## 定理 D.4.1（续）：乘积在紧集上一致收敛 -/
+
+/-- |(1 + z) e^{−z} − 1| ≤ 3|z|²（|z| ≤ 1）。 -/
+lemma norm_one_add_mul_exp_neg_sub_one_le {z : ℂ} (hz : ‖z‖ ≤ 1) :
+    ‖(1 + z) * exp (-z) - 1‖ ≤ 3 * ‖z‖ ^ 2 := by
+  have hz' : ‖-z‖ ≤ 1 := by rwa [norm_neg]
+  have h1 := Complex.norm_exp_sub_one_sub_id_le hz'
+  have h2 := Complex.norm_exp_sub_one_le hz'
+  rw [norm_neg] at h1 h2
+  have e : (1 + z) * exp (-z) - 1 = (exp (-z) - 1 - -z) + z * (exp (-z) - 1) := by ring
+  rw [e]
+  calc _ ≤ ‖exp (-z) - 1 - -z‖ + ‖z * (exp (-z) - 1)‖ := norm_add_le _ _
+    _ ≤ ‖z‖ ^ 2 + ‖z‖ * (2 * ‖z‖) := by rw [norm_mul]; gcongr
+    _ = 3 * ‖z‖ ^ 2 := by ring
+
+/-- 定理 D.4.1（续）：部分乘积 s e^{γs} ∏_{n=1}^{N} (1 + s/n) e^{−s/n} 在任意紧集上一致收敛于 1/Γ(s)。
+
+逐项 |(1 + s/n) e^{−s/n} − 1| ≤ 3R²/n²（|s| ≤ R，n ≥ R），由 mathlib 的
+`Summable.hasProdUniformlyOn_nat_one_add` 得无穷乘积一致收敛；乘以在紧集上有界的 s e^{γs}
+仍一致收敛，极限由定理 D.4.1 的逐点等式确定为 1/Γ(s)。 -/
+theorem thm_D_4_1_uniform {K : Set ℂ} (hK : IsCompact K) :
+    TendstoUniformlyOn (fun N : ℕ => fun s : ℂ => s * exp (Real.eulerMascheroniConstant * s) *
+        ∏ n ∈ Finset.range N, ((1 + s / ((n : ℂ) + 1)) * exp (-(s / ((n : ℂ) + 1)))))
+      (fun s => (Gamma s)⁻¹) atTop K := by
+  obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall 0
+  set f : ℕ → ℂ → ℂ := fun n s => (1 + s / ((n : ℂ) + 1)) * exp (-(s / ((n : ℂ) + 1))) - 1
+    with hf
+  have hs2 : Summable (fun n : ℕ => (((n + 1 : ℕ) : ℝ) ^ 2)⁻¹) :=
+    (summable_nat_add_iff 1).mpr (Real.summable_nat_pow_inv.mpr one_lt_two)
+  have hbd : ∀ᶠ n in atTop, ∀ s ∈ K, ‖f n s‖ ≤ 3 * R ^ 2 * (((n + 1 : ℕ) : ℝ) ^ 2)⁻¹ := by
+    filter_upwards [eventually_ge_atTop ⌈R⌉₊] with n hn s hs
+    have hsR : ‖s‖ ≤ R := by simpa using hR hs
+    have hn1 : R ≤ (n : ℝ) + 1 := by
+      have := Nat.ceil_le.mp hn
+      linarith
+    have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+    have hnorm : ‖s / ((n : ℂ) + 1)‖ = ‖s‖ / ((n : ℝ) + 1) := by
+      rw [norm_div, ← Nat.cast_add_one, Complex.norm_natCast, Nat.cast_add_one]
+    have hz : ‖s / ((n : ℂ) + 1)‖ ≤ R / ((n : ℝ) + 1) := by
+      rw [hnorm]
+      exact (div_le_div_iff_of_pos_right hpos).mpr hsR
+    have hz1 : ‖s / ((n : ℂ) + 1)‖ ≤ 1 :=
+      hz.trans ((div_le_iff₀ hpos).mpr (by linarith))
+    have h3 := norm_one_add_mul_exp_neg_sub_one_le hz1
+    calc ‖f n s‖ ≤ 3 * ‖s / ((n : ℂ) + 1)‖ ^ 2 := h3
+      _ ≤ 3 * (R / ((n : ℝ) + 1)) ^ 2 := by gcongr
+      _ = 3 * R ^ 2 * (((n + 1 : ℕ) : ℝ) ^ 2)⁻¹ := by rw [Nat.cast_add_one, div_pow]; ring
+  have hcts : ∀ n, ContinuousOn (f n) K := fun n =>
+    (by fun_prop : Continuous fun s : ℂ =>
+      (1 + s / ((n : ℂ) + 1)) * exp (-(s / ((n : ℂ) + 1))) - 1).continuousOn
+  have hprod := (Summable.hasProdUniformlyOn_nat_one_add hK (hs2.mul_left (3 * R ^ 2)) hbd
+    hcts).tendstoUniformlyOn_finsetRange
+  have e : ∀ n x, 1 + f n x = (1 + x / ((n : ℂ) + 1)) * exp (-(x / ((n : ℂ) + 1))) := by
+    intro n x
+    simp only [hf]
+    ring
+  simp only [e] at hprod
+  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn
+    (by fun_prop : Continuous fun s : ℂ => s * exp (Real.eulerMascheroniConstant * s)).continuousOn
+  have hmul : TendstoUniformlyOn (fun N : ℕ => fun s : ℂ => s * exp (Real.eulerMascheroniConstant * s) *
+        ∏ n ∈ Finset.range N, ((1 + s / ((n : ℂ) + 1)) * exp (-(s / ((n : ℂ) + 1)))))
+      (fun s => s * exp (Real.eulerMascheroniConstant * s) *
+        ∏' n : ℕ, ((1 + s / ((n : ℂ) + 1)) * exp (-(s / ((n : ℂ) + 1))))) atTop K := by
+    rw [Metric.tendstoUniformlyOn_iff] at hprod ⊢
+    intro ε hε
+    have hC1 : 0 < |C| + 1 := by positivity
+    filter_upwards [hprod (ε / (|C| + 1)) (by positivity)] with N hN s hs
+    have hN' := hN s hs
+    rw [dist_eq_norm] at hN'
+    rw [dist_eq_norm, ← mul_sub, norm_mul]
+    generalize (∏' n : ℕ, ((1 + s / ((n : ℂ) + 1)) * exp (-(s / ((n : ℂ) + 1)))))
+      - ∏ n ∈ Finset.range N, ((1 + s / ((n : ℂ) + 1)) * exp (-(s / ((n : ℂ) + 1)))) = d at hN' ⊢
+    have hX : ‖s * exp (Real.eulerMascheroniConstant * s)‖ ≤ |C| + 1 :=
+      (hC s hs).trans (by linarith [le_abs_self C])
+    calc ‖s * exp (Real.eulerMascheroniConstant * s)‖ * ‖d‖ ≤ (|C| + 1) * ‖d‖ :=
+          mul_le_mul_of_nonneg_right hX (norm_nonneg _)
+      _ < (|C| + 1) * (ε / (|C| + 1)) := mul_lt_mul_of_pos_left hN' hC1
+      _ = ε := by field_simp [hC1.ne']
+  refine hmul.congr_right fun s hs => ?_
+  exact tendsto_nhds_unique (hmul.tendsto_at hs) (thm_D_4_1 s)
 
 end BookTheorems.AppD
