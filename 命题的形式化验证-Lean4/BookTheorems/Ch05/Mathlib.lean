@@ -9,6 +9,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
+import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
 /-!
 # 第 5 章　ζ(s) 的 Dirichlet 级数定义与 Euler 乘积：直接引用 Mathlib（A 类）
@@ -76,5 +78,15 @@ theorem thm_5_8_1 {s : ℂ} (hs : 1 < s.re) :
     · simp [LSeries.term, hn]
   rw [← h2]
   exact eq_inv_of_mul_eq_one_right h
+
+/-- 引理 5.4.1（绝对收敛无穷乘积的非零性）：设 1 + aₙ ≠ 0 对每个 n 成立，且 ∑ |aₙ| < ∞，
+则无穷乘积 ∏ (1 + aₙ) 收敛（`Multipliable`），部分乘积 ∏_{n<N} (1 + aₙ) 收敛，且极限非零。
+
+书中下标从 1 开始，这里从 0 开始，没有实质差别。 -/
+theorem lem_5_4_1 {a : ℕ → ℂ} (ha : ∀ n, 1 + a n ≠ 0) (hs : Summable fun n => ‖a n‖) :
+    Multipliable (fun n => 1 + a n) ∧ ∏' n, (1 + a n) ≠ 0 ∧
+      Tendsto (fun N => ∏ n ∈ Finset.range N, (1 + a n)) atTop (𝓝 (∏' n, (1 + a n))) :=
+  ⟨multipliable_one_add_of_summable hs, tprod_one_add_ne_zero_of_summable ha hs,
+    (multipliable_one_add_of_summable hs).hasProd.tendsto_prod_nat⟩
 
 end BookTheorems.Ch05

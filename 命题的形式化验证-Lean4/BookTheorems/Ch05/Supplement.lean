@@ -9,6 +9,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Complex.Log
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
+import Mathlib.NumberTheory.LSeries.Deriv
+import Mathlib.NumberTheory.LSeries.Injectivity
+import Mathlib.NumberTheory.LSeries.Convergence
 
 /-!
 # 第 5 章　ζ(s) 的 Dirichlet 级数定义与 Euler 乘积：补充证明（A′ 类）
@@ -236,5 +239,70 @@ theorem prop_5_2_3 {s : ℂ} (hs : s.re ≤ 1) :
         rw [hF_def]; push_cast; field_simp
     exact (tendsto_add_atTop_iff_nat (f := fun M : ℕ => (M : ℂ) ^ w) 1).mp h2
   exact not_tendsto_natCast_cpow hw hwre ⟨_, hpowconv⟩
+
+/-! ## 定理 5.8.3（log ζ 与 von Mangoldt 函数的 Dirichlet 生成函数）
+
+记 G(s) = ∑_{n≥2} Λ(n)/log n · n^{−s}（n = 1 一项为 0，所以从 n = 1 起求和也一样）。
+注 5.8.2 指定的 log ζ 是 Re s > 1 上满足以下三条的唯一全纯分支：
+exp(log ζ) = ζ；σ > 1 时 log ζ(σ) 为实数；σ → +∞ 时 log ζ(σ) → 0。
+下面逐条验证 G 满足这些条件，并证明 G 全纯，从而 G 就是书中的 log ζ。
+分支的唯一性（两个全纯对数只差常数 2πik）属于注 5.8.2 的内容，这里不再形式化。 -/
+
+open scoped ArithmeticFunction.vonMangoldt in
+/-- G 的系数 Λ(n)/log n。 -/
+noncomputable def lambdaDivLog (n : ℕ) : ℂ := ArithmeticFunction.vonMangoldt n / Real.log n
+
+open scoped ArithmeticFunction.vonMangoldt in
+lemma norm_lambdaDivLog_le_one (n : ℕ) : ‖lambdaDivLog n‖ ≤ 1 := by
+  have h0 : 0 ≤ Real.log n := Real.log_natCast_nonneg n
+  rw [lambdaDivLog, norm_div, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
+    Real.norm_eq_abs, abs_of_nonneg ArithmeticFunction.vonMangoldt_nonneg, abs_of_nonneg h0]
+  exact div_le_one_of_le₀ ArithmeticFunction.vonMangoldt_le_log h0
+
+lemma abscissa_lambdaDivLog_le : LSeries.abscissaOfAbsConv lambdaDivLog ≤ 1 :=
+  LSeries.abscissaOfAbsConv_le_of_le_const ⟨1, fun n _ => norm_lambdaDivLog_le_one n⟩
+
+/-- 定理 5.8.3 之一：Re s > 1 时 exp G(s) = ζ(s)，即 G 是 ζ 的一个对数。 -/
+theorem thm_5_8_3_exp {s : ℂ} (hs : 1 < s.re) : exp (LSeries lambdaDivLog s) = riemannZeta s :=
+  riemannZeta_eq_exp_LSeries hs
+
+/-- 定理 5.8.3 之二：G 在 Re s > 1 上全纯。 -/
+theorem thm_5_8_3_analytic : AnalyticOnNhd ℂ (LSeries lambdaDivLog) {s : ℂ | 1 < s.re} :=
+  (LSeries_analyticOnNhd lambdaDivLog).mono fun s hs => by
+    simp only [Set.mem_ofPred_eq] at hs ⊢
+    exact abscissa_lambdaDivLog_le.trans_lt (by exact_mod_cast hs)
+
+/-- 定理 5.8.3 之三：σ 为实数时 G(σ) 为实数。 -/
+theorem thm_5_8_3_real (σ : ℝ) : (LSeries lambdaDivLog σ).im = 0 := by
+  have : LSeries lambdaDivLog σ = ((∑' n : ℕ,
+      if n = 0 then 0 else ArithmeticFunction.vonMangoldt n / Real.log n / (n : ℝ) ^ σ : ℝ) : ℂ) := by
+    rw [ofReal_tsum]
+    unfold LSeries
+    refine tsum_congr fun n => ?_
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp
+    · rw [LSeries.term_of_ne_zero hn]
+      simp only [hn, ↓reduceIte]
+      rw [lambdaDivLog, ofReal_div, ofReal_div, ofReal_cpow (Nat.cast_nonneg n), ofReal_natCast]
+  rw [this, ofReal_im]
+
+/-- 定理 5.8.3 之四：σ → +∞ 时 G(σ) → 0（极限是第一项系数 Λ(1)/log 1 = 0）。 -/
+theorem thm_5_8_3_tendsto :
+    Tendsto (fun σ : ℝ => LSeries lambdaDivLog σ) atTop (𝓝 0) := by
+  have h := LSeries.tendsto_atTop (abscissa_lambdaDivLog_le.trans_lt (by exact_mod_cast EReal.coe_lt_top 1))
+  simpa [lambdaDivLog] using h
+
+open scoped ArithmeticFunction.vonMangoldt in
+/-- 定理 5.8.3 之五：Re s > 1 时 ∑_{n≥1} Λ(n)/n^s = −ζ′(s)/ζ(s)。
+
+Lean 的和从 n = 0 起，n = 0 一项按约定为 0。 -/
+theorem thm_5_8_3_vonMangoldt {s : ℂ} (hs : 1 < s.re) :
+    ∑' n : ℕ, (Λ n : ℂ) / (n : ℂ) ^ s = - deriv riemannZeta s / riemannZeta s := by
+  rw [← ArithmeticFunction.LSeries_vonMangoldt_eq_deriv_riemannZeta_div hs]
+  unfold LSeries
+  refine tsum_congr fun n => ?_
+  rcases eq_or_ne n 0 with rfl | hn
+  · simp
+  · rw [LSeries.term_of_ne_zero hn]
 
 end BookTheorems.Ch05
