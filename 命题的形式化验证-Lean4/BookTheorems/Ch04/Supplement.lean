@@ -9,11 +9,15 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+import Mathlib.Analysis.Fourier.Convolution
 
 /-!
 # 第 4 章　Fourier 变换、θ 函数与 Mellin 变换：补充证明（A′ 类）
 
+定理“Fourier 变换的基本性质”（线性、平移、调制、伸缩、卷积）；推论“Poisson 求和的对称形式”；
 定理“Mellin 变换的性质”：(1) 尺度伸缩、(2) 幂函数乘、(3) 微分、(4) n 阶对数乘。
+
+mathlib 的 Fourier 变换 𝓕 f(ξ) = ∫ e^{−2πixξ} f(x) dx 与书中的对称惯例一致。
 -/
 
 open Complex
@@ -325,5 +329,129 @@ theorem thm_4_mellin_log_pow {a b : ℝ} {f : ℝ → ℂ}
     ring
 
 end MellinLog
+
+/-! ### Fourier 变换的基本性质
+
+书中对 Schwartz 函数陈述；这里 (2)(3)(4) 对任意 f 成立（不可积时两边按约定都为 0），
+(1)(5) 只需 f, g 可积（Schwartz 函数都可积）。 -/
+
+section FourierBasic
+
+open MeasureTheory
+open scoped Convolution
+
+/-- Fourier 变换的基本性质 (1) 线性：(af + bg)^ = a f̂ + b ĝ。 -/
+theorem thm_4_fourier_linear {f g : ℝ → ℂ} (hf : Integrable f) (hg : Integrable g) (a b : ℂ)
+    (ξ : ℝ) : 𝓕 (fun t => a * f t + b * g t) ξ = a * 𝓕 f ξ + b * 𝓕 g ξ := by
+  have h1 := (Real.fourierIntegral_convergent_iff ξ).2 hf
+  have h2 := (Real.fourierIntegral_convergent_iff ξ).2 hg
+  rw [Real.fourier_eq, Real.fourier_eq, Real.fourier_eq, ← integral_const_mul,
+    ← integral_const_mul, ← integral_add (h1.const_mul a) (h2.const_mul b)]
+  congr 1
+  funext v
+  simp only [Circle.smul_def, smul_eq_mul]
+  ring
+
+/-- Fourier 变换的基本性质 (2) 平移：f(t − a)^(ξ) = e^{−2πiaξ} f̂(ξ)。 -/
+theorem thm_4_fourier_shift (f : ℝ → ℂ) (a ξ : ℝ) :
+    𝓕 (fun t => f (t - a)) ξ = Complex.exp (↑(-2 * π * a * ξ) * I) * 𝓕 f ξ := by
+  rw [Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul,
+    ← integral_const_mul]
+  have h := integral_sub_right_eq_self (μ := volume)
+    (fun v : ℝ => Complex.exp (↑(-2 * π * (v + a) * ξ) * I) • f v) a
+  simp only [sub_add_cancel] at h
+  rw [h]
+  congr 1
+  funext v
+  simp only [smul_eq_mul]
+  rw [← mul_assoc, ← Complex.exp_add]
+  congr 2
+  push_cast
+  ring
+
+/-- Fourier 变换的基本性质 (3) 调制：(e^{2πiat} f(t))^(ξ) = f̂(ξ − a)。 -/
+theorem thm_4_fourier_modulation (f : ℝ → ℂ) (a ξ : ℝ) :
+    𝓕 (fun t => Complex.exp (↑(2 * π * a * t) * I) * f t) ξ = 𝓕 f (ξ - a) := by
+  rw [Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul]
+  congr 1
+  funext v
+  simp only [smul_eq_mul]
+  rw [← mul_assoc, ← Complex.exp_add]
+  congr 2
+  push_cast
+  ring
+
+/-- Fourier 变换的基本性质 (4) 伸缩：f(at)^(ξ) = (1/|a|) f̂(ξ/a)，a ≠ 0。 -/
+theorem thm_4_fourier_scale (f : ℝ → ℂ) {a : ℝ} (ha : a ≠ 0) (ξ : ℝ) :
+    𝓕 (fun t => f (a * t)) ξ = ((1 / |a| : ℝ) : ℂ) * 𝓕 f (ξ / a) := by
+  rw [Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul]
+  have h := Measure.integral_comp_mul_left
+    (fun y : ℝ => Complex.exp (↑(-2 * π * (y / a) * ξ) * I) • f y) a
+  have e : (fun v : ℝ => Complex.exp (↑(-2 * π * v * ξ) * I) • f (a * v))
+      = fun v : ℝ => Complex.exp (↑(-2 * π * (a * v / a) * ξ) * I) • f (a * v) :=
+    funext fun v => by rw [mul_div_cancel_left₀ v ha]
+  rw [e, h, Complex.real_smul, abs_inv, one_div]
+  congr 1
+  congr 1
+  funext y
+  rw [show -2 * π * (y / a) * ξ = -2 * π * y * (ξ / a) by ring]
+
+/-- Fourier 变换的基本性质 (5) 卷积：(f ∗ g)^ = f̂ ĝ，其中 (f ∗ g)(t) = ∫ f(u) g(t − u) du。 -/
+theorem thm_4_fourier_conv {f g : ℝ → ℂ} (hf : Integrable f) (hg : Integrable g) (ξ : ℝ) :
+    𝓕 (fun t => ∫ u, f u * g (t - u)) ξ = 𝓕 f ξ * 𝓕 g ξ := by
+  have e : (fun t => ∫ u, f u * g (t - u)) = f ⋆[ContinuousLinearMap.mul ℂ ℂ] g := by
+    funext t
+    simp [convolution_def]
+  rw [e]
+  exact Real.fourier_mul_convolution_eq hf hg ξ
+
+/-- 偶函数的 Fourier 变换是偶函数。 -/
+lemma fourier_even_of_even {f : ℝ → ℂ} (h : ∀ x, f (-x) = f x) (ξ : ℝ) :
+    𝓕 f (-ξ) = 𝓕 f ξ := by
+  rw [Real.fourier_real_eq_integral_exp_smul, Real.fourier_real_eq_integral_exp_smul,
+    ← integral_neg_eq_self (fun v : ℝ => Complex.exp (↑(-2 * π * v * ξ) * I) • f v) volume]
+  congr 1
+  funext v
+  simp only [h]
+  rw [show -2 * π * v * -ξ = -2 * π * -v * ξ by ring]
+
+end FourierBasic
+
+/-! ### 推论：Poisson 求和的对称形式 -/
+
+section PoissonSymm
+
+open Asymptotics Filter
+
+/-- ℤ 上偶函数的求和：∑_{n∈ℤ} g(n) = g(0) + 2 ∑_{n≥1} g(n)。 -/
+lemma tsum_int_of_even {g : ℤ → ℂ} (hg : Summable g) (heven : ∀ n, g (-n) = g n) :
+    ∑' n : ℤ, g n = g 0 + 2 * ∑' n : ℕ, g ((n : ℤ) + 1) := by
+  have h1 : Summable fun n : ℕ => g n := hg.comp_injective Nat.cast_injective
+  have h2 : Summable fun n : ℕ => g (-(n + 1)) :=
+    hg.comp_injective (fun a b h => by simpa using h)
+  rw [tsum_of_nat_of_neg_add_one h1 h2, h1.tsum_eq_zero_add]
+  have e : ∀ n : ℕ, g (-((n : ℤ) + 1)) = g ((n : ℤ) + 1) := fun n => heven _
+  simp only [e, Nat.cast_zero, Nat.cast_add, Nat.cast_one]
+  ring
+
+/-- 推论（Poisson 求和的对称形式）：若 Schwartz 函数 f 是偶函数，则
+f(0) + 2 ∑_{n≥1} f(n) = f̂(0) + 2 ∑_{k≥1} f̂(k)。 -/
+theorem cor_4_poisson_symm (f : 𝓢(ℝ, ℂ)) (heven : ∀ x, f (-x) = f x) :
+    f 0 + 2 * ∑' n : ℕ, f ((n : ℝ) + 1) = 𝓕 f 0 + 2 * ∑' k : ℕ, 𝓕 f ((k : ℝ) + 1) := by
+  have hFeven : ∀ x, 𝓕 f (-x) = 𝓕 f x := fun x => fourier_even_of_even heven x
+  have hs1 : Summable fun n : ℤ => f (n : ℝ) :=
+    summable_of_isBigO (Real.summable_abs_int_rpow one_lt_two)
+      ((f.isBigO_cocompact_rpow (-2)).comp_tendsto Int.tendsto_coe_cofinite)
+  have hs2 : Summable fun n : ℤ => 𝓕 f (n : ℝ) :=
+    summable_of_isBigO (Real.summable_abs_int_rpow one_lt_two)
+      (((𝓕 f).isBigO_cocompact_rpow (-2)).comp_tendsto Int.tendsto_coe_cofinite)
+  have hP : ∑' n : ℤ, f (n : ℝ) = ∑' k : ℤ, 𝓕 f (k : ℝ) := by
+    simpa [fourier_eval_zero] using SchwartzMap.tsum_eq_tsum_fourier f 0
+  rw [tsum_int_of_even hs1 (fun n => by rw [Int.cast_neg]; exact heven _),
+    tsum_int_of_even hs2 (fun n => by rw [Int.cast_neg]; exact hFeven _)] at hP
+  push_cast at hP
+  exact hP
+
+end PoissonSymm
 
 end BookTheorems.Ch04
