@@ -22,3 +22,6 @@ theorem L09_psi_def (x : ℝ) : psi x = ∑ n ∈ Finset.Ioc 0 ⌊x⌋₊, Lam n
 end BookTheorems.Genealogy
 
 end
+
+-- 列出这条声明依赖的公理：至多 propext、Classical.choice、Quot.sound 三条标准公理，说明没有 sorry、未引入新公理
+#print axioms BookTheorems.Genealogy.L09_psi_def

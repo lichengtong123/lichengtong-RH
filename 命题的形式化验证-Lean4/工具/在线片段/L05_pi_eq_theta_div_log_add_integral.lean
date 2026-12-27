@@ -24,3 +24,6 @@ theorem L05_pi_eq_theta_div_log_add_integral {x : ℝ} (hx : 2 ≤ x) :
 end BookTheorems.Genealogy
 
 end
+
+-- 列出这条声明依赖的公理：至多 propext、Classical.choice、Quot.sound 三条标准公理，说明没有 sorry、未引入新公理
+#print axioms BookTheorems.Genealogy.L05_pi_eq_theta_div_log_add_integral

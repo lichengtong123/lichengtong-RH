@@ -245,3 +245,6 @@ theorem L07_theta_eq_sum_mobius_psi {x : ℝ} (hx : 1 ≤ x) :
 end BookTheorems.Genealogy
 
 end
+
+-- 列出这条声明依赖的公理：至多 propext、Classical.choice、Quot.sound 三条标准公理，说明没有 sorry、未引入新公理
+#print axioms BookTheorems.Genealogy.L07_theta_eq_sum_mobius_psi

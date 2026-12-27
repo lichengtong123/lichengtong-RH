@@ -49,3 +49,6 @@ theorem L14_J_eq_stieltjes_psi (x : ℝ) :
 end BookTheorems.Genealogy
 
 end
+
+-- 列出这条声明依赖的公理：至多 propext、Classical.choice、Quot.sound 三条标准公理，说明没有 sorry、未引入新公理
+#print axioms BookTheorems.Genealogy.L14_J_eq_stieltjes_psi

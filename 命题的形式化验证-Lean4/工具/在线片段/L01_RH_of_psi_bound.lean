@@ -658,3 +658,6 @@ theorem L01_RH_of_psi_bound
 end BookTheorems.Genealogy
 
 end
+
+-- 列出这条声明依赖的公理：至多 propext、Classical.choice、Quot.sound 三条标准公理，说明没有 sorry、未引入新公理
+#print axioms BookTheorems.Genealogy.L01_RH_of_psi_bound
