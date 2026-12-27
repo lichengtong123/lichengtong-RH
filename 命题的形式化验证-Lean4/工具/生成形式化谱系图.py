@@ -180,6 +180,8 @@ def snippet(e, full, short):
             made.add(d['ns'])
         out.append('')
     out.append('end')
+    out += ['', '-- 列出这条声明依赖的公理：至多 propext、Classical.choice、Quot.sound 三条标准公理，说明没有 sorry、未引入新公理',
+            f'#print axioms {e["full"]}']
     return '\n'.join(out) + '\n', len(decls)
 
 

@@ -19,3 +19,6 @@ theorem N07_Li_def (x : ℝ) : Li x = ∫ t in (2 : ℝ)..x, 1 / Real.log t := r
 end BookTheorems.Genealogy
 
 end
+
+-- 列出这条声明依赖的公理：至多 propext、Classical.choice、Quot.sound 三条标准公理，说明没有 sorry、未引入新公理
+#print axioms BookTheorems.Genealogy.N07_Li_def

@@ -136,3 +136,6 @@ theorem N21_zero_strip {ρ : ℂ} (hz : riemannZeta ρ = 0) (hnt : ¬∃ n : ℕ
 end BookTheorems.Genealogy
 
 end
+
+-- 列出这条声明依赖的公理：至多 propext、Classical.choice、Quot.sound 三条标准公理，说明没有 sorry、未引入新公理
+#print axioms BookTheorems.Genealogy.N21_zero_strip

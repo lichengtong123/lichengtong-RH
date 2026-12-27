@@ -30,3 +30,6 @@ theorem N18_zeta_fe_symmetric {s : ℂ} (hs : ∀ n : ℕ, s ≠ -(2 * n)) (hs' 
 end BookTheorems.Genealogy
 
 end
+
+-- 列出这条声明依赖的公理：至多 propext、Classical.choice、Quot.sound 三条标准公理，说明没有 sorry、未引入新公理
+#print axioms BookTheorems.Genealogy.N18_zeta_fe_symmetric

@@ -12,3 +12,6 @@ theorem N23_zero_trivial (n : ℕ) : riemannZeta (-2 * (n + 1)) = 0 :=
 end BookTheorems.Genealogy
 
 end
+
+-- 列出这条声明依赖的公理：至多 propext、Classical.choice、Quot.sound 三条标准公理，说明没有 sorry、未引入新公理
+#print axioms BookTheorems.Genealogy.N23_zero_trivial
