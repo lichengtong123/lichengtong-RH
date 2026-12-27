@@ -51,6 +51,67 @@ def plain(s):
     return s.replace('$', '')
 
 
+GITHUB = 'https://github.com/lichengtong123/lichengtong-RH/blob/main/命题的形式化验证-Lean4/'
+MATHLIB_DOC = 'https://leanprover-community.github.io/mathlib4_docs/find/?pattern='
+DECL = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+)?(?:noncomputable\s+)?'
+                  r'(?:theorem|lemma|def|abbrev|structure|instance)\s+([^\s:({\[]+)')
+STOP = re.compile(r'^(?:@\[|/--|/-!|--|theorem |lemma |def |abbrev |noncomputable |private |protected |structure |instance '
+                  r'|end\b|section\b|namespace\b|open\b|variable\b|#|example\b|set_option\b|attribute\b)')
+
+
+def lean_index():
+    """BookTheorems 下全部 .lean 文件中的定义与定理：短名 → (文件, 起行, 止行, 原文)。谱系图目录优先。"""
+    idx = {}
+    files = sorted(ROOT.glob('BookTheorems/**/*.lean'), key=lambda f: ('Genealogy' not in str(f), str(f)))
+    for f in files:
+        lines = f.read_text(encoding='utf-8').split('\n')
+        rel = str(f.relative_to(ROOT))
+        for i, line in enumerate(lines):
+            m = DECL.match(line)
+            if not m:
+                continue
+            name = m.group(1).split('.')[-1]
+            a = i
+            if i > 0 and lines[i - 1].rstrip().endswith('-/'):   # 连同上方的文档注释
+                k = i - 1
+                while k >= 0 and not lines[k].lstrip().startswith('/--'):
+                    k -= 1
+                if k >= 0:
+                    a = k
+            b = i + 1
+            while b < len(lines) and not (lines[b] and not lines[b][0].isspace() and STOP.match(lines[b])):
+                b += 1
+            while b > i + 1 and not lines[b - 1].strip():
+                b -= 1
+            idx.setdefault(name, (rel, a + 1, b, '\n'.join(lines[a:b])))
+    return idx
+
+
+def code_of(names, idx):
+    """Status.md 中列出的 Lean 名称 → 页面上显示的代码块；本仓库没有的（Mathlib 的定义等）给出文档链接。"""
+    out = []
+    for n in names:
+        if n.endswith('.lean'):
+            continue
+        hit = idx.get(n.split('.')[-1])
+        if hit and (n.count('.') == 0 or n.startswith('BookTheorems')):
+            f, a, b, text = hit
+            c = {'name': n, 'file': f, 'a': a, 'b': b, 'text': text, 'url': f'{GITHUB}{f}#L{a}-L{b}'}
+            # 只转引各章定理的（如 := BookTheorems.Ch05.thm_5_8_1 hs）：把所引定理的代码一并附上，供展开阅读
+            refs = []
+            for r in dict.fromkeys(re.findall(r'BookTheorems\.Ch\w+\.(\w+)|BookTheorems\.App\w+\.(\w+)', text)):
+                rn = r[0] or r[1]
+                h = idx.get(rn)
+                if h and rn != n.split('.')[-1]:
+                    refs.append({'name': rn, 'file': h[0], 'a': h[1], 'b': h[2], 'text': h[3],
+                                 'url': f'{GITHUB}{h[0]}#L{h[1]}-L{h[2]}'})
+            c['refs'] = refs
+            out.append(c)
+        else:
+            out.append({'name': n, 'url': MATHLIB_DOC + n})
+    return out
+
+
 def read_generated():
     """标注与节点的标题、所在连线（交互推导版的数据）。"""
     text = GEN_HTML.read_text(encoding='utf-8')
@@ -563,12 +624,14 @@ def main():
     full_svg = svg[:m.start()] + new_head + bg + body + overlay + '</svg>\n'
     OUT_SVG.write_text(full_svg, encoding='utf-8')
 
+    idx = lean_index()
     info = {}
     for l in labels:
         r = status[l['id']]
         e = data['edges'][l['e']]
         info[l['id']] = {
             'title': plain(l['title']), 'rel': plain(r['rel']), 'st': r['st'], 'lean': r['lean'],
+            'code': code_of(r['lean'], idx),
             'note': md_inline(r['note']),
             'tag': (re.search(r'【(.+?)】', r['note']) or [None, ''])[1],
             'ends': [plain(data['nodes'][e['a']]['title']), plain(data['nodes'][e['b']]['title'])],
@@ -576,6 +639,7 @@ def main():
     order = sorted(ids, key=lambda s: int(s[1:]))
     ninfo = {k: {'title': plain(data['nodes'][k]['title']), 'st': nstate[k],
                  'items': [{'pid': x['pid'], 'item': plain(x['item']), 'st': x['st'], 'lean': x['lean'],
+                            'code': code_of(x['lean'], idx),
                             'note': md_inline(x['note'])} for x in v]}
              for k, v in nitems.items()}
     rec = [(k, md_inline(v)) for k, v in read_recommended()]
@@ -622,6 +686,8 @@ h2{font-family:"Songti SC",serif;font-size:21px;line-height:1.5;margin:4px 0 8px
 h3{color:var(--sea);font-size:15px;margin:18px 0 6px}
 small,.meta{font-size:13px;color:#536a76}
 .badge{display:inline-block;border-radius:5px;padding:1px 8px;color:white;font-size:13px}
+pre.lean{font:12px/1.5 ui-monospace,monospace;background:#f6f8f8;border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow:auto;max-height:60vh;white-space:pre;margin:6px 0}
+details.lean{margin:6px 0}details.lean summary{cursor:pointer}details.lean summary small{color:#6a7a82}
 code{font:13px ui-monospace,monospace;background:var(--pale);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
 a{color:var(--sea)}
 .row{display:flex;gap:10px;align-items:baseline;padding:6px 2px;border-bottom:1px solid var(--line);cursor:pointer;text-decoration:none;color:var(--ink)}
@@ -659,9 +725,15 @@ function home(){
   ${Object.keys(NINFO).map(k=>`<a class="row" href="#n-${k}"><span class="dot" style="background:${COLORS[NINFO[k].st]};border-radius:50%"></span>${esc(NINFO[k].title)}<small>${NINFO[k].items.length} 条</small></a>`).join('')}
   <p><small>数据来源：<code>BookTheorems/Genealogy/Status.md</code>；Lean 定理见 <a href="${LEAN}">${LEAN}</a>。</small></p>`;
 }
+function codeBlocks(cs){
+  return cs.map(c=>c.text?`<details class="lean"${c.b-c.a<14?' open':''}><summary><code>${esc(c.name)}</code> <small>${esc(c.file.replace('BookTheorems/Genealogy/',''))} 第 ${c.a}–${c.b} 行 · ${c.b-c.a+1} 行</small></summary>
+    <pre class="lean">${esc(c.text)}</pre><small><a href="${c.url}" target="_blank" rel="noopener">在 GitHub 上查看 ↗</a></small>
+    ${(c.refs||[]).length?'<div style="margin-left:1em"><small>所引用的本仓库定理：</small>'+codeBlocks(c.refs.map(r=>({...r,refs:[]})))+'</div>':''}</details>`
+   :`<div><a href="${c.url}" target="_blank" rel="noopener"><code>${esc(c.name)}</code></a> <small>Mathlib 中的定义或定理，点击查文档</small></div>`).join('');
+}
 function label(id){
   const d=INFO[id];
-  const lean=d.lean.length?'<h3>Lean 定理</h3>'+d.lean.map(n=>`<div><a href="${LEAN}"><code>${esc(n)}</code></a></div>`).join(''):'';
+  const lean=d.code.length?'<h3>Lean 定理</h3>'+codeBlocks(d.code):'';
   return `<p class="meta"><button onclick="location.hash=''">← 全部标注</button></p>
   <p class="meta">程序号 ${pidOf(id)}　${badge(d.st)}${REC.some(([k])=>k===id)?'　<span class="badge" style="background:#006f69">推荐阅读 · 代码含导读注释</span>':''}</p>
   <h2>${esc(d.title)}</h2>
@@ -675,7 +747,7 @@ function node(k){
   const d=NINFO[k];
   const rows=d.items.map(x=>`<div class="note" style="margin:10px 0"><p class="meta"><span class="badge" style="background:${ICOLORS[x.st]}">${x.st}</span></p>
     <b>${x.pid}　${esc(x.item)}</b>
-    ${x.lean.length?'<div>'+x.lean.map(n=>`<a href="${LEAN.replace('Labels.lean','Nodes.lean')}"><code>${esc(n)}</code></a>`).join('　')+'</div>':''}
+    ${codeBlocks(x.code)}
     <p><small>${x.note}</small></p></div>`).join('');
   return `<p class="meta"><button onclick="location.hash=''">← 全部</button></p>
   <p class="meta">节点框　<span class="badge" style="background:${COLORS[d.st]}">${d.st==='已验证'?'全部已证':d.st}</span></p>
