@@ -53,24 +53,47 @@ def plain(s):
 
 GITHUB = 'https://github.com/lichengtong123/lichengtong-RH/blob/main/命题的形式化验证-Lean4/'
 MATHLIB_DOC = 'https://leanprover-community.github.io/mathlib4_docs/find/?pattern='
+SNIP_DIR = HERE / '在线片段'                            # 可在线运行的自足片段（只 import Mathlib）
+SNIP_PASS = SNIP_DIR / '通过.txt'                      # 本机用固定版本检查通过的片段：名称与内容摘要
+SNIP_MAX = 350                                         # 片段超过这么多行就不提供运行按钮
 DECL = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+)?(?:noncomputable\s+)?'
                   r'(?:theorem|lemma|def|abbrev|structure|instance)\s+([^\s:({\[]+)')
 STOP = re.compile(r'^(?:@\[|/--|/-!|--|theorem |lemma |def |abbrev |noncomputable |private |protected |structure |instance '
                   r'|end\b|section\b|namespace\b|open\b|variable\b|#|example\b|set_option\b|attribute\b)')
+IDENT = re.compile(r"(?<![\w.'])((?:[^\W\d][\w'₀-₉]*\.)*[^\W\d][\w'₀-₉]*)")
 
 
 def lean_index():
-    """BookTheorems 下全部 .lean 文件中的定义与定理：短名 → (文件, 起行, 止行, 原文)。谱系图目录优先。"""
-    idx = {}
-    files = sorted(ROOT.glob('BookTheorems/**/*.lean'), key=lambda f: ('Genealogy' not in str(f), str(f)))
+    """BookTheorems、BookExamples 下全部 .lean 文件中的定义与定理。
+    返回 (full, short)：full 为全名 → 条目；short 为短名 → 条目列表（谱系图目录在前）。
+    条目含所在文件、起止行、原文，以及声明处的命名空间、生效的 open 与 variable。"""
+    full, short = {}, {}
+    files = sorted(list(ROOT.glob('BookTheorems/**/*.lean')) + list(ROOT.glob('BookExamples/**/*.lean')),
+                   key=lambda f: ('Genealogy' not in str(f), str(f)))
     for f in files:
         lines = f.read_text(encoding='utf-8').split('\n')
         rel = str(f.relative_to(ROOT))
+        ns, scopes = [], [{'open': [], 'var': []}]           # 命名空间与 section 嵌套
         for i, line in enumerate(lines):
+            s = line.rstrip()
+            if m := re.match(r'^namespace\s+(\S+)', s):
+                ns.append(m.group(1)); scopes.append({'open': [], 'var': []}); continue
+            if re.match(r'^(?:noncomputable\s+)?section\b', s):
+                scopes.append({'open': [], 'var': []}); continue
+            if re.match(r'^end\b', s):
+                name = s[3:].strip()
+                if ns and name == ns[-1]:
+                    ns.pop()
+                if len(scopes) > 1:
+                    scopes.pop()
+                continue
+            if re.match(r'^open\b', s) and not s.endswith(' in'):
+                scopes[-1]['open'].append(s); continue
+            if re.match(r'^variable\b', s):
+                scopes[-1]['var'].append(s); continue
             m = DECL.match(line)
             if not m:
                 continue
-            name = m.group(1).split('.')[-1]
             a = i
             if i > 0 and lines[i - 1].rstrip().endswith('-/'):   # 连同上方的文档注释
                 k = i - 1
@@ -78,37 +101,126 @@ def lean_index():
                     k -= 1
                 if k >= 0:
                     a = k
+            while a > 0 and re.match(r'^open\b.*\bin\s*$', lines[a - 1]):   # 只作用于这一声明的 open … in
+                a -= 1
             b = i + 1
             while b < len(lines) and not (lines[b] and not lines[b][0].isspace() and STOP.match(lines[b])):
                 b += 1
             while b > i + 1 and not lines[b - 1].strip():
                 b -= 1
-            idx.setdefault(name, (rel, a + 1, b, '\n'.join(lines[a:b])))
-    return idx
+            nsname = '.'.join(ns)
+            fn = (nsname + '.' if nsname else '') + m.group(1)
+            e = {'full': fn, 'ns': nsname, 'file': rel, 'a': a + 1, 'b': b, 'text': '\n'.join(lines[a:b]),
+                 'open': [o for sc in scopes for o in sc['open']], 'var': [v for sc in scopes for v in sc['var']]}
+            full.setdefault(fn, e)
+            short.setdefault(fn.split('.')[-1], []).append(e)
+    return full, short
 
 
-def code_of(names, idx):
-    """Status.md 中列出的 Lean 名称 → 页面上显示的代码块；本仓库没有的（Mathlib 的定义等）给出文档链接。"""
+def resolve(tok, ctx, full, short):
+    """在声明 ctx 的上下文中解析标识符 tok：全名、本命名空间、open 的命名空间，最后按唯一短名。"""
+    if tok in full:
+        return full[tok]
+    parts = ctx['ns'].split('.') if ctx['ns'] else []
+    for k in range(len(parts), 0, -1):
+        c = '.'.join(parts[:k]) + '.' + tok
+        if c in full:
+            return full[c]
+    for o in ctx['open']:
+        for n in o.split()[1:]:
+            if n in ('scoped',) or n.startswith('('):
+                continue
+            if (c := n + '.' + tok) in full:
+                return full[c]
+    cand = short.get(tok, [])
+    if len(cand) == 1 and '.' not in tok:
+        return cand[0]
+    if '.' in tok:                                     # h.foo、lemma.aestronglyMeasurable 之类：取前缀
+        return resolve(tok.rsplit('.', 1)[0], ctx, full, short)
+    return None
+
+
+def closure(e, full, short):
+    """声明 e 依赖的本仓库声明（含自身），按依赖先后排列。"""
+    order, seen = [], set()
+
+    def visit(x, depth=0):
+        if x['full'] in seen or depth > 60:
+            return
+        seen.add(x['full'])
+        body = re.sub(r'/-.*?-/', '', x['text'], flags=re.S)
+        body = re.sub(r'--[^\n]*', '', body)
+        for tok in dict.fromkeys(IDENT.findall(body)):
+            y = resolve(tok, x, full, short)
+            if y and y['full'] != x['full']:
+                visit(y, depth + 1)
+        order.append(x)
+    visit(e)
+    return order
+
+
+def snippet(e, full, short):
+    """自足片段：import Mathlib，依次写出所依赖的本仓库声明（各在原命名空间内，带原有的 open 与 variable）。"""
+    decls = closure(e, full, short)
+    out = ['import Mathlib', '', f'-- 程序号对应的 Lean 声明 {e["full"]} 及其依赖，取自 lichengtong-RH 仓库', '',
+           'noncomputable section', '']
+    made = set()
+    for d in decls:
+        opens = []
+        for o in d['open']:
+            names = [n for n in o.split()[1:] if not n.startswith('(') and n != 'scoped']
+            own = [n for n in names if n.startswith(('BookTheorems', 'BookExamples'))]
+            if all(any(m == n or m.startswith(n + '.') for m in made) for n in own):
+                opens.append(o)
+        if d['ns']:
+            out.append(f'namespace {d["ns"]}')
+        out += opens + d['var'] + [d['text']]
+        if d['ns']:
+            out.append(f'end {d["ns"]}')
+            made.add(d['ns'])
+        out.append('')
+    out.append('end')
+    return '\n'.join(out) + '\n', len(decls)
+
+
+def passed():
+    """本机检查通过的片段：名称 → 内容摘要。"""
+    if not SNIP_PASS.exists():
+        return {}
+    return dict(l.split()[:2] for l in SNIP_PASS.read_text(encoding='utf-8').splitlines() if len(l.split()) >= 2)
+
+
+def code_of(names, full, short, ok):
+    """Status.md 中列出的 Lean 名称 → 页面上显示的代码块；本仓库没有的（Mathlib 的定义等）给出文档链接。
+    片段通过本机检查的，附在线运行所需的代码。"""
+    import hashlib
     out = []
     for n in names:
         if n.endswith('.lean'):
             continue
-        hit = idx.get(n.split('.')[-1])
-        if hit and (n.count('.') == 0 or n.startswith('BookTheorems')):
-            f, a, b, text = hit
-            c = {'name': n, 'file': f, 'a': a, 'b': b, 'text': text, 'url': f'{GITHUB}{f}#L{a}-L{b}'}
-            # 只转引各章定理的（如 := BookTheorems.Ch05.thm_5_8_1 hs）：把所引定理的代码一并附上，供展开阅读
-            refs = []
-            for r in dict.fromkeys(re.findall(r'BookTheorems\.Ch\w+\.(\w+)|BookTheorems\.App\w+\.(\w+)', text)):
-                rn = r[0] or r[1]
-                h = idx.get(rn)
-                if h and rn != n.split('.')[-1]:
-                    refs.append({'name': rn, 'file': h[0], 'a': h[1], 'b': h[2], 'text': h[3],
-                                 'url': f'{GITHUB}{h[0]}#L{h[1]}-L{h[2]}'})
-            c['refs'] = refs
-            out.append(c)
-        else:
+        e = full.get(n) or resolve(n, {'ns': 'BookTheorems.Genealogy', 'open': []}, full, short)
+        if not e:
             out.append({'name': n, 'url': MATHLIB_DOC + n})
+            continue
+        c = {'name': n, 'file': e['file'], 'a': e['a'], 'b': e['b'], 'text': e['text'],
+             'url': f'{GITHUB}{e["file"]}#L{e["a"]}-L{e["b"]}'}
+        refs = []
+        for rn in dict.fromkeys(re.findall(r'BookTheorems\.(?:Ch|App)\w+\.\w+', e['text'])):
+            h = full.get(rn)
+            if h and h['full'] != e['full']:
+                refs.append({'name': rn.split('.')[-1], 'file': h['file'], 'a': h['a'], 'b': h['b'], 'text': h['text'],
+                             'url': f'{GITHUB}{h["file"]}#L{h["a"]}-L{h["b"]}'})
+        c['refs'] = refs
+        snip, nd = snippet(e, full, short)
+        key = e['full'].split('.')[-1]
+        if snip.count('\n') <= SNIP_MAX:
+            SNIP_DIR.mkdir(exist_ok=True)
+            p = SNIP_DIR / f'{key}.lean'
+            if not p.exists() or p.read_text(encoding='utf-8') != snip:
+                p.write_text(snip, encoding='utf-8')
+            if ok.get(key) == hashlib.sha1(snip.encode()).hexdigest()[:12]:
+                c['run'] = snip
+        out.append(c)
     return out
 
 
@@ -624,14 +736,15 @@ def main():
     full_svg = svg[:m.start()] + new_head + bg + body + overlay + '</svg>\n'
     OUT_SVG.write_text(full_svg, encoding='utf-8')
 
-    idx = lean_index()
+    full, short = lean_index()
+    ok = passed()
     info = {}
     for l in labels:
         r = status[l['id']]
         e = data['edges'][l['e']]
         info[l['id']] = {
             'title': plain(l['title']), 'rel': plain(r['rel']), 'st': r['st'], 'lean': r['lean'],
-            'code': code_of(r['lean'], idx),
+            'code': code_of(r['lean'], full, short, ok),
             'note': md_inline(r['note']),
             'tag': (re.search(r'【(.+?)】', r['note']) or [None, ''])[1],
             'ends': [plain(data['nodes'][e['a']]['title']), plain(data['nodes'][e['b']]['title'])],
@@ -639,7 +752,7 @@ def main():
     order = sorted(ids, key=lambda s: int(s[1:]))
     ninfo = {k: {'title': plain(data['nodes'][k]['title']), 'st': nstate[k],
                  'items': [{'pid': x['pid'], 'item': plain(x['item']), 'st': x['st'], 'lean': x['lean'],
-                            'code': code_of(x['lean'], idx),
+                            'code': code_of(x['lean'], full, short, ok),
                             'note': md_inline(x['note'])} for x in v]}
              for k, v in nitems.items()}
     rec = [(k, md_inline(v)) for k, v in read_recommended()]
@@ -728,6 +841,7 @@ function home(){
 function codeBlocks(cs){
   return cs.map(c=>c.text?`<details class="lean"${c.b-c.a<14?' open':''}><summary><code>${esc(c.name)}</code> <small>${esc(c.file.replace('BookTheorems/Genealogy/',''))} 第 ${c.a}–${c.b} 行 · ${c.b-c.a+1} 行</small></summary>
     <pre class="lean">${esc(c.text)}</pre><small><a href="${c.url}" target="_blank" rel="noopener">在 GitHub 上查看 ↗</a></small>
+    ${c.run?`　<button class="run" data-code="${encodeURIComponent(c.run)}">▶ 在线运行</button> <small>在 Lean 官方在线编辑器中打开（连同所依赖的本仓库声明，只需 Mathlib；在线版的 Mathlib 较新，以本机构建为准）</small>`:''}
     ${(c.refs||[]).length?'<div style="margin-left:1em"><small>所引用的本仓库定理：</small>'+codeBlocks(c.refs.map(r=>({...r,refs:[]})))+'</div>':''}</details>`
    :`<div><a href="${c.url}" target="_blank" rel="noopener"><code>${esc(c.name)}</code></a> <small>Mathlib 中的定义或定理，点击查文档</small></div>`).join('');
 }
@@ -756,6 +870,7 @@ function node(k){
   ${rows}
   <p><a href="../知识谱系图/index.html#n-${k}">这一对象的数学内容（交互推导版）↗</a></p>`;
 }
+document.addEventListener('click',ev=>{const b=ev.target.closest('button.run');if(b)window.open('https://live.lean-lang.org/#code='+b.dataset.code,'_blank','noopener')});
 function render(){
   const id=location.hash.slice(1);
   document.querySelectorAll('.mark').forEach(r=>r.classList.toggle('sel',r.dataset.id===id||'n-'+r.dataset.node===id));
