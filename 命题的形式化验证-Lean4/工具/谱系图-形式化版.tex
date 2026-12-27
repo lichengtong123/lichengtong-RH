@@ -1,0 +1,77 @@
+% ============================================================
+% 形式化状态谱系图的底图：与正文第 16 章、交互推导版同一源文件（书稿/图谱/谱系关系图-core-B.tex），
+% 只是把各处的出处节号（§x.y）换成 Lean 程序号（L01–L34、N01–N28）；没有出处节号的几条，
+% 程序号由 工具/生成形式化谱系图.py 标在线框左上角。
+% 编译（在本目录 工具/ 下，XeLaTeX 两遍；须先编译书稿正文，取图例中的一处交叉引用）：
+%   xelatex 谱系图-形式化版.tex && xelatex 谱系图-形式化版.tex
+% 第一次：编译两遍后运行生成脚本，它写出 程序号表.tex；再编译两遍、再运行一次脚本。
+% 编译时另写出 谱系图-形式化版.coords：各节点框与公式标注框的坐标（单位 pt）与整图边界框
+% 本文件只读取书稿中的源文件，不修改它们。
+% ============================================================
+\documentclass[12pt,border={0pt 14pt 0pt 4pt}]{standalone}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\IfFontExistsTF{Songti SC}{\setCJKmainfont{Songti SC}}{\setCJKmainfont{DejaVu Serif}}% 后者仅供无宋体环境试排
+\usepackage{amsmath,amssymb,array}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,decorations.markings,decorations.pathmorphing,
+  calc,angles,quotes,shapes.multipart,backgrounds,fit}
+\DeclareMathOperator{\Li}{Li}
+\DeclareMathOperator{\li}{li}
+\DeclareMathOperator{\Ei}{Ei}
+\usepackage{xr-hyper}
+\usepackage[hidelinks]{hyperref}
+\externaldocument{../../书稿/素数计数与黎曼猜想-预印本}
+\providecommand{\spectrumStage}{16}
+
+% 出处节号改为程序号：源文件用 \providecommand 定义 \secp，这里先定义，源文件中的定义不再生效。
+% 每处 \secp 按排版顺序编号。没有 程序号表.tex 时输出定位记号 @n@，生成脚本据此判断第 n 处属于哪一条，
+% 写出 程序号表.tex（第几处 → 程序号与状态色）；有了它就在该处写程序号。每条只在第一处写，其余几处不显示。
+% 条目有增删、需要重新定位时：删去 程序号表.tex，按上述顺序再做一遍。
+\definecolor{secp-ok}{HTML}{2E9D5B}
+\definecolor{secp-part}{HTML}{C99100}
+\definecolor{secp-no}{HTML}{858F95}
+\makeatletter
+\newcount\secp@no
+\newif\ifsecp@table
+\newcommand{\secpdef}[3]{\expandafter\gdef\csname secp@id@#1\endcsname{\textcolor{#3}{\sffamily\bfseries #2}}}
+\InputIfFileExists{程序号表.tex}{\secp@tabletrue}{}
+\protected\def\secp#1{\global\advance\secp@no by 1
+  \ifsecp@table
+    \ifcsname secp@id@\the\secp@no\endcsname\,\csname secp@id@\the\secp@no\endcsname\fi
+  \else\,@\the\secp@no @\fi}
+\makeatother
+
+% ---- 坐标导出（与 知识谱系图/谱系图-网页版.tex 相同） ----
+\newwrite\coordout
+\makeatletter
+\newcommand\dumpnode[1]{%
+  \pgfpointanchor{#1}{south west}\pgf@xa=\pgf@x\pgf@ya=\pgf@y
+  \pgfpointanchor{#1}{north east}%
+  \immediate\write\coordout{#1 \strip@pt\pgf@xa\space\strip@pt\pgf@ya\space\strip@pt\pgf@x\space\strip@pt\pgf@y}}
+\gdef\lablist{}
+\tikzset{every picture/.append style={execute at begin picture={%
+  \tikzset{lab/.append style={append after command={\pgfextra{\xdef\lablist{\lablist,\tikzlastnode}}}}}}}}
+\newcount\labno
+\tikzset{every picture/.append style={execute at end picture={%
+  \ifcsname pgf@sh@ns@zeta\endcsname
+    \immediate\openout\coordout=\jobname.coords
+    \pgfpointanchor{current bounding box}{south west}\pgf@xa=\pgf@x\pgf@ya=\pgf@y
+    \pgfpointanchor{current bounding box}{north east}%
+    \immediate\write\coordout{BBOX \strip@pt\pgf@xa\space\strip@pt\pgf@ya\space\strip@pt\pgf@x\space\strip@pt\pgf@y}%
+    \@for\nd:={J,pi,th,ps,mu,Lam,Li,gamma,zeta,xi,NT,zero,rh,eq,prod,xiRH}\do{\dumpnode{\nd}}%
+    \labno=0
+    \@for\nd:=\lablist\do{\ifx\nd\@empty\else\global\advance\labno by1
+      \pgfpointanchor{\nd}{south west}\pgf@xa=\pgf@x\pgf@ya=\pgf@y
+      \pgfpointanchor{\nd}{north east}%
+      \immediate\write\coordout{L\the\labno\space\strip@pt\pgf@xa\space\strip@pt\pgf@ya\space\strip@pt\pgf@x\space\strip@pt\pgf@y}\fi}%
+    \immediate\closeout\coordout
+  \fi}}}
+\makeatother
+
+\begin{document}
+\input{../../书稿/图谱/谱系关系图-core-B.tex}
+\end{document}

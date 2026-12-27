@@ -63,8 +63,15 @@ theorem cor_7_5_2 : Real.Gamma (1 / 2) = √π :=
 theorem thm_7_6_1 {s : ℂ} (hs : ∀ m : ℕ, s ≠ -m) : Complex.Gamma s ≠ 0 :=
   Complex.Gamma_ne_zero hs
 
-/-- 推论 7.7.4（n! 的渐近形式）：n → ∞ 时，n! ~ √(2πn) (n/e)^n。 -/
-theorem cor_7_7_4 :
+/-- 定理 7.7.1（倍元公式，Legendre）：Γ(s)Γ(s + 1/2) = 2^{1−2s} √π Γ(2s)。
+书中在 2s ∉ {0, −1, −2, …} 时陈述；Mathlib 的形式对一切复数 s 成立（Γ 在极点取值 0）。 -/
+theorem thm_7_7_1 (s : ℂ) :
+    Complex.Gamma s * Complex.Gamma (s + 1 / 2) = 2 ^ (1 - 2 * s) * (√π : ℂ) * Complex.Gamma (2 * s) := by
+  rw [Complex.Gamma_mul_Gamma_add_half]
+  ring
+
+/-- 推论 7.8.4（n! 的渐近形式）：n → ∞ 时，n! ~ √(2πn) (n/e)^n。 -/
+theorem cor_7_8_4 :
     (fun n : ℕ => (n ! : ℝ)) ~[atTop] fun n => Real.sqrt (2 * n * π) * (n / Real.exp 1) ^ n :=
   Stirling.factorial_isEquivalent_stirling
 

@@ -70,7 +70,7 @@
   "gamma": {
    "title": "$\\Gamma$ 函数",
    "def": "$\\Gamma(s)=\\int_0^\\infty t^{s-1}e^{-t}\\,dt$（$\\operatorname{Re}s>0$），由递推亚纯延拓到 $\\mathbb C$，极点为 $0,-1,-2,\\dots$。",
-   "role": "$\\zeta$ 的积分表示与函数方程中的因子；余元公式与 Stirling 公式用于延拓与估计。",
+   "role": "$\\zeta$ 的积分表示与函数方程中的因子；余元公式、倍元公式用于两种函数方程的互推，Stirling 公式用于估计。",
    "sec": [
     "sec:gamma_def",
     "sec:gamma_continuation",

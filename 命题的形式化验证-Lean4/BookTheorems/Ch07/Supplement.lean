@@ -86,7 +86,7 @@ theorem cor_7_4_2 (s : ℂ) (hs : ∀ m : ℕ, s ≠ -m) (n : ℕ) :
     rw [Nat.cast_succ, ← add_assoc, Complex.Gamma_add_one _ hne, ih, Finset.prod_range_succ]
     ring
 
-/-! ## 引理 7.7.5（log Γ 的 Gauss 极限形式）
+/-! ## 引理 7.8.5（log Γ 的 Gauss 极限形式）
 
 书中的 log Γ 是割平面 ℂ \ (−∞, 0] 上的一个分支：全纯、指数为 Γ、在正实轴上取实值。
 mathlib 没有复的 log Γ，这里把它构造出来：令
@@ -260,10 +260,10 @@ lemma exp_logGammaSeqC {s : ℂ} (hs : s ∈ slitPlane) {n : ℕ} (hn : n ≠ 0)
       Complex.exp_log (slitPlane_ne_zero (add_nat_mem_slitPlane hs k))
   rw [logGammaSeqC, GammaSeq, Complex.exp_sub, Complex.exp_add, h1, h2, h3]
 
-/-- 引理 7.7.5（log Γ 的 Gauss 极限形式）：在割平面 ℂ \ (−∞, 0] 上，
+/-- 引理 7.8.5（log Γ 的 Gauss 极限形式）：在割平面 ℂ \ (−∞, 0] 上，
 G_n(s) = s log n + log n! − Σ_{k=0}^{n} Log(s + k) 局部一致收敛到 log Γ(s)，其中 log Γ 是
 割平面上全纯、指数为 Γ、在正实轴上等于实对数 log Γ(x) 的分支。 -/
-theorem lem_7_7_5 :
+theorem lem_7_8_5 :
     TendstoLocallyUniformlyOn (fun n s => logGammaSeqC s n) logGammaC atTop slitPlane ∧
       DifferentiableOn ℂ logGammaC slitPlane ∧
       (∀ s ∈ slitPlane, Complex.exp (logGammaC s) = Gamma s) ∧
@@ -304,12 +304,12 @@ lemma Gamma_ne_zero_of_mem_slitPlane {s : ℂ} (hs : s ∈ slitPlane) : Gamma s 
     or_false] at hs
   linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
 
-/-- 引理 7.7.5（续）：分支的唯一性。若 M 在割平面上全纯、exp M = Γ、M(1) = 0，则 M = logGammaC。
+/-- 引理 7.8.5（续）：分支的唯一性。若 M 在割平面上全纯、exp M = Γ、M(1) = 0，则 M = logGammaC。
 即 logGammaC 正是书中选定的 log Γ 分支。 -/
-theorem lem_7_7_5_unique {M : ℂ → ℂ} (hM : DifferentiableOn ℂ M slitPlane)
+theorem lem_7_8_5_unique {M : ℂ → ℂ} (hM : DifferentiableOn ℂ M slitPlane)
     (hexp : ∀ s ∈ slitPlane, Complex.exp (M s) = Gamma s) (h1 : M 1 = 0) :
     ∀ s ∈ slitPlane, M s = logGammaC s := by
-  obtain ⟨-, hL, hLexp, hLreal⟩ := lem_7_7_5
+  obtain ⟨-, hL, hLexp, hLreal⟩ := lem_7_8_5
   obtain ⟨g, hg_def⟩ : ∃ g : ℂ → ℂ, g = fun s => M s - logGammaC s := ⟨_, rfl⟩
   have hg : DifferentiableOn ℂ g slitPlane := by rw [hg_def]; exact hM.sub hL
   have hg1 : ∀ s ∈ slitPlane, Complex.exp (g s) = 1 := fun s hs => by

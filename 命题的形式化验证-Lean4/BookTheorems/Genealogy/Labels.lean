@@ -139,11 +139,14 @@ theorem L03_J_eq_sum_pi {x : ℝ} (hx : 0 ≤ x) :
 由 L3 与 Möbius 反演（幂次族，加权形式，定理 A.3.1）得到。 -/
 theorem L02_pi_eq_sum_mobius_J {x : ℝ} (hx : 1 ≤ x) :
     primePi x = ∑ n ∈ Finset.Icc 1 ⌊Real.logb 2 x⌋₊, (mu n : ℝ) / n * J (x ^ ((1 : ℝ) / n)) := by
+  -- 【导读】思路与附录 A 相同：L3 给出 J(x) = Σ (1/k) π(x^{1/k})，再用 Möbius 反演把它"倒过来"。
+  -- 第一步：y < 2 时 π(y) = 0。这是反演定理的起点条件，保证各个和式都只有有限项。
   have hF0 : ∀ y : ℝ, 1 ≤ y → y < 2 → ((primePi y : ℝ) : ℂ) = 0 := by
     intro y h1 h2
     have hfl : ⌊y⌋₊ = 1 :=
       (Nat.floor_eq_iff (by linarith)).mpr ⟨by exact_mod_cast h1, by push_cast; linarith⟩
     simp [primePi, hfl]
+  -- 第二步：把 L3 写成反演定理要求的形式（取复数值，求和上界 ν(y) = ⌊log₂ y⌋）。
   have hG : ∀ y : ℝ, 1 ≤ y → ((J y : ℝ) : ℂ) = ∑ k ∈ Finset.Icc 1 (BookTheorems.AppA.nu y),
       1 / (k : ℂ) * ((primePi (y ^ (1 / (k : ℝ))) : ℝ) : ℂ) := by
     intro y hy
@@ -151,6 +154,8 @@ theorem L02_pi_eq_sum_mobius_J {x : ℝ} (hx : 1 ≤ x) :
       Complex.ofReal_sum]
     refine Finset.sum_congr rfl fun k _ => ?_
     rw [Complex.ofReal_mul, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_natCast]
+  -- 第三步：代入定理 A.3.1（加权形式）：由 G(y) = Σ (1/k) F(y^{1/k}) 得 F(y) = Σ (μ(n)/n) G(y^{1/n})。
+  -- 最后 exact_mod_cast 把复数等式转回实数等式。
   have h := BookTheorems.AppA.thm_A_3_1_weighted (F := fun y => ((primePi y : ℝ) : ℂ))
     (G := fun y => ((J y : ℝ) : ℂ)) hF0 hG hx
   exact_mod_cast h
@@ -182,7 +187,12 @@ theorem L08_vonMangoldt_eq_neg_sum_mobius_log (n : ℕ) :
     = -∑ d ∈ n.divisors, (ArithmeticFunction.moebius d : ℝ) * Real.log d
   rw [h, neg_neg]
 
-/-- L4　由 π 表出 θ（Abel 求和）：θ(x) = π(x) log x − ∫_2^x π(t)/t dt（x ≥ 2）。 -/
+/-- L4　由 π 表出 θ（Abel 求和）：θ(x) = π(x) log x − ∫_2^x π(t)/t dt（x ≥ 2）。
+
+【导读】θ(x) = Σ_{p ≤ x} log p 是以 log 为权重对素数求和。Abel 求和（分部求和）把"对素数求和"
+换成"对 π 的积分"：Σ_{p ≤ x} log p = π(x) log x − ∫_2^x π(t) (log t)′ dt，其中 (log t)′ = 1/t；
+下限取 2 是因为 t < 2 时 π(t) = 0。Mathlib 已有这条定理，这里直接引用并换成谱系图的记号。
+对照附录 B（Abel 求和与 Stieltjes 积分）。 -/
 theorem L04_theta_eq_pi_log_sub_integral {x : ℝ} (hx : 2 ≤ x) :
     theta x = primePi x * Real.log x - ∫ t in (2 : ℝ)..x, primePi t / t :=
   Chebyshev.theta_eq_primeCounting_mul_log_sub_integral hx
@@ -313,12 +323,16 @@ theorem re_half_add_I_mul (w : ℂ) : (1 / 2 + Complex.I * w).re = 1 / 2 - w.im 
 theorem L30_Xi :
     (∀ z : ℂ, Xi (-z) = Xi z) ∧ (∀ t : ℝ, (Xi t).im = 0) ∧
       (RiemannHypothesis ↔ ∀ z : ℂ, Xi z = 0 → z.im = 0) := by
+  -- 【导读】第一部分：Ξ 是偶函数。½ − iz = 1 − (½ + iz)，所以 Ξ(−z) = ξ(1 − s) = ξ(s) = Ξ(z)，
+  -- 用的是函数方程 ξ(1 − s) = ξ(s)。
   have heven : ∀ z : ℂ, Xi (-z) = Xi z := fun z => by
     show BookExamples.Xi.xi (1 / 2 + Complex.I * -z) = BookExamples.Xi.xi (1 / 2 + Complex.I * z)
     rw [← BookExamples.Xi.xi_one_sub (1 / 2 + Complex.I * z)]
     congr 1
     ring
   refine ⟨heven, fun t => ?_, ?_⟩
+  -- 第二部分：t 为实数时 Ξ(t) 是实数。ξ 满足 ξ(s̄) = ξ(s)‾（xi_conj），½ + it 的共轭是 ½ − it，
+  -- 于是 Ξ(t)‾ = Ξ(−t) = Ξ(t)，虚部为 0。
   · have hc : starRingEnd ℂ (Xi t) = Xi t := by
       show starRingEnd ℂ (BookExamples.Xi.xi (1 / 2 + Complex.I * t))
         = BookExamples.Xi.xi (1 / 2 + Complex.I * t)
@@ -328,8 +342,12 @@ theorem L30_Xi :
       rw [harg]
       exact heven (t : ℂ)
     exact Complex.conj_eq_iff_im.mp hc
+  -- 第三部分：RH ⇔ Ξ 的零点全为实数。关键是 Re(½ + iz) = ½ − Im z（re_half_add_I_mul），
+  -- 所以"零点的实部为 ½"与"z 是实数"是同一件事；再用临界带内 ξ 与 ζ 的零点相同（xi_eq_zero_iff）。
   · rw [L28_RH_statement]
     constructor
+    -- （⇒）设 RH 成立且 Ξ(z) = 0。令 s = ½ + iz，则 ξ(s) = 0；ξ 的零点都在临界带内（xi_zero_mem_strip），
+    -- 那里 ζ(s) = 0，由 RH 得 Re s = ½，即 Im z = 0。
     · intro h z hz
       have hx : BookExamples.Xi.xi (1 / 2 + Complex.I * z) = 0 := hz
       obtain ⟨h0, h1⟩ := xi_zero_mem_strip hx
@@ -337,6 +355,8 @@ theorem L30_Xi :
       have hre := h _ hζ h0 h1
       rw [re_half_add_I_mul] at hre
       linarith
+    -- （⇐）设 Ξ 的零点都是实数，ζ(s) = 0 且 s 在临界带内。取 z = −i(s − ½)，则 ½ + iz = s，
+    -- 于是 Ξ(z) = ξ(s) = 0，z 是实数，所以 Re s = ½。
     · intro h s hz h0 h1
       have hx := (BookExamples.Xi.xi_eq_zero_iff s h0 h1).mpr hz
       have hs : 1 / 2 + Complex.I * (-Complex.I * (s - 1 / 2)) = s := by
@@ -420,10 +440,13 @@ theorem l11Term_tsum {s : ℂ} {x : ℝ} (hx : 0 < x) :
 theorem L11_zeta_Gamma_integral {s : ℂ} (hs : 1 < s.re) :
     riemannZeta s * Complex.Gamma s
       = ∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ (s - 1) / (Complex.exp x - 1) := by
+  -- 【导读】第一步：第 n 项 x^{s−1}e^{−(n+1)x} 的绝对值是 x^{σ−1}e^{−(n+1)x}（σ = Re s），
+  -- 它的积分由实的 Γ 积分算出：Γ(σ)/(n+1)^σ。
   have hval : ∀ n : ℕ, ∫ x in Set.Ioi (0 : ℝ), ‖l11Term s n x‖
       = (1 / ((n : ℝ) + 1)) ^ s.re * Real.Gamma s.re := fun n => by
     rw [setIntegral_congr_fun measurableSet_Ioi (fun x hx => l11Term_norm s n hx)]
     exact Real.integral_rpow_mul_exp_neg_mul_Ioi (by linarith) (by positivity)
+  -- 第二步：σ > 1 时 Σ 1/(n+1)^σ 收敛，所以这些绝对值积分之和有限；这正是逐项积分的条件。
   have hsum : Summable fun n : ℕ => ∫ x in Set.Ioi (0 : ℝ), ‖l11Term s n x‖ := by
     simp_rw [hval]
     refine Summable.mul_right _ ?_
@@ -431,9 +454,12 @@ theorem L11_zeta_Gamma_integral {s : ℂ} (hs : 1 < s.re) :
     refine this.congr fun n => ?_
     push_cast
     rw [Real.div_rpow zero_le_one (by positivity), Real.one_rpow]
+  -- 第三步：把被积函数换成级数 Σ x^{s−1}e^{−(n+1)x}，即 1/(eˣ − 1) 的几何级数展开（l11Term_tsum）。
   have h1 : ∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ (s - 1) / (Complex.exp x - 1)
       = ∫ x in Set.Ioi (0 : ℝ), ∑' n, l11Term s n x :=
     setIntegral_congr_fun measurableSet_Ioi (fun x hx => (l11Term_tsum hx).symm)
+  -- 第四步：交换积分与求和。每一项的积分是 Γ(s)/(n+1)^s（l11Term_integral），
+  -- 提出公因子 Γ(s) 后，剩下的级数 Σ 1/(n+1)^s 就是 ζ(s)。
   rw [h1, ← integral_tsum_of_summable_integral_norm (l11Term_integrableOn hs) hsum]
   simp_rw [l11Term_integral hs]
   rw [tsum_mul_right, ← zeta_eq_tsum_one_div_nat_add_one_cpow hs]
@@ -824,6 +850,8 @@ theorem L01_RH_of_psi_bound
     (hψ : ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, ∀ x : ℝ, 1 ≤ x → |psi x - x| ≤ C * x ^ (1 / 2 + δ)) :
     RiemannHypothesis := by
   refine RH_of_no_zeros_right fun ρ hρ h1 h2 => ?_
+  -- 【导读】只需证明 ½ < Re ρ < 1 处 ζ(ρ) ≠ 0（左半边的零点由函数方程对称过来）。
+  -- 取 β 介于 ½ 与 Re ρ 之间，使用 δ = β − ½ 时的误差界 |ψ(x) − x| ≤ C x^β。
   set β := (1 / 2 + ρ.re) / 2 with hβdef
   have hβ0 : 0 ≤ β := by linarith
   have hβ1 : β < 1 := by linarith
@@ -835,7 +863,9 @@ theorem L01_RH_of_psi_bound
   set E : ℝ → ℝ := fun t => psi t - t with hEdef
   set F : ℂ → ℂ := fun s => mellin (tailFn E) (-s) with hFdef
   set A : ℂ → ℂ := fun s => s * (F s + 1 / (s - 1)) with hAdef
-  -- Re s > 1 上：ζ′(s) = −ζ(s) A(s)
+  -- 第一步（Re s > 1）：由 L16，−ζ′/ζ(s) = s ∫₁^∞ ψ(x) x^{−s−1} dx。把 ψ(x) 拆成 (ψ(x) − x) + x，
+  -- x 那一部分积出 s/(s − 1)，于是 −ζ′/ζ = s·(F(s) + 1/(s − 1)) = A(s)，即 ζ′ = −ζ·A。
+  -- 这里 F(s) = ∫₁^∞ (ψ(x) − x) x^{−s−1} dx，写成尾部函数 tailFn 的 Mellin 变换。
   have hid : ∀ s : ℂ, 1 < s.re → deriv riemannZeta s = -(riemannZeta s * A s) := by
     intro s hs
     have hz : riemannZeta s ≠ 0 := riemannZeta_ne_zero_of_one_lt_re hs
@@ -867,6 +897,8 @@ theorem L01_RH_of_psi_bound
       rw [div_eq_iff hz] at h16
       exact h16
     linear_combination (-1 : ℂ) * h16'
+  -- 第二步：误差界保证 F 在 Re s > β 上解析，所以 A 在 {Re s > β} 去掉 s = 1 的区域上解析。
+  -- 这个区域连通，由恒等定理，ζ′ = −ζ·A 在整个区域上成立，而不只是在 Re s > 1 上。
   have hD := halfPlane_diff_one_isOpen β
   have hζ := riemannZeta_analyticOnNhd β
   have hAd : DifferentiableOn ℂ A ({s : ℂ | β < s.re} \ {1}) := fun s hs =>
@@ -879,7 +911,8 @@ theorem L01_RH_of_psi_bound
   have hEq := eqOn_halfPlane_diff_one hβ1 hζ.deriv hR hid
   have hρD : ρ ∈ {s : ℂ | β < s.re} \ {1} :=
     ⟨hβρ, fun h => by rw [h] at h2; simp at h2⟩
-  -- ζ 在 ρ 处的阶有限且 ≥ 1
+  -- 第三步：零点阶数的矛盾。ζ 不恒为零，所以它在 ρ 处的零点阶有限，记为 m + 1（≥ 1，因为 ζ(ρ) = 0）。
+  -- 求导后 ζ′ 在 ρ 处的阶是 m；而 −ζ·A 的阶是 (m + 1) 加上 A 的阶，至少为 m + 1。两者相等，矛盾。
   have hζρ : AnalyticAt ℂ riemannZeta ρ := hζ ρ hρD
   have hfin : analyticOrderAt riemannZeta ρ ≠ ⊤ := by
     refine AnalyticOnNhd.analyticOrderAt_ne_top_of_isPreconnected hζ

@@ -1,7 +1,7 @@
 # 谱系图标注的形式化状态
 
 读者从谱系图的 34 个标注进入；每个标注下面列出它依赖的编号定理（地基）。
-已验证的标注在 `Labels.lean` 中有同名定理（以标注号开头）。
+已验证的标注在 `Labels.lean` 中有同名定理（以标注号开头）。标注号 L01–L34 即谱系图上公式标注的程序号，按谱系图坐标文件的顺序排定。
 
 状态：**已验证**＝陈述与谱系图一致并已证明；**部分**＝所需结论已在各章证明，但尚未写成谱系图上的形式，或只证明了其中一部分；**未验证**＝尚未形式化（注明原因）。
 
@@ -25,7 +25,7 @@
 | L8 | 由 μ 表出 Λ | 已验证 | `L08_vonMangoldt_eq_neg_sum_mobius_log` | Λ(n) = −Σ_{d∣n} μ(d) log d；例题 S3a |
 | L9 | ψ 的定义 | 已验证 | `L09_psi_def` | mathlib `Chebyshev.psi` 的定义 |
 | L10 | 素数定理 | 未验证 | — | 【Tau Ceti 已有】强素数定理 `Chebyshev.exists_isBigO_psi_sub_id_mul_exp_neg_mul_sqrt_log`（ψ(x) − x = O(x e^{−c√log x})，Tau Ceti 的 Chebyshev/DeLaValleePoussin.lean），由它得 ψ(x) ∼ x；再到 π(x) ∼ Li(x) 只差一步 Abel 求和，可用本项目的 L4、L5。定理 1.3.1、12.x；解析输入 ζ(1+it) ≠ 0（定理 9.6.2）已验证 |
-| L11 | ζ 的积分表示 ζΓ=∫x^{s−1}/(eˣ−1) | 已验证 | `L11_zeta_Gamma_integral` | 不在 121 条清单中，在此补证（Re s > 1）：1/(eˣ−1) 展成几何级数，逐项用 Γ 积分，范数可和保证逐项积分 |
+| L11 | ζ 的积分表示 ζΓ=∫x^{s−1}/(eˣ−1) | 已验证 | `L11_zeta_Gamma_integral` | 不在 122 条清单中，在此补证（Re s > 1）：1/(eˣ−1) 展成几何级数，逐项用 Γ 积分，范数可和保证逐项积分 |
 | L12 | 1/ζ 的 Dirichlet 级数 | 已验证 | `L12_inv_zeta` | 定理 5.8.1 |
 | L13 | 由 J 表出 ψ | 已验证 | `L13_psi_eq_stieltjes_J` | 第 2 章（ψ 与 J），附录 B 的阶梯 Stieltjes 积分 |
 | L14 | 由 ψ 表出 J | 已验证 | `L14_J_eq_stieltjes_psi` | 同上 |
@@ -46,8 +46,53 @@
 | L29 | RH 的计数表述 | 未验证 | — | 【有部件需补证】Tau Ceti 有 N(T) 的定义（`riemannZetaData.zeroCountingFunction`），需定义 N₀(T) 并证明 RH ⇔ N₀(T) = N(T) |
 | L30 | 变量代换 Ξ(z)=ξ(½+iz) | 已验证 | `L30_Xi` | Ξ 为偶函数、在实轴上取实值；RH ⇔ Ξ 的零点全为实数（用命题 10.2.3、例题 S4a，及 mathlib 的 Λ 共轭对称性） |
 | L31 | Γ 的递推延拓 | 已验证 | `L31_Gamma_shift` | 推论 7.4.2、定理 7.3.1 |
-| L32 | 两种对数积分只差常数 | 已验证 | `L32_Li_eq_li_sub` | 不在 121 条清单中，在此补证：定义主值积分 li（ε → 0+ 的极限，并证明 x > 1 时极限存在），得 Li(x) = li(x) − li(2)（x > 1） |
+| L32 | 两种对数积分只差常数 | 已验证 | `L32_Li_eq_li_sub` | 不在 122 条清单中，在此补证：定义主值积分 li（ε → 0+ 的极限，并证明 x > 1 时极限存在），得 Li(x) = li(x) − li(2)（x > 1） |
 | L33 | ψ₀ 显式公式 | 未验证 | — | 【有部件需补证】Tau Ceti 有截断显式公式 `TauCeti.LFunctions.chebyshevPsi_explicitFormula`（误差 C x log²x / T，要求 2 ≤ T ≤ x）；书中 T → ∞ 的极限形式还需补证截断误差在 T > x 时受控。定理 14.5.4 |
 | L34 | J₀ 显式公式 | 未验证 | — | 【无现成形式化】需定义复的 li(z) 与 Ei、取 li(x^ρ) = Ei(ρ log x)，处理零点和的条件收敛，并由附录 I 确定常数 −log 2；Tau Ceti 中未找到（只有实的 li 与 Weil 型显式公式）。定理 14.6.3、附录 I；实主值积分 li 已在 L32 中定义 |
 
 统计：已验证 22，部分 1，未验证 11。
+
+## 节点框内容
+
+谱系图的 16 个节点框中，有的只写对象名称（定义），有的写有公式或命题。下表逐条列出并编程序号 N01–N28（按节点 J、π、θ、ψ、μ、Λ、Li、Γ、ζ、ξ、N(T)、零点、RH、算术等价、Hadamard 乘积、Ξ 的次序，同一框内从上到下、从左到右），Lean 定理见 `Nodes.lean`（名字以程序号开头），定义见 `Objects.lean` 与 `Labels.lean`。状态：**已定义**＝Lean 中已有定义；**未定义**＝尚无定义；其余同上表。
+
+| 程序号 | 节点 | 框内命题 | 状态 | Lean | 说明 |
+|---|---|---|---|---|---|
+| N01 | `J` | J(x)（黎曼素数幂计数函数） | 已定义 | `J` | Objects.lean，第 2 章 `BookTheorems.Ch02.J` |
+| N02 | `pi` | π(x) | 已定义 | `primePi` | Objects.lean |
+| N03 | `th` | θ(x) | 已定义 | `theta` | Objects.lean，mathlib `Chebyshev.theta` |
+| N04 | `ps` | ψ(x) | 已定义 | `psi` | Objects.lean，mathlib `Chebyshev.psi` |
+| N05 | `mu` | μ(n) | 已定义 | `mu` | Objects.lean，mathlib `ArithmeticFunction.moebius` |
+| N06 | `Lam` | Λ(n) | 已定义 | `Lam` | Objects.lean，mathlib `ArithmeticFunction.vonMangoldt` |
+| N07 | `Li` | Li(x) = ∫₂ˣ dt/log t | 已定义 | `N07_Li_def` | 定义 `Li` 在 Labels.lean（L32） |
+| N08 | `Li` | 复的 li(z)：Ω 上的分支 | 未定义 | — | §13.4。【无现成形式化】需在 Ω = ℂ ∖ ((−∞, 0] ∪ [1, ∞)) 上定义 li 的解析分支；Tau Ceti 只有实的 li |
+| N09 | `Li` | li(x^ρ) := Ei(ρ log x) | 未定义 | — | §13.5（命题 13.5.2 为 C 类）。【无现成形式化】需定义复的指数积分 Ei |
+| N10 | `gamma` | Γ(s) = ∫₀^∞ t^{s−1}e^{−t} dt（Re s > 0） | 已验证 | `N10_gamma_integral` | §7.2 |
+| N11 | `gamma` | 亚纯延拓；极点为 0, −1, −2, … | 已验证 | `N11_gamma_meromorphic` | 定理 7.4.1 |
+| N12 | `gamma` | 余元公式、倍元公式 | 已验证 | `N12_gamma_reflection`、`N12_gamma_duplication` | 定理 7.5.1、定理 7.7.1；倍元公式即 Mathlib 的 Complex.Gamma_mul_Gamma_add_half |
+| N13 | `gamma` | Stirling 公式 | 未验证 | — | 定理 7.8.1（C 类）。mathlib 只有阶乘与实 Γ 的渐近；Tau Ceti 在 Riemann–Siegel θ 的渐近中用到 Stirling 展开，是否有复形式的现成定理未逐条核对 |
+| N14 | `zeta` | ζ(s) = Σ 1/n^s = ∏_p 1/(1 − p^{−s})（Re s > 1） | 已验证 | `N14_zeta_dirichlet_euler` | 定理 5.3.1 |
+| N15 | `zeta` | 延拓到 s ∈ ℂ ∖ {1} | 已验证 | `N15_zeta_continuation` | §9.5 |
+| N16 | `zeta` | 非对称函数方程 | 已验证 | `N16_zeta_fe_asymmetric` | 定理 9.3.1 |
+| N17 | `zeta` | 两种函数方程等价（⇕） | 已验证 | `N17_zeta_fe_equiv`、`gamma_factor_identity` | 在此补证：把 ζ(s)、ζ(1 − s) 换成任意 a、b，两种关系互相推出，差别是 Γ 因子恒等式（Legendre 倍元公式与余元公式） |
+| N18 | `zeta` | 对称函数方程 | 已验证 | `N18_zeta_fe_symmetric` | 在此补证（由 mathlib 的 Λ(1 − s) = Λ(s)）；除去 Γ(s/2)、Γ((1−s)/2) 的极点 |
+| N19 | `xi` | ξ(s) = ξ(1 − s) | 已验证 | `N19_xi_symm` | 命题 10.2.3（同 L20） |
+| N20 | `NT` | N(T)、N₀(T) 的定义 | 未定义 | — | §11.2。【有部件需补证】Tau Ceti 有 N(T)（`riemannZetaData.zeroCountingFunction`），N₀(T) 需另行定义；见 L29 |
+| N21 | `zero` | 非平凡零点在开临界带 0 < Re ρ < 1 内 | 已验证 | `N21_zero_strip` | 推论 9.6.3（同 L26） |
+| N22 | `zero` | 临界线上的非平凡零点无穷多（Hardy 定理） | 未验证 | — | 定理 G.1.1（C 类）。【无现成形式化】mathlib 与 Tau Ceti 都有 Hardy Z 函数，未找到 Hardy 定理本身 |
+| N23 | `zero` | 平凡零点 −2, −4, −6, … | 已验证 | `N23_zero_trivial` | §9.6 |
+| N24 | `zero` | 非平凡零点关于实轴与临界线对称 | 已验证 | `N24_zero_symmetry` | 在此补证：ρ̄、1 − ρ、1 − ρ̄ 也是零点 |
+| N25 | `rh` | RH：全部非平凡零点满足 Re ρ = ½ | 已验证 | `L28_RH_statement` | 只核对陈述（与 mathlib 的 `RiemannHypothesis` 等价），不证明 RH |
+| N26 | `eq` | 三条算术等价与 M(x) 的定义 | 部分 | `mertens`、`L01_RH_of_psi_bound` | 同 L1：三条的"误差界 ⇒ RH"已证 |
+| N27 | `prod` | Hadamard 乘积 | 未验证 | — | 同 L22。【Tau Ceti 已有】 |
+| N28 | `xiRH` | Ξ(z) = ξ(½ + iz) 的零点全为实数（⇔ RH） | 已验证 | `L30_Xi` | 同 L30 |
+
+## 推荐阅读的形式化证明
+
+下面几条证明较短，步骤与书中推导一一对应，代码中有中文【导读】注释，适合对照阅读：
+
+- L2：Möbius 反演怎样从抽象形式落到 π 与 J（附录 A）
+- L4：Abel 求和把对素数的求和换成对 π 的积分（附录 B）
+- L11：1/(eˣ − 1) 展成几何级数后逐项用 Γ 积分（§5.10）
+- L30：RH 为什么等价于 Ξ 的零点全为实数（§11.4）
+- L1：误差界怎样经 Mellin 变换、恒等定理与零点阶数推出 RH（`L01_RH_of_psi_bound`，§15.2）
