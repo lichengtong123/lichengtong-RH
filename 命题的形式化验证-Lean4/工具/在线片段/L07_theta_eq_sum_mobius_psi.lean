@@ -1,0 +1,247 @@
+import Mathlib
+
+-- 程序号对应的 Lean 声明 BookTheorems.Genealogy.L07_theta_eq_sum_mobius_psi 及其依赖，取自 lichengtong-RH 仓库
+
+noncomputable section
+
+namespace BookTheorems.Genealogy
+/-- 第一 Chebyshev 函数 θ(x) = Σ_{p ≤ x} log p。 -/
+noncomputable abbrev theta (x : ℝ) : ℝ := Chebyshev.theta x
+end BookTheorems.Genealogy
+
+namespace BookTheorems.Genealogy
+/-- Möbius 函数 μ(n)。 -/
+abbrev mu : ArithmeticFunction ℤ := ArithmeticFunction.moebius
+end BookTheorems.Genealogy
+
+namespace BookTheorems.Genealogy
+/-- 第二 Chebyshev 函数 ψ(x) = Σ_{n ≤ x} Λ(n)。 -/
+noncomputable abbrev psi (x : ℝ) : ℝ := Chebyshev.psi x
+end BookTheorems.Genealogy
+
+namespace BookTheorems.AppA
+open Finset ArithmeticFunction
+open scoped ArithmeticFunction.Moebius
+/-- ν(x) = ⌊log₂ x⌋。 -/
+noncomputable def nu (x : ℝ) : ℕ := ⌊Real.logb 2 x⌋₊
+end BookTheorems.AppA
+
+namespace BookTheorems.Ch02
+open Real Filter Asymptotics
+open scoped ArithmeticFunction.vonMangoldt
+/-- 定理（ψ 与 θ）：对 x ≥ 1，ψ(x) = ∑_{k=1}^{ν(x)} θ(x^{1/k})，其中 ν(x) = ⌊log₂ x⌋。
+
+mathlib 的结论对 x ≥ 0 成立，ν(x) 写作 ⌊log x / log 2⌋；`Real.logb 2 x` 按定义就是 log x / log 2。 -/
+theorem thm_2_psi_eq_sum_theta {x : ℝ} (hx : 1 ≤ x) :
+    Chebyshev.psi x
+      = ∑ k ∈ Finset.Icc 1 ⌊Real.logb 2 x⌋₊, Chebyshev.theta (x ^ ((1 : ℝ) / k)) := by
+  rw [Real.logb]
+  exact Chebyshev.psi_eq_sum_theta (by linarith)
+end BookTheorems.Ch02
+
+namespace BookTheorems.Genealogy
+open scoped ArithmeticFunction.vonMangoldt
+open MeasureTheory
+/-- L6　由 θ 表出 ψ：ψ(x) = Σ_{k ≥ 1} θ(x^{1/k})。
+
+k > log₂ x 时 x^{1/k} < 2，θ(x^{1/k}) = 0，所以和式只到 ⌊log₂ x⌋。（第 2 章） -/
+theorem L06_psi_eq_sum_theta {x : ℝ} (hx : 1 ≤ x) :
+    psi x = ∑ k ∈ Finset.Icc 1 ⌊Real.logb 2 x⌋₊, theta (x ^ ((1 : ℝ) / k)) :=
+  BookTheorems.Ch02.thm_2_psi_eq_sum_theta hx
+end BookTheorems.Genealogy
+
+namespace BookTheorems.AppA
+open Finset ArithmeticFunction
+open scoped ArithmeticFunction.Moebius
+lemma one_le_rpow_one_div {y : ℝ} (hy : 1 ≤ y) (k : ℕ) : 1 ≤ y ^ (1 / (k : ℝ)) :=
+  Real.one_le_rpow hy (by positivity)
+end BookTheorems.AppA
+
+namespace BookTheorems.Ch09
+open Complex
+open Set MeasureTheory Filter
+open scoped Real
+open HurwitzZeta
+/-- ω(x) = ∑_{n≥1} e^{−πn²x}。 -/
+noncomputable def omega (x : ℝ) : ℝ := ∑' n : ℕ, Real.exp (-π * ((n : ℝ) + 1) ^ 2 * x)
+end BookTheorems.Ch09
+
+namespace BookTheorems.AppA
+open Finset ArithmeticFunction
+open scoped ArithmeticFunction.Moebius
+/-- k > ν(y) 时 y^{1/k} < 2。 -/
+lemma rpow_one_div_lt_two {y : ℝ} (hy : 1 ≤ y) {k : ℕ} (hk : nu y < k) : y ^ (1 / (k : ℝ)) < 2 := by
+  have hk0 : (0 : ℝ) < k := Nat.cast_pos.mpr (Nat.zero_lt_of_lt hk)
+  have h1 : Real.logb 2 y < k := Nat.lt_of_floor_lt hk
+  have hy0 : 0 < y := by linarith
+  rw [Real.logb, div_lt_iff₀ (Real.log_pos one_lt_two)] at h1
+  rw [← Real.log_lt_log_iff (Real.rpow_pos_of_pos hy0 _) two_pos, Real.log_rpow hy0, one_div,
+    inv_mul_lt_iff₀ hk0]
+  exact h1
+end BookTheorems.AppA
+
+namespace BookTheorems.AppA
+open Finset ArithmeticFunction
+open scoped ArithmeticFunction.Moebius
+/-- 求和上限可以放大到任意 N ≥ ν(y)：多出的项 F(y^{1/k}) 中 1 ≤ y^{1/k} < 2，都为 0。 -/
+lemma sum_extend {F : ℝ → ℂ} (hF0 : ∀ y, 1 ≤ y → y < 2 → F y = 0) {y : ℝ} (hy : 1 ≤ y)
+    {N : ℕ} (hN : nu y ≤ N) (c : ℕ → ℂ) :
+    ∑ k ∈ Icc 1 N, c k * F (y ^ (1 / (k : ℝ))) = ∑ k ∈ Icc 1 (nu y), c k * F (y ^ (1 / (k : ℝ))) := by
+  symm
+  refine sum_subset (Icc_subset_Icc_right hN) fun k hk hk' => ?_
+  have : nu y < k := by
+    rw [mem_Icc] at hk hk'
+    omega
+  rw [hF0 _ (one_le_rpow_one_div hy k) (rpow_one_div_lt_two hy this), mul_zero]
+end BookTheorems.AppA
+
+namespace BookTheorems.AppA
+open Finset ArithmeticFunction
+open scoped ArithmeticFunction.Moebius
+/-- n ≥ 1 时 ν(x^{1/n}) ≤ ν(x)。 -/
+lemma nu_rpow_le {x : ℝ} (hx : 1 ≤ x) {n : ℕ} (hn : 1 ≤ n) : nu (x ^ (1 / (n : ℝ))) ≤ nu x := by
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn
+  apply Nat.floor_le_floor
+  apply Real.logb_le_logb_of_le one_lt_two (Real.rpow_pos_of_pos (by linarith) _)
+  calc x ^ (1 / (n : ℝ)) ≤ x ^ (1 : ℝ) :=
+        Real.rpow_le_rpow_of_exponent_le hx (by rw [div_le_one hn0]; exact_mod_cast hn)
+    _ = x := Real.rpow_one x
+end BookTheorems.AppA
+
+namespace BookTheorems.AppA
+open ArithmeticFunction
+open scoped ArithmeticFunction.Moebius ArithmeticFunction.zeta
+/-- 引理 A.1.1：∑_{d∣n} μ(d) = 1（n = 1），= 0（n > 1）。
+
+书中对 n ≥ 1 陈述；n = 0 时左边是空和，右边也是 0，所以这里对一切 n 陈述。 -/
+theorem lem_A_1_1 (n : ℕ) : ∑ d ∈ n.divisors, (μ d : ℤ) = if n = 1 then 1 else 0 := by
+  -- mathlib：卷积 μ * ζ = 1（ζ 是恒等于 1 的算术函数，1 是卷积的单位元）。
+  rw [← coe_mul_zeta_apply, moebius_mul_coe_zeta, ArithmeticFunction.one_apply]
+end BookTheorems.AppA
+
+namespace BookTheorems.AppA
+open Finset ArithmeticFunction
+open scoped ArithmeticFunction.Moebius
+/-- 定理 A.3.1（Möbius 反演，幂次族）的一般形式：设 F(y) = 0（1 ≤ y < 2），
+w 完全积性且 w(1) = 1。若对一切 y ≥ 1，G(y) = ∑_{k=1}^{ν(y)} w(k) F(y^{1/k})，
+则对一切 x ≥ 1，F(x) = ∑_{n=1}^{ν(x)} μ(n) w(n) G(x^{1/n})。
+
+书中还假设 G(y) = 0（1 ≤ y < 2）；它由 G 的表达式自动成立，证明用不到，所以略去。 -/
+theorem thm_A_3_1 {F G : ℝ → ℂ} (w : ℕ → ℂ) (hw : ∀ m n, w (m * n) = w m * w n)
+    (hw1 : w 1 = 1) (hF0 : ∀ y, 1 ≤ y → y < 2 → F y = 0)
+    (hG : ∀ y, 1 ≤ y → G y = ∑ k ∈ Icc 1 (nu y), w k * F (y ^ (1 / (k : ℝ))))
+    {x : ℝ} (hx : 1 ≤ x) :
+    F x = ∑ n ∈ Icc 1 (nu x), (μ n : ℂ) * w n * G (x ^ (1 / (n : ℝ))) := by
+  set M := nu x with hM
+  -- 第一步：把 G(x^{1/n}) 展开，求和上限统一取 M = ν(x)
+  have step1 : ∀ n ∈ Icc 1 M, G (x ^ (1 / (n : ℝ)))
+      = ∑ k ∈ Icc 1 M, w k * F (x ^ (1 / ((n * k : ℕ) : ℝ))) := by
+    intro n hn
+    have hn1 : 1 ≤ n := (mem_Icc.mp hn).1
+    have hy : 1 ≤ x ^ (1 / (n : ℝ)) := one_le_rpow_one_div hx n
+    rw [hG _ hy, ← sum_extend hF0 hy (nu_rpow_le hx hn1) w]
+    refine sum_congr rfl fun k _ => ?_
+    rw [← Real.rpow_mul (by linarith),
+      show (1 / (n : ℝ)) * (1 / (k : ℝ)) = 1 / ((n * k : ℕ) : ℝ) by push_cast; ring]
+  -- 第二步：写成 (n, k) 上的二重和
+  have step2 : ∑ n ∈ Icc 1 M, (μ n : ℂ) * w n * G (x ^ (1 / (n : ℝ)))
+      = ∑ p ∈ Icc 1 M ×ˢ Icc 1 M,
+          (μ p.1 : ℂ) * w (p.1 * p.2) * F (x ^ (1 / ((p.1 * p.2 : ℕ) : ℝ))) := by
+    rw [sum_product]
+    refine sum_congr rfl fun n hn => ?_
+    rw [step1 n hn, mul_sum]
+    refine sum_congr rfl fun k _ => ?_
+    simp only [hw]
+    ring
+  -- 第三步：nk > M 的项为 0，只保留 nk ≤ M 的项
+  have step3 : ∑ p ∈ Icc 1 M ×ˢ Icc 1 M,
+        (μ p.1 : ℂ) * w (p.1 * p.2) * F (x ^ (1 / ((p.1 * p.2 : ℕ) : ℝ)))
+      = ∑ p ∈ (Icc 1 M ×ˢ Icc 1 M).filter (fun p => p.1 * p.2 ≤ M),
+          (μ p.1 : ℂ) * w (p.1 * p.2) * F (x ^ (1 / ((p.1 * p.2 : ℕ) : ℝ))) := by
+    rw [sum_filter]
+    refine sum_congr rfl fun p _ => ?_
+    split_ifs with hle
+    · rfl
+    · have hlt : nu x < p.1 * p.2 := by omega
+      rw [hF0 _ (one_le_rpow_one_div hx _) (rpow_one_div_lt_two hx hlt), mul_zero]
+  -- 第四步：按 m = nk 分组；每组恰是 m 的因子对
+  have step4 : ∀ j ∈ Icc 1 M,
+      ∑ p ∈ ((Icc 1 M ×ˢ Icc 1 M).filter (fun p => p.1 * p.2 ≤ M)).filter
+          (fun p => p.1 * p.2 = j),
+        (μ p.1 : ℂ) * w (p.1 * p.2) * F (x ^ (1 / ((p.1 * p.2 : ℕ) : ℝ)))
+      = (if j = 1 then 1 else 0) * (w j * F (x ^ (1 / (j : ℝ)))) := by
+    intro j hj
+    have hj1 : 1 ≤ j := (mem_Icc.mp hj).1
+    have hjM : j ≤ M := (mem_Icc.mp hj).2
+    have hfib : ((Icc 1 M ×ˢ Icc 1 M).filter (fun p => p.1 * p.2 ≤ M)).filter
+        (fun p => p.1 * p.2 = j) = Nat.divisorsAntidiagonal j := by
+      ext ⟨a, b⟩
+      simp only [mem_filter, mem_product, mem_Icc, Nat.mem_divisorsAntidiagonal]
+      constructor
+      · rintro ⟨_, hab⟩
+        exact ⟨hab, by omega⟩
+      · rintro ⟨hab, _⟩
+        have ha : a ∣ j := ⟨b, hab.symm⟩
+        have hb : b ∣ j := ⟨a, by rw [← hab, mul_comm]⟩
+        have ha' := Nat.le_of_dvd (by omega) ha
+        have hb' := Nat.le_of_dvd (by omega) hb
+        have ha0 := Nat.pos_of_dvd_of_pos ha (by omega)
+        have hb0 := Nat.pos_of_dvd_of_pos hb (by omega)
+        exact ⟨⟨⟨⟨ha0, by omega⟩, hb0, by omega⟩, by rw [hab]; exact hjM⟩, hab⟩
+    rw [hfib]
+    have hterm : ∀ p ∈ Nat.divisorsAntidiagonal j,
+        (μ p.1 : ℂ) * w (p.1 * p.2) * F (x ^ (1 / ((p.1 * p.2 : ℕ) : ℝ)))
+          = (μ p.1 : ℂ) * (w j * F (x ^ (1 / (j : ℝ)))) := by
+      intro p hp
+      rw [(Nat.mem_divisorsAntidiagonal.mp hp).1]
+      ring
+    rw [sum_congr rfl hterm, ← sum_mul,
+      Nat.sum_divisorsAntidiagonal (fun a _ => (μ a : ℂ))]
+    have h := congrArg (Int.cast : ℤ → ℂ) (lem_A_1_1 j)
+    push_cast at h
+    rw [h]
+  -- 第五步：只剩 m = 1 一项，即 F(x)
+  rw [step2, step3, ← sum_fiberwise_of_maps_to (g := fun p : ℕ × ℕ => p.1 * p.2)
+    (t := Icc 1 M) (fun p hp => ?_), sum_congr rfl step4]
+  · rw [sum_eq_single 1 (fun b _ hb => by simp [hb]) (fun h1 => ?_)]
+    · simp [hw1]
+    · have hM0 : nu x < 1 := by rw [mem_Icc] at h1; omega
+      rw [hF0 _ (one_le_rpow_one_div hx 1) (rpow_one_div_lt_two hx hM0), mul_zero, mul_zero]
+  · rw [mem_filter, mem_product, mem_Icc, mem_Icc] at hp
+    exact mem_Icc.mpr ⟨Nat.mul_pos hp.1.1.1 hp.1.2.1, hp.2⟩
+end BookTheorems.AppA
+
+namespace BookTheorems.AppA
+open Finset ArithmeticFunction
+open scoped ArithmeticFunction.Moebius
+/-- 定理 A.3.1（不加权形式）：若 G(x) = ∑_{k=1}^{ν(x)} F(x^{1/k})，则 F(x) = ∑_{n=1}^{ν(x)} μ(n) G(x^{1/n})。 -/
+theorem thm_A_3_1_unweighted {F G : ℝ → ℂ} (hF0 : ∀ y, 1 ≤ y → y < 2 → F y = 0)
+    (hG : ∀ y, 1 ≤ y → G y = ∑ k ∈ Icc 1 (nu y), F (y ^ (1 / (k : ℝ))))
+    {x : ℝ} (hx : 1 ≤ x) :
+    F x = ∑ n ∈ Icc 1 (nu x), (μ n : ℂ) * G (x ^ (1 / (n : ℝ))) := by
+  simpa using thm_A_3_1 (fun _ => 1) (by simp) rfl hF0 (by simpa using hG) hx
+end BookTheorems.AppA
+
+namespace BookTheorems.Genealogy
+open scoped ArithmeticFunction.vonMangoldt
+open MeasureTheory
+/-- L7　由 ψ 表出 θ：θ(x) = Σ_{n ≥ 1} μ(n) ψ(x^{1/n})（x ≥ 1，有限和）。
+
+由 L6 与 Möbius 反演（幂次族，不加权形式，定理 A.3.1）得到。 -/
+theorem L07_theta_eq_sum_mobius_psi {x : ℝ} (hx : 1 ≤ x) :
+    theta x = ∑ n ∈ Finset.Icc 1 ⌊Real.logb 2 x⌋₊, (mu n : ℝ) * psi (x ^ ((1 : ℝ) / n)) := by
+  have hF0 : ∀ y : ℝ, 1 ≤ y → y < 2 → ((theta y : ℝ) : ℂ) = 0 := by
+    intro y _ h2
+    rw [show theta y = Chebyshev.theta y from rfl, Chebyshev.theta_eq_zero_of_lt_two h2,
+      Complex.ofReal_zero]
+  have hG : ∀ y : ℝ, 1 ≤ y → ((psi y : ℝ) : ℂ) = ∑ k ∈ Finset.Icc 1 (BookTheorems.AppA.nu y),
+      ((theta (y ^ (1 / (k : ℝ))) : ℝ) : ℂ) := by
+    intro y hy
+    rw [show BookTheorems.AppA.nu y = ⌊Real.logb 2 y⌋₊ from rfl, L06_psi_eq_sum_theta hy,
+      Complex.ofReal_sum]
+  have h := BookTheorems.AppA.thm_A_3_1_unweighted (F := fun y => ((theta y : ℝ) : ℂ))
+    (G := fun y => ((psi y : ℝ) : ℂ)) hF0 hG hx
+  exact_mod_cast h
+end BookTheorems.Genealogy
+
+end
