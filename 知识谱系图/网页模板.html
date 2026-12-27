@@ -36,6 +36,8 @@ p{margin:8px 0 12px}summary{cursor:pointer}
 small,footer,.meta{font-size:13px;color:#536a76}
 header small{color:#c6dbdf}
 .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lean{font-size:13px;color:#536a76}.lean a{text-decoration:none;font-weight:700;font-family:sans-serif}
+.lean .ok{color:#2e9d5b}.lean .part{color:#b08000}.lean .no{color:#7d878c}
 .badge{background:var(--pale);color:var(--sea);border-radius:5px;padding:2px 7px}
 .row{display:flex;gap:14px;align-items:center;color:var(--ink);text-decoration:none;padding:10px 4px;border-bottom:1px solid var(--line);line-height:1.55}
 .row i{color:var(--sea);font:14px ui-monospace,monospace}
@@ -120,6 +122,18 @@ for(const [k,n] of Object.entries(nodes))target('n-'+k,BOXES[k],n.title,'hot');
 for(const l of labels)target(l.id,l.box,l.title,'hotl');
 
 const row=i=>`<a class="row" href="#R${i+1}"><i>${pad(i)}</i>${esc(edges[i].name)}</a>`;
+// Lean 形式化状态：程序号与状态取自 命题的形式化验证-Lean4 的 Status.md，点击打开形式化状态图的对应条目
+const leanCls=st=>st==='已验证'||st==='已定义'?'ok':st==='部分'?'part':'no';
+const leanItem=(pid,st,hash,text)=>`<a class="${leanCls(st)}" target="_blank" rel="noopener" href="${encodeURI(DATA.lean.page)}#${hash}">${pid}</a> ${text?esc(text)+' ':''}<span class="${leanCls(st)}">${st}</span>`;
+function leanLabels(group,l){
+  if(!DATA.lean||!group.length)return '';
+  const xs=(l?[l,...group.filter(x=>x!==l)]:group).filter(x=>DATA.lean.labels[x.id]);
+  return xs.length?'<p class="lean">Lean 形式化：'+xs.map(x=>{const s=DATA.lean.labels[x.id];return leanItem(s.pid,s.st,x.id,xs.length>1?x.title:'')}).join('　·　')+'</p>':'';
+}
+function leanNode(k){
+  const its=DATA.lean?.nodes[k];
+  return its?.length?'<p class="lean">Lean 形式化：'+its.map(x=>leanItem(x.pid,x.st,'n-'+k,x.item)).join('　·　')+'</p>':'';
+}
 const nodeLink=k=>`<a class="link" href="#n-${k}">${esc(nodes[k].title)}</a>`;
 function directory(){
   return `<div class="meta"><span class="badge">16 个节点</span>34 个公式标注 · 28 条关系</div>
@@ -140,7 +154,7 @@ function nodePage(k){
     rects['n-'+(k===e.a?e.b:e.a)].classList.add('nb');
     links.push(row(i));
   });
-  return `<div class="meta">正文 ${n.secs.join('、')}</div><h2>${esc(n.title)}</h2><div class="block">${esc(n.def)}</div><p>${esc(n.role)}</p><h3>相关推导 · ${links.length}</h3>${links.join('')}`;
+  return `<div class="meta">正文 ${n.secs.join('、')}</div><h2>${esc(n.title)}</h2><div class="block">${esc(n.def)}</div><p>${esc(n.role)}</p>${leanNode(k)}<h3>相关推导 · ${links.length}</h3>${links.join('')}`;
 }
 // 只调整展示的断行，剪贴板保留原式。
 function displayFormula(i,formula){
@@ -174,6 +188,7 @@ function lesson(i,l){
    ${l?'<b>'+esc(l.title)+'</b><p>'+esc(l.expl)+'</p>':''}
    <div class="block">${order.map(j=>`<div>$$${displayFormula(i,e.formula[j])}$$<button data-copy="${j}">复制 LaTeX</button> <small>长式可横滑</small></div>`).join('')}</div>
    <small>${esc(DATA.状态[e.st])}</small>
+   ${leanLabels(group,l)}
    ${p?`<h3>适用条件</h3>${esc(d.condition)}<p>${esc(d.meaning)}</p>
    ${p.status?'<p class="warn">'+esc(p.status)+'</p>':''}
    <details><summary>证明要点</summary><ol>${p.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol></details>

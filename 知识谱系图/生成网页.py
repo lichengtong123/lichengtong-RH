@@ -19,6 +19,8 @@ CORE = BOOK / '图谱' / '谱系关系图-core-B.tex'
 A3_PDF = HERE / '黎曼猜想知识谱系图-A3.pdf'          # 供下载
 A3_SVG = HERE / '黎曼猜想知识谱系图-A3.svg'
 OUT = HERE / 'index.html'
+LEAN_STATUS = HERE.parent / '命题的形式化验证-Lean4' / 'BookTheorems' / 'Genealogy' / 'Status.md'
+LEAN_PAGE = '../命题的形式化验证-Lean4/谱系图-形式化状态.html'   # 形式化状态图（相对于 index.html）
 PROOF_SRC = HERE / '证明要点.json'        # 各条关系的证明要点（按 内容-简略版.json 中 edges 的次序）
 PROOF_ITER = 310000                     # PBKDF2-SHA256 迭代次数
 
@@ -215,6 +217,21 @@ class Raster:
         return max(abs(l - x), abs(r - x - w), abs(t - y), abs(bt - y - h))
 
 
+def lean_status():
+    """读取形式化状态（Status.md 为唯一来源）：各标注与各节点框内条目的程序号和状态。找不到时返回 None，网页不显示这一行。"""
+    if not LEAN_STATUS.exists():
+        print(f'提示：找不到 {LEAN_STATUS}，网页不显示 Lean 形式化状态')
+        return None
+    labels, nodes = {}, {}
+    for line in LEAN_STATUS.read_text(encoding='utf-8').splitlines():
+        c = [x.strip() for x in line.strip().strip('|').split('|')]
+        if re.match(r'L\d+$', c[0]) and len(c) == 5:
+            labels[c[0]] = {'pid': 'L%02d' % int(c[0][1:]), 'st': c[2]}
+        elif re.match(r'N\d\d$', c[0]) and len(c) == 6:
+            nodes.setdefault(c[1].strip('`'), []).append({'pid': c[0], 'item': c[2], 'st': c[3]})
+    return {'page': LEAN_PAGE, 'labels': labels, 'nodes': nodes}
+
+
 def main():
     svg, vb = pdf_to_svg()
     if '--web-only' not in sys.argv:
@@ -253,6 +270,7 @@ def main():
     missing = set(data['nodes']) - set(boxes)
     if missing:
         sys.exit(f'坐标文件缺少节点 {missing}')
+    data['lean'] = lean_status()
     proof = proofs_data(prepare(data))
     page = TEMPLATE.replace('%%SVG%%', svg) \
         .replace('%%PROOF%%', json.dumps(proof)) \
