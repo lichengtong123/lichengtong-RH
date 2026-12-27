@@ -1,5 +1,8 @@
 gamma_factor_identity 42c79ff1c09b
 J 92e7f32bf3e7
+L01_RH_of_mertens_bound b3964405b375
+L01_RH_of_pi_bound 709a56c027a9
+L01_RH_of_psi_bound b6bfb78eefa8
 L02_pi_eq_sum_mobius_J 140ee9c5e567
 L03_J_eq_sum_pi 31a1076b79a2
 L04_theta_eq_pi_log_sub_integral 424781e097c3
@@ -19,6 +22,7 @@ L20_xi 8243aca96a9a
 L24_second_method 9430844a741b
 L26_zeros_in_critical_strip 17aa8aa76e5d
 L28_RH_statement 7447563f843f
+L30_Xi b46ac5f25a41
 L31_Gamma_shift 55585672aceb
 L32_Li_eq_li_sub 364470616b0b
 Lam a43bc7c83eb5
