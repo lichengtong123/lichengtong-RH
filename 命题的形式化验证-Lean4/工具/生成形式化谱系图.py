@@ -55,7 +55,7 @@ GITHUB = 'https://github.com/lichengtong123/lichengtong-RH/blob/main/命题的�
 MATHLIB_DOC = 'https://leanprover-community.github.io/mathlib4_docs/find/?pattern='
 SNIP_DIR = HERE / '在线片段'                            # 可在线运行的自足片段（只 import Mathlib）
 SNIP_PASS = SNIP_DIR / '通过.txt'                      # 本机用固定版本检查通过的片段：名称与内容摘要
-SNIP_MAX = 350                                         # 片段超过这么多行就不提供运行按钮
+SNIP_MAX = 1000                                        # 片段超过这么多行就不提供运行按钮
 DECL = re.compile(r'^(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+)?(?:noncomputable\s+)?'
                   r'(?:theorem|lemma|def|abbrev|structure|instance)\s+([^\s:({\[]+)')
 STOP = re.compile(r'^(?:@\[|/--|/-!|--|theorem |lemma |def |abbrev |noncomputable |private |protected |structure |instance '
@@ -220,6 +220,7 @@ def code_of(names, full, short, ok):
                 p.write_text(snip, encoding='utf-8')
             if ok.get(key) == hashlib.sha1(snip.encode()).hexdigest()[:12]:
                 c['run'] = snip
+                c['runLines'] = snip.count('\n')
         out.append(c)
     return out
 
@@ -841,7 +842,7 @@ function home(){
 function codeBlocks(cs){
   return cs.map(c=>c.text?`<details class="lean"${c.b-c.a<14?' open':''}><summary><code>${esc(c.name)}</code> <small>${esc(c.file.replace('BookTheorems/Genealogy/',''))} 第 ${c.a}–${c.b} 行 · ${c.b-c.a+1} 行</small></summary>
     <pre class="lean">${esc(c.text)}</pre><small><a href="${c.url}" target="_blank" rel="noopener">在 GitHub 上查看 ↗</a></small>
-    ${c.run?`　<button class="run" data-code="${encodeURIComponent(c.run)}">▶ 在线运行</button> <small>在 Lean 官方在线编辑器中打开（连同所依赖的本仓库声明，只需 Mathlib；在线版的 Mathlib 较新，以本机构建为准）</small>`:''}
+    ${c.run?`　<button class="run" data-code="${encodeURIComponent(c.run)}">▶ 在线运行</button> <small>在 Lean 官方在线编辑器中打开（连同所依赖的本仓库声明，共 ${c.runLines} 行，只需 Mathlib；在线版的 Mathlib 较新，以本机构建为准）${c.runLines>300?'<b>　代码较长，打开后编译需要几分钟，请耐心等待右侧 Messages 出现结果。</b>':''}</small>`:''}
     ${(c.refs||[]).length?'<div style="margin-left:1em"><small>所引用的本仓库定理：</small>'+codeBlocks(c.refs.map(r=>({...r,refs:[]})))+'</div>':''}</details>`
    :`<div><a href="${c.url}" target="_blank" rel="noopener"><code>${esc(c.name)}</code></a> <small>Mathlib 中的定义或定理，点击查文档</small></div>`).join('');
 }
