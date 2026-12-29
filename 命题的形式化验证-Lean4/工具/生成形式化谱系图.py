@@ -723,7 +723,7 @@ def main():
     ly = H + 14
     T = 'font-size="11" font-family="Songti SC, serif" fill="#152f42"'
     legend = [f'<rect x="0" y="{H}" width="{W}" height="{LEGEND_H}" fill="#ffffff"/>',
-              f'<text x="16" y="{ly + 12}" {T}>Lean 4 形式化状态：彩色线框表示状态（定理：已验证、部分、未验证；定义：已定义、未定义）；程序号接在各条之后（与 Lean 定理名的前缀一致）</text>']
+              f'<text x="16" y="{ly + 12}" {T}>Lean 4 形式化状态：线框颜色表示状态，定义另记已定义、未定义；程序号与 Lean 定理名的前缀一致</text>']
     row1 = [('已验证', counts['已验证']), ('部分', counts['部分']), ('未验证', counts['未验证'])]
     row1 = [(k, n, COLORS[k]) for k, n in row1]
     row2 = [(k, icounts.get(k, 0), ITEM_COLORS[k]) for k in ('已验证', '已定义', '部分', '未验证', '未定义')]
