@@ -84,7 +84,7 @@
 | N24 | `zero` | 非平凡零点关于实轴与临界线对称 | 已验证 | `N24_zero_symmetry` | 在此补证：ρ̄、1 − ρ、1 − ρ̄ 也是零点 |
 | N25 | `rh` | RH：全部非平凡零点满足 Re ρ = ½ | 已验证 | `L28_RH_statement` | 只核对陈述（与 mathlib 的 `RiemannHypothesis` 等价），不证明 RH |
 | N26 | `eq` | 三条算术等价与 M(x) 的定义 | 部分 | `mertens`、`L01_RH_of_psi_bound` | 同 L1：三条的"误差界 ⇒ RH"已证 |
-| N27 | `prod` | Hadamard 乘积 | 未验证 | — | 同 L22。【Tau Ceti 已有】 |
+| N27 | `prod` | Hadamard 乘积 | 未验证 | — | 同 L22。【Tau Ceti 已有】`TauCeti.LFunctions.zetaEntireCompletion_hadamard`、`TauCeti.finite_order_hadamard` |
 | N28 | `xiRH` | Ξ(z) = ξ(½ + iz) 的零点全为实数（⇔ RH） | 已验证 | `L30_Xi` | 同 L30 |
 
 ## 推荐阅读的形式化证明

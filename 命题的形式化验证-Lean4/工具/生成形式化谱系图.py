@@ -238,6 +238,30 @@ def code_of(names, full, short, ok):
     return out
 
 
+TC_REF = HERE / 'TauCeti引用.json'                     # Tau Ceti 中对应定理的源码摘录（固定在某一提交）
+
+
+def tauceti_refs():
+    """Tau Ceti 中已有的定理：全名 → 文件、行号、原文。由 Tau Ceti 仓库摘录，见 TauCeti引用.json。"""
+    if not TC_REF.exists():
+        return None
+    return json.loads(TC_REF.read_text(encoding='utf-8'))
+
+
+def ext_of(note, tc):
+    """说明栏中点名的 Tau Ceti 定理 → 页面上显示的外部代码块（不能在线运行）。"""
+    if not tc:
+        return []
+    out = []
+    for n in dict.fromkeys(re.findall(r'`([^`]+)`', note)):
+        d = tc['decls'].get(n)
+        if d:
+            out.append({'name': n, 'file': d['file'], 'a': d['a'], 'b': d['b'], 'text': d['text'],
+                        'commit': tc['commit'][:7],
+                        'url': f"https://github.com/TauCetiProject/TauCeti/blob/{tc['commit']}/{d['file']}#L{d['a']}-L{d['b']}"})
+    return out
+
+
 def read_generated():
     """标注与节点的标题、所在连线（交互推导版的数据）。"""
     text = GEN_HTML.read_text(encoding='utf-8')
@@ -756,6 +780,7 @@ def main():
 
     full, short = lean_index()
     ok = passed()
+    tc = tauceti_refs()
     info = {}
     for l in labels:
         r = status[l['id']]
@@ -763,6 +788,7 @@ def main():
         info[l['id']] = {
             'title': plain(l['title']), 'rel': plain(r['rel']), 'st': r['st'], 'lean': r['lean'],
             'code': code_of(r['lean'], full, short, ok),
+            'ext': ext_of(r['note'], tc),
             'note': md_inline(r['note']),
             'tag': (re.search(r'【(.+?)】', r['note']) or [None, ''])[1],
             'ends': [plain(data['nodes'][e['a']]['title']), plain(data['nodes'][e['b']]['title'])],
@@ -771,6 +797,7 @@ def main():
     ninfo = {k: {'title': plain(data['nodes'][k]['title']), 'st': nstate[k],
                  'items': [{'pid': x['pid'], 'item': plain(x['item']), 'st': x['st'], 'lean': x['lean'],
                             'code': code_of(x['lean'], full, short, ok),
+                            'ext': ext_of(x['note'], tc),
                             'note': md_inline(x['note'])} for x in v]}
              for k, v in nitems.items()}
     rec = [(k, md_inline(v)) for k, v in read_recommended()]
@@ -863,6 +890,12 @@ function codeBlocks(cs){
     ${(c.refs||[]).length?'<div style="margin-left:1em"><small>所引用的本仓库定理：</small>'+codeBlocks(c.refs.map(r=>({...r,refs:[]})))+'</div>':''}</details>`
    :`<div><a href="${c.url}" target="_blank" rel="noopener"><code>${esc(c.name)}</code></a> <small>Mathlib 中的定义或定理，点击查文档</small></div>`).join('');
 }
+function extBlocks(es){
+  if(!es||!es.length)return '';
+  return `<p class="meta" style="margin-top:10px"><b>Tau Ceti 中的对应定理</b>　<small>已在外部形式化库 Tau Ceti 中证明（提交 ${es[0].commit}）。它依赖较新的 Lean 与 Mathlib，且证明连同依赖篇幅很大，不能在本页在线运行；陈述与证明可在下面阅读，或在 GitHub 上查看全文。</small></p>`+
+   es.map(c=>`<details class="lean"${c.b-c.a<14?' open':''}><summary><code>${esc(c.name)}</code> <small>${esc(c.file.replace('TauCeti/',''))} 第 ${c.a}–${c.b} 行 · ${c.b-c.a+1} 行</small></summary>
+    <pre class="lean">${esc(c.text)}</pre><small><a href="${c.url}" target="_blank" rel="noopener">在 GitHub 上查看（Tau Ceti）↗</a></small></details>`).join('');
+}
 function label(id){
   const d=INFO[id];
   const lean=d.code.length?'<h3>Lean 定理</h3>'+codeBlocks(d.code):'';
@@ -870,7 +903,7 @@ function label(id){
   <p class="meta">程序号 ${pidOf(id)}　${badge(d.st)}${REC.some(([k])=>k===id)?'　<span class="badge" style="background:#006f69">推荐阅读 · 代码含导读注释</span>':''}</p>
   <h2>${esc(d.title)}</h2>
   <p class="meta">关系：${esc(d.rel)}　·　两端：${esc(d.ends[0])} — ${esc(d.ends[1])}</p>
-  ${lean}
+  ${lean}${extBlocks(d.ext)}
   <h3>${d.st==='已验证'?'依赖与说明':d.st==='部分'?'已证部分与未证部分':'未验证的原因'}</h3>
   <p class="note">${d.note}</p>
   <p><a href="../知识谱系图/index.html#${id}">这一标注的数学内容（交互推导版）↗</a></p>`;
@@ -879,7 +912,7 @@ function node(k){
   const d=NINFO[k];
   const rows=d.items.map(x=>`<div class="note" style="margin:10px 0"><p class="meta"><span class="badge" style="background:${ICOLORS[x.st]}">${x.st}</span></p>
     <b>${x.pid}　${esc(x.item)}</b>
-    ${codeBlocks(x.code)}
+    ${codeBlocks(x.code)}${extBlocks(x.ext)}
     <p><small>${x.note}</small></p></div>`).join('');
   return `<p class="meta"><button onclick="location.hash=''">← 全部</button></p>
   <p class="meta">节点框　<span class="badge" style="background:${COLORS[d.st]}">${d.st==='已验证'?'全部已证':d.st}</span></p>
