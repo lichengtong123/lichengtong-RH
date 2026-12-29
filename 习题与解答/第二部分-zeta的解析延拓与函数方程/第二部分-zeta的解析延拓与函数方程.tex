@@ -127,6 +127,7 @@
   \item 2026 年 11 月 13 日：完成第 7–9 章全部 14 题的首轮逐题复核与数值重算，同步最新书稿编号，改引 7.2 的 Gauss 极限定理，修正 9.7(b) 的数值与推导路线，补强 9.4(a) 等题的条件与表述细节。
   \item 2026 年 12 月 21 日：增补 10 题及 6 幅习题图，细化解答，更新书内引用与复算材料。
   \item 2026 年 12 月 24 日：补充解答与学习笔记的“配合阅读”指引，统一引号，更新书内编号。
+  \item 2026 年 12 月 29 日：正文新增第 7.7 节，用 Gauss 极限证明倍元公式，第 7 章其后各节顺延；习题 7.2 改为仿照该证明推导三倍公式，更新第 7 章 Stirling 公式的引用编号。
 \end{itemize}
 
 发现错误或表述不清，请在配套仓库的 Issues 中注明题号与具体位置。
@@ -180,14 +181,17 @@
 \end{enumerate}
 \toHint{7.1}
 
-\Q{7.2}{\lvII}{Legendre 倍元公式}
-第~\bref{subsec:fe-two-symmetries}~节引用而未证明倍元公式
-\[
-  \Gamma(s)\,\Gamma\Bigl(s+\frac12\Bigr)=2^{1-2s}\sqrt\pi\,\Gamma(2s).
-\]
-用附录~\bref{app:weierstrass} 定理~\bref{thm:gauss-limit} 的 Gauss 极限形式
-$\Gamma(z)=\lim_{n\to\infty}\dfrac{n!\,n^z}{z(z+1)\cdots(z+n)}$（$\Re z>0$）
-证明它。（仓库“学习笔记”中《Γ 倍元公式的两种证明》给出另外两种证法。）
+\Q{7.2}{\lvII}{从倍元公式到三倍公式}
+第~\bref{sec:duplication_formula}~节用附录~\bref{app:weierstrass} 定理~\bref{thm:gauss-limit} 的 Gauss 极限形式
+$\Gamma(z)=\lim_{n\to\infty}\dfrac{n!\,n^z}{z(z+1)\cdots(z+n)}$（$\Re z>0$）证明了倍元公式（定理~\bref{thm:duplication}）。仿照这一证明：
+\begin{enumerate}
+  \item 证明 $\displaystyle\prod_{k=0}^{n}(s+k)\Bigl(s+k+\frac13\Bigr)\Bigl(s+k+\frac23\Bigr)=3^{-3n-3}\prod_{j=0}^{3n+2}(3s+j)$。
+  \item 证明三倍公式：当 $3s\notin\{0,-1,-2,\ldots\}$ 时，
+  \[
+    \Gamma(s)\,\Gamma\Bigl(s+\frac13\Bigr)\Gamma\Bigl(s+\frac23\Bigr)=2\pi\cdot3^{\frac12-3s}\,\Gamma(3s).
+  \]
+\end{enumerate}
+（同样的方法可证一般的 Gauss 乘法公式 $\prod_{k=0}^{m-1}\Gamma(s+\frac km)=(2\pi)^{\frac{m-1}2}m^{\frac12-ms}\Gamma(ms)$。仓库“学习笔记”中《Γ 倍元公式的两种证明》给出倍元公式的另外两种证法。）
 \toHint{7.2}
 
 \Q{7.3}{\lvII}{$\chi(s)$ 在竖直方向的大小}
@@ -402,7 +406,7 @@ $\displaystyle\pi^{-s/2}\Gamma(s/2)\zeta(s)=\int_0^\infty x^{s/2-1}\omega(x)\dd 
 \subsection*{第 7 章}
 \Hint{7.1}(a) $\Gamma(s)=\Gamma(s+1)/s$。(c) 留数公式见定理~\bref{thm:gamma-meromorphic}；$\Gamma$ 在实轴上没有零点，故每个区间内不变号；跨过单极点时比较两侧。
 
-\Hint{7.2}先证 $\prod_{k=0}^n(s+k)(s+k+\tfrac12)=2^{-2n-2}\prod_{k=0}^{2n+1}(2s+k)$；对 $\Gamma(2s)$ 取 Gauss 极限时用截断指标 $2n+1$。比值的极限与 $s$ 无关，再令 $s=\tfrac12$ 定常数。
+\Hint{7.2}(a) 把 $3s+j$ 按 $j$ 除以 $3$ 的余数分成三组，每个因子提出 $3$。(b) 对 $\Gamma(3s)$ 取 Gauss 极限时用截断指标 $3n+2$；比值的极限与 $s$ 无关。令 $s=\tfrac13$ 定常数，此时要用余元公式求 $\Gamma(\tfrac13)\Gamma(\tfrac23)$。
 
 \Hint{7.3}$|\sin(a+ib)|^2=\sin^2a+\sinh^2b$；$\Gamma$ 的自变量 $1-s$ 的实部为 $1-\sigma$。指数因子 $e^{\pm\pi|t|/2}$ 恰好相消。
 
@@ -474,23 +478,27 @@ $\Gamma(-\tfrac32)=\Gamma(-\tfrac12)/(-\tfrac32)=\tfrac43\sqrt\pi\approx2.36327$
 
 \exerciseplot{7.1}{\includegraphics[width=.91\linewidth]{插图/fig-7-1.pdf}}{实轴上的 $\Gamma$ 函数。虚线表示单极点，各分支在极点处断开。纵轴仅显示 $[-6,6]$ 内的值。注意负半轴上靠近横轴的分支也不穿过横轴。}
 
-\Sol{7.2}{Legendre 倍元公式}
-{\small\noindent\textbf{配合阅读}\quad 学习笔记第 03 篇用 Beta 积分和对数导数的配对给出另外两种证法。\par}
-记 $P_n(z)=z(z+1)\cdots(z+n)$。由于 $(s+k)(s+k+\tfrac12)=\tfrac14(2s+2k)(2s+2k+1)$，
+\Sol{7.2}{从倍元公式到三倍公式}
+{\small\noindent\textbf{配合阅读}\quad 学习笔记第 03 篇用 Beta 积分和对数导数的配对给出倍元公式的另外两种证法。\par}
+(a) 记 $P_n(z)=z(z+1)\cdots(z+n)$。由于 $s+k+\tfrac r3=\tfrac13(3s+3k+r)$（$r=0,1,2$），
 \[
-  P_n(s)\,P_n\bigl(s+\tfrac12\bigr)=2^{-2n-2}\prod_{k=0}^{2n+1}(2s+k)=2^{-2n-2}P_{2n+1}(2s).
+  P_n(s)\,P_n\bigl(s+\tfrac13\bigr)P_n\bigl(s+\tfrac23\bigr)=3^{-3n-3}\prod_{k=0}^{n}\prod_{r=0}^{2}(3s+3k+r)=3^{-3n-3}P_{3n+2}(3s),
 \]
-先设 $\Re s>0$（使定理~\bref{thm:gauss-limit} 对 $s$、$s+\tfrac12$、$2s$ 均适用）。对 $\Gamma(s)$、$\Gamma(s+\tfrac12)$ 取截断指标 $n$（共 $n+1$ 个因子）的 Gauss 极限，对 $\Gamma(2s)$ 取截断指标 $m=2n+1$ 的 Gauss 极限：
+因为 $j=3k+r$（$0\le k\le n$，$0\le r\le2$）恰好取遍 $0,1,\ldots,3n+2$。
+
+(b) 先设 $\Re s>0$，使 Gauss 极限对 $s$、$s+\tfrac13$、$s+\tfrac23$、$3s$ 均适用。对前三者取截断指标 $n$，对 $\Gamma(3s)$ 取截断指标 $3n+2$。三个 $n^{z}$ 的指数之和为 $3s+1$，由 (a)，
 \[
-\begin{aligned}
-  \frac{\Gamma(s)\Gamma(s+\frac12)}{\Gamma(2s)}
-  &=\lim_{n\to\infty}\frac{n!^2\,n^{2s+1/2}\,2^{2n+2}\big/P_{2n+1}(2s)}{(2n+1)!\,(2n+1)^{2s}\big/P_{2n+1}(2s)}\\
-  &=\lim_{n\to\infty}\Bigl(\frac{n}{2n+1}\Bigr)^{2s}\cdot\frac{n!^2\,2^{2n+2}\sqrt n}{(2n+1)!}.
-\end{aligned}
+  \frac{\Gamma(s)\Gamma(s+\frac13)\Gamma(s+\frac23)}{\Gamma(3s)}
+  =\lim_{n\to\infty}\Bigl(\frac{n}{3n+2}\Bigr)^{3s}\cdot\frac{(n!)^3\,3^{3n+3}\,n}{(3n+2)!}.
 \]
-第一个因子趋于 $2^{-2s}\ne0$。左端的极限存在，所以由极限商法则，第二个因子（与 $s$ 无关）的极限 $C$ 也存在，且
-$\Gamma(s)\Gamma(s+\tfrac12)=2^{-2s}C\,\Gamma(2s)$。令 $s=\tfrac12$：$\Gamma(\tfrac12)\Gamma(1)=\tfrac12C\,\Gamma(1)$，得 $C=2\sqrt\pi$。于是
-$\Gamma(s)\Gamma(s+\tfrac12)=2^{1-2s}\sqrt\pi\,\Gamma(2s)$。两端是亚纯函数，由恒等定理从 $\Re s>0$ 推广到全平面（在极点处按亚纯恒等式理解）。
+第一个因子趋于 $3^{-3s}\ne0$，左端与 $n$ 无关，故第二个因子（与 $s$ 无关）的极限 $C_3$ 存在，且
+$\Gamma(s)\Gamma(s+\tfrac13)\Gamma(s+\tfrac23)=3^{-3s}C_3\,\Gamma(3s)$。令 $s=\tfrac13$：左端为 $\Gamma(\tfrac13)\Gamma(\tfrac23)\Gamma(1)$，由余元公式等于 $\pi/\sin\frac\pi3=2\pi/\sqrt3$；右端为 $\tfrac13C_3$。故 $C_3=2\sqrt3\,\pi$，于是
+\[
+  \Gamma(s)\Gamma\bigl(s+\tfrac13\bigr)\Gamma\bigl(s+\tfrac23\bigr)=2\sqrt3\,\pi\cdot3^{-3s}\Gamma(3s)=2\pi\cdot3^{\frac12-3s}\Gamma(3s).
+\]
+两端是亚纯函数，极点都恰在 $3s\in\{0,-1,-2,\ldots\}$，由恒等定理从 $\Re s>0$ 推广到其余各点。
+
+\emph{核对：}取 $s=\tfrac12$，三倍公式化为 $\Gamma(\tfrac12)\Gamma(\tfrac56)\Gamma(\tfrac76)=\tfrac{2\pi}3\Gamma(\tfrac32)=\tfrac{\pi^{3/2}}3$，两端的数值都约为 $1.85611$。
 
 \Sol{7.3}{$\chi(s)$ 在竖直方向的大小}
 记 $s=\sigma+it$。由 $|\sin(a+ib)|^2=\sin^2a+\sinh^2b$，

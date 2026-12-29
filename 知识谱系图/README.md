@@ -10,6 +10,7 @@
 
 - **初读**可从 [Euler 乘积的对数导数](https://lichengtong123.github.io/lichengtong-RH/知识谱系图/#L17) 出发，经 [Perron 反演](https://lichengtong123.github.io/lichengtong-RH/知识谱系图/#L15) 到达 [ψ 的显式公式](https://lichengtong123.github.io/lichengtong-RH/知识谱系图/#L33)，再读 [J 的显式公式](https://lichengtong123.github.io/lichengtong-RH/知识谱系图/#L34) 和[素数计数反演](https://lichengtong123.github.io/lichengtong-RH/知识谱系图/#L2)。
 - **查证**时，§ 对应正文或附录节号。题目和解答分别链接到配套 PDF 的相应页。若阅读器忽略页码，可在 PDF 中搜索题号。笔记链接打开全文，复算链接指向相应程序的说明。
+- **形式化**：每个节点和公式标注的说明末尾列出 Lean 程序号与形式化状态，点击程序号打开[谱系图的形式化状态图](https://lichengtong123.github.io/lichengtong-RH/命题的形式化验证-Lean4/谱系图-形式化状态.html)的对应条目，可查看 Lean 代码并在浏览器中运行。
 - **操作**时，用滚轮、双指或按钮缩放，拖动平移。“展开阅读”可隐藏图形，长公式可横滑。可复制公式的 LaTeX 或当前条目的链接。“返回”回到上一个阅读位置。
 
 ## 下载
