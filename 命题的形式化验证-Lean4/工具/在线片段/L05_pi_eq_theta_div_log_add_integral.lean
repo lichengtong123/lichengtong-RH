@@ -25,5 +25,16 @@ end BookTheorems.Genealogy
 
 end
 
--- 列出这条声明依赖的公理：至多 propext、Classical.choice、Quot.sound 三条标准公理，说明没有 sorry、未引入新公理
+-- 检查结果：只依赖 propext、Classical.choice、Quot.sound 三条标准公理时，提示"形式化检查完成"；
+-- 否则（例如证明中有 sorry，或引入了新公理）给出警告。提示由检查得出，不是写死的文字。
+open Lean Elab Command in
+run_cmd do
+  let n := `BookTheorems.Genealogy.L05_pi_eq_theta_div_log_add_integral
+  let axs ← Lean.collectAxioms n
+  if axs.all ([``propext, ``Classical.choice, ``Quot.sound].contains ·) then
+    logInfo m!"✓ 形式化检查完成：{n} 编译通过，只依赖标准公理 {axs}，没有 sorry，也没有新增公理"
+  else
+    logWarning m!"✗ {n} 依赖标准公理以外的内容：{axs}"
+
+-- 依赖的公理列表
 #print axioms BookTheorems.Genealogy.L05_pi_eq_theta_div_log_add_integral
