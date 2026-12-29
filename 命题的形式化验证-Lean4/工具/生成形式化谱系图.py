@@ -26,7 +26,7 @@ BASE_PDF = HERE / '谱系图-形式化版.pdf'
 BASE_TEX = HERE / '谱系图-形式化版.tex'
 COORDS = HERE / '谱系图-形式化版.coords'
 TABLE = HERE / '程序号表.tex'                          # 第几处 \secp → 程序号与状态色，由本脚本写出
-TEX_COLOR = {'已验证': 'secp-ok', '已定义': 'secp-ok', '部分': 'secp-part', '未验证': 'secp-no', '未定义': 'secp-no'}
+TEX_COLOR = {'已验证': 'secp-ok', '已定义': 'secp-def', '部分': 'secp-part', '未验证': 'secp-no', '未定义': 'secp-undef'}
 CORE = ROOT.parent / '书稿' / '图谱' / '谱系关系图-core-B.tex'
 GEN_HTML = GEN / 'index.html'
 STATUS = ROOT / 'BookTheorems' / 'Genealogy' / 'Status.md'
@@ -35,8 +35,8 @@ OUT_HTML = ROOT / '谱系图-形式化状态.html'
 OUT_SVG = ROOT / '谱系图-形式化状态.svg'
 
 COLORS = {'已验证': '#2e9d5b', '部分': '#e0a100', '未验证': '#98a2a8'}
-ITEM_COLORS = {'已验证': '#2e9d5b', '已定义': '#2e9d5b', '部分': '#e0a100',
-               '未验证': '#98a2a8', '未定义': '#98a2a8'}
+ITEM_COLORS = {'已验证': '#2e9d5b', '已定义': '#2a8fb0', '部分': '#e0a100',   # 定义与定理分色：定义只需写出，没有可证的内容
+               '未验证': '#98a2a8', '未定义': '#b9c0c4'}
 LEGEND_H = 86                                        # 图例放在底图下方，不覆盖底图内容
 
 TEX = [(r'\operatorname{Li}', 'Li'), (r'\operatorname{li}', 'li'), (r'\operatorname{Ei}', 'Ei'),
@@ -307,7 +307,7 @@ def read_nodes():
 
 
 def node_state(items):
-    good = sum(1 for x in items if ITEM_COLORS[x['st']] == ITEM_COLORS['已验证'])
+    good = sum(1 for x in items if x['st'] in ('已验证', '已定义'))
     if good == len(items):
         return '已验证'
     if good == 0 and all(x['st'] in ('未验证', '未定义') for x in items):
@@ -665,8 +665,13 @@ def main():
         if stray:
             print(f'有 {len(stray)} 处出处节号不在任何一条的线框内，未写程序号：第 {stray} 处')
     elif TABLE.exists():                               # 底图已带程序号：从程序号表读回哪些条有
-        first = {m.group(2): int(m.group(1)) for m in
-                 re.finditer(r'\\secpdef\{(\d+)\}\{(\w+)\}', TABLE.read_text(encoding='utf-8'))}
+        old = TABLE.read_text(encoding='utf-8')
+        first = {m.group(2): int(m.group(1)) for m in re.finditer(r'\\secpdef\{(\d+)\}\{(\w+)\}', old)}
+        new = re.sub(r'\\secpdef\{(\d+)\}\{(\w+)\}\{[\w-]+\}',               # 状态有变时更新程序号的颜色
+                     lambda m: f'\\secpdef{{{m.group(1)}}}{{{m.group(2)}}}{{{TEX_COLOR[stname[m.group(2)]]}}}', old)
+        if new != old:
+            TABLE.write_text(new, encoding='utf-8')
+            print(f'已更新 {TABLE.name} 中程序号的颜色：请在 工具/ 下用 XeLaTeX 再编译 {BASE_TEX.name} 两遍，然后重新运行本脚本')
     else:
         sys.exit(f'找不到 {TABLE.name}，底图中也没有定位记号：请重新编译 {BASE_TEX.name}')
     nosecp = [p[3] for p in pend if p[3] not in first]
@@ -718,20 +723,19 @@ def main():
     ly = H + 14
     T = 'font-size="11" font-family="Songti SC, serif" fill="#152f42"'
     legend = [f'<rect x="0" y="{H}" width="{W}" height="{LEGEND_H}" fill="#ffffff"/>',
-              f'<text x="16" y="{ly + 12}" {T}>Lean 4 形式化状态：彩色线框表示状态；程序号接在各条之后（与 Lean 定理名的前缀一致）</text>']
+              f'<text x="16" y="{ly + 12}" {T}>Lean 4 形式化状态：线框颜色表示状态，定义另记已定义、未定义；程序号与 Lean 定理名的前缀一致</text>']
     row1 = [('已验证', counts['已验证']), ('部分', counts['部分']), ('未验证', counts['未验证'])]
-    row2 = [('已验证或已定义', icounts.get('已验证', 0) + icounts.get('已定义', 0)),
-            ('部分', icounts.get('部分', 0)),
-            ('未验证或未定义', icounts.get('未验证', 0) + icounts.get('未定义', 0))]
+    row1 = [(k, n, COLORS[k]) for k, n in row1]
+    row2 = [(k, icounts.get(k, 0), ITEM_COLORS[k]) for k in ('已验证', '已定义', '部分', '未验证', '未定义')]
     for j, (name, row) in enumerate([('34 个公式标注', row1), ('节点框内 %d 条' % sum(icounts.values()), row2)]):
         yy = ly + 22 * (j + 1)
         legend.append(f'<text x="16" y="{yy + 12}" {T}>{name}</text>')
         x0 = 150
-        for (kk, n), c in zip(row, COLORS.values()):
+        for kk, n, c in row:
             legend.append(f'<rect x="{x0}" y="{yy + 2}" width="16" height="12" rx="2" fill="none" '
                           f'stroke="{c}" stroke-width="1.6"/>')
             legend.append(f'<text x="{x0 + 22}" y="{yy + 12}" {T}>{kk} {n}</text>')
-            x0 += 150
+            x0 += 150 if j == 0 else 100
     overlay = ('<g id="lean-status">' + ''.join(nhot) + ''.join(frames) + ''.join(tags) + ''.join(legend)
                + '</g>')
 

@@ -37,7 +37,7 @@ small,footer,.meta{font-size:13px;color:#536a76}
 header small{color:#c6dbdf}
 .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .lean{font-size:13px;color:#536a76}.lean a{text-decoration:none;font-weight:700;font-family:sans-serif}
-.lean .ok{color:#2e9d5b}.lean .part{color:#b08000}.lean .no{color:#7d878c}
+.lean .ok{color:#2e9d5b}.lean .def{color:#2a8fb0}.lean .part{color:#b08000}.lean .no{color:#7d878c}.lean .undef{color:#9aa3a8}
 .badge{background:var(--pale);color:var(--sea);border-radius:5px;padding:2px 7px}
 .row{display:flex;gap:14px;align-items:center;color:var(--ink);text-decoration:none;padding:10px 4px;border-bottom:1px solid var(--line);line-height:1.55}
 .row i{color:var(--sea);font:14px ui-monospace,monospace}
@@ -6746,7 +6746,7 @@ for(const l of labels)target(l.id,l.box,l.title,'hotl');
 
 const row=i=>`<a class="row" href="#R${i+1}"><i>${pad(i)}</i>${esc(edges[i].name)}</a>`;
 // Lean 形式化状态：程序号与状态取自 命题的形式化验证-Lean4 的 Status.md，点击打开形式化状态图的对应条目
-const leanCls=st=>st==='已验证'||st==='已定义'?'ok':st==='部分'?'part':'no';
+const leanCls=st=>st==='已验证'?'ok':st==='已定义'?'def':st==='部分'?'part':st==='未定义'?'undef':'no';
 const leanItem=(pid,st,hash,text)=>`<a class="${leanCls(st)}" target="_blank" rel="noopener" href="${encodeURI(DATA.lean.page)}#${hash}">${pid}</a> ${text?esc(text)+' ':''}<span class="${leanCls(st)}">${st}</span>`;
 function leanLabels(group,l){
   if(!DATA.lean||!group.length)return '';
