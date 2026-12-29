@@ -730,12 +730,12 @@ def main():
     for j, (name, row) in enumerate([('34 个公式标注', row1), ('节点框内 %d 条' % sum(icounts.values()), row2)]):
         yy = ly + 22 * (j + 1)
         legend.append(f'<text x="16" y="{yy + 12}" {T}>{name}</text>')
-        x0 = 150
+        cols = ('已验证', '已定义', '部分', '未验证', '未定义')   # 两行按状态对齐到同一列
         for kk, n, c in row:
+            x0 = 150 + 100 * cols.index(kk)
             legend.append(f'<rect x="{x0}" y="{yy + 2}" width="16" height="12" rx="2" fill="none" '
                           f'stroke="{c}" stroke-width="1.6"/>')
             legend.append(f'<text x="{x0 + 22}" y="{yy + 12}" {T}>{kk} {n}</text>')
-            x0 += 150 if j == 0 else 100
     overlay = ('<g id="lean-status">' + ''.join(nhot) + ''.join(frames) + ''.join(tags) + ''.join(legend)
                + '</g>')
 
