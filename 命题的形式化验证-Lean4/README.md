@@ -362,6 +362,8 @@ Lean 只检查推导，不检查形式化陈述是否忠实于书中原意；这
 
 ## 在本机运行（可选）
 
+若电脑上已有同版本的公共库，可直接按下文[共享本机的 Mathlib](#共享本机的-mathlib)接入，省去重复下载。
+
 用 VS Code 打开含有 `lakefile.toml` 和 `lean-toolchain` 的 `命题的形式化验证-Lean4` 文件夹。在该文件夹的终端中执行以下命令。
 
 ```bash
@@ -373,3 +375,23 @@ lake env lean BookExamples/FirstSteps.lean  # 单独检查入门实验
 本目录固定的版本：Lean `v4.36.0-rc2`，mathlib `v4.36.0-rc2`（2026-10-27）。
 
 如果遇到 `unknown module prefix 'Mathlib'`，请按[安装说明第 3 节](../运行环境建立与程序安装说明.md)核对工作目录、依赖和运行命令。
+
+### 共享本机的 Mathlib
+
+本节适用于使用同一版本的多个项目。公共目录按 Lean 版本区分，以下以 macOS 上的 `~/Mathlib/v4.36.0-rc2` 为例。它应是完整的 Mathlib 仓库，包含源码、`.lake/build` 编译缓存和 `.lake/packages` 中的依赖。
+
+在本项目根目录执行以下命令。
+
+```bash
+python3 共享Mathlib.py
+lake build
+lake env lean BookExamples/S1b_RHStatement.lean
+```
+
+若要接入另一个已有锁文件的项目，在第一行末尾加上该项目根目录的路径，再进入该项目运行 `lake build`。最后一行是书稿示例，其他项目可换成自己的 Lean 文件。
+
+[接入脚本](共享Mathlib.py)使用 Python 3 核对 Lean 工具链、Mathlib 提交和八个依赖的版本。公共目录位于其他位置时，用 `--source` 指定仓库根目录。加 `--check` 只检查已有配置。
+
+脚本只创建项目内的 `.lake/package-overrides.json`，遇到不同的本地配置会停止。该文件包含本机路径，随 `.lake` 一起排除在 Git 之外。新克隆的项目或排除了 `.lake` 的备份恢复后，可重跑接入命令。原有的 `lakefile.toml` 和 `lake-manifest.json` 仍供普通安装和持续集成使用。
+
+升级前先将本脚本生成的覆盖文件移出项目，避免旧配置覆盖新版本。需要继续共享时，请为新版本另建公共目录并核对依赖。不要在共享库中切换分支或清除缓存，否则所有接入项目都会受影响。
