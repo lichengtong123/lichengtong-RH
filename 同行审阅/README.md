@@ -4,9 +4,11 @@
 
 | 材料 | 文件 | 发布日期 | 页数 |
 |------|------|----------|------|
-| 预印本（加密PDF） | [下载审阅稿](https://lichengtong123.github.io/lichengtong-RH/同行审阅/素数计数与黎曼猜想-预印本-同行审阅-加密.pdf) | 2026-12-24 | 356 |
+| 预印本（加密PDF） | [下载审阅稿](https://lichengtong123.github.io/lichengtong-RH/同行审阅/素数计数与黎曼猜想-预印本-同行审阅-加密.pdf) | 2026-12-29 | 357 |
 | 预印本（加密Word） | [下载 Word 版](https://lichengtong123.github.io/lichengtong-RH/同行审阅/素数计数与黎曼猜想-预印本-同行审阅-加密.docx) | 2026-12-01 | 约 340 |
-| 英文审阅版（加密PDF） | [Download English review edition](https://lichengtong123.github.io/lichengtong-RH/同行审阅/Prime-Counting-and-the-Riemann-Hypothesis-Review-Encrypted.pdf) | 2026-12-01 | 408 |
+| 英文审阅版（加密PDF） | [Download English review edition](https://lichengtong123.github.io/lichengtong-RH/同行审阅/Prime-Counting-and-the-Riemann-Hypothesis-Review-Encrypted.pdf) | 2026-12-29 | 408 |
+
+**2026 年 12 月 29 日更新**　中英文 PDF 同步修订第 16 章和知识谱系图图例。虚线框标示 RH 及其等价命题，框间实线标示已证的等价关系。证明进展见第 22 章，形式化核验范围见中文版第 22.8 节、英文版第 22.6.3 节。两版章节安排不同，英文版未纳入中文第 22 章的全部改写。中文 Word 仍为 12 月 1 日版。
 
 **2026 年 12 月 24 日更新**　中文 PDF 共 356 页。第 22 章以显式公式为线索对照两条证明路线，附录 H 增补数学背景，附录 I 位于本版第 309–313 页。配套的[交互推导版知识谱系图](https://lichengtong123.github.io/lichengtong-RH/知识谱系图/)可按公式查阅推导与习题。中文 Word 和英文 PDF 仍为 12 月 1 日版。
 

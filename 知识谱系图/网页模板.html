@@ -143,7 +143,11 @@ function directory(){
     ${[7,11,21,22,0].map(row).join('')}</div>
   <h3>全部关系</h3>${edges.map((_,i)=>row(i)).join('')}
   <h3>按对象查找</h3><div class="refs">${Object.keys(nodes).map(nodeLink).join('')}</div>
-  <h3>怎样读图</h3>实线包括书内证明和文献引用。虚线涉及 RH 及其等价表述。§ 表示正文节号。
+  <h3>怎样读图</h3><p><b>实线</b>表示定义、变换及已成立的关系。证明来源见第 16 章的证明状态索引。</p>
+  <p><b>虚线框</b>标示 RH 及其等价命题（等价关系已证，RH 的证明进展见第 22 章）。</p>
+  <p><b>零点指向 RH 的虚线</b>表示 RH 的内容。<a href="#L28">查看命题</a>，或<a href="#L1">对读算术等价关系</a>。</p>
+  <p>本书主体理论的建立不以 RH 成立为前提。§ 表示正文或附录节号。</p>
+  <h3>证明状态与出处</h3>
   ${Object.values(DATA.状态).map(s=>'<p>'+esc(s)+'</p>').join('')}`;
 }
 function nodePage(k){

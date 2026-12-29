@@ -621,7 +621,7 @@ $W(y)=\log y+B+O(y^{-1/2}\log^2y)$。若只用 $E(t)=o(t)$，上述绝对值估�
 \addcontentsline{toc}{section}{\texorpdfstring{第 \protect\bref{ch:spectrum_map} 章\quad }{}知识谱系图示}
 
 \Q{16.1}{\lvI}{证明状态的分类}
-本题的 $M$ 界指对每个 $\varepsilon>0$ 有 $M(x)=O_\varepsilon(x^{1/2+\varepsilon})$。按表~\bref{tab:proof-status-figure} 的标准，把下列各条归入“书内推导”“文献引用”“本书不作证明的 RH 及其等价命题”之一：
+本题的 $M$ 界指对每个 $\varepsilon>0$ 有 $M(x)=O_\varepsilon(x^{1/2+\varepsilon})$。按表~\bref{tab:proof-status-figure} 的标准，把下列各条归入“书内推导”“文献引用”“RH 及其等价命题”之一：
 \begin{enumerate}
   \item $\xi(s)=\xi(1-s)$；
   \item $\psi_0$ 的显式公式；
@@ -654,7 +654,7 @@ $W(y)=\log y+B+O(y^{-1/2}\log^2y)$。若只用 $E(t)=o(t)$，上述绝对值估�
   \item $N_0(T)/N(T)\to1$；
   \item 对任意 $\varepsilon>0$，$M(x)=O_\varepsilon(x^{1/2+\varepsilon})$。
 \end{enumerate}
-再解释：谱系图中连接两个虚框的实线表示什么，不表示什么。
+再解释：谱系图中连接两个虚线框的实线表示什么，不表示什么。
 \toHint{16.3}
 
 \Q{16.4}{\lvII}{从显式公式到两条现代证明路线}
@@ -1464,7 +1464,7 @@ $c'=\frac12$ 只作演示，并非已证明的常数。渐近比较也不能代�
 
 \textbf{文献引用。} (d) 用 Titchmarsh 定理 14.25(C)。注意 (d) 和 (e) 的方向相反。
 
-\textbf{本书不作证明的命题。} (f) 是 RH 的等价表述，画作虚框。(g) 的实线表示等价关系成立。要由等价关系得到任一端的证明，还须证明另一端。外部形式化核验的范围见第~\bref{sec:rh-formal-2026}~节。
+\textbf{RH 及其等价命题。} (f) 是 RH 的等价表述，用虚线框标示。(g) 断言两个命题等价，属于书内推导。即使已证 $P\iff Q$，仅凭这一点也不能推出 $P$ 或 $Q$。RH 的证明进展见第~\bref{ch:contemporary_research}~章，核验范围见第~\bref{sec:rh-formal-2026}~节。
 
 \Sol{16.2}{依赖关系的追溯}
 以下按本书的证明路线回答；其他证法的依赖关系可能不同。
@@ -1488,7 +1488,7 @@ $c'=\frac12$ 只作演示，并非已证明的常数。渐近比较也不能代�
 \item $\mathrm{RH}\Rightarrow P$，故否定 $P$ 可否定 RH。一个离线零点虽足以否定 RH，却不足以单独否定比例极限，见习题 11.4(c)。
 \item 定理~\bref{thm:mertens_rh} 给出等价关系。否定这个界，必须对某个固定的 $\varepsilon>0$ 证明 $|M(x)|/x^{1/2+\varepsilon}$ 无界。一个有限的异常值并不足够。
 \end{enumerate}
-实线连接两个虚框，表示等价关系已证，框内命题在书中未证。核验范围见第~\bref{sec:rh-formal-2026}~节。
+两个虚线框之间的实线表示等价关系已证。只要证明一端，就能推出另一端。单凭实线不能判定框内命题的真值。核验范围见第~\bref{sec:rh-formal-2026}~节。
 
 \Sol{16.4}{从显式公式到两条现代证明路线}
 一种阅读顺序是 (b)、(c)、(d)、(a)。由函数方程的对称性，只要有离线零点，就有一个在临界线右侧。(c) 帮助猜测应检测的尺度。(d) 要控制全部相关项，使偏差在选定的和中保留下来。(a) 则要在同样的参数范围内给出与该偏差不相容的上界。后两步各需独立论证。
