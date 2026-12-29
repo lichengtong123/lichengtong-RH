@@ -180,7 +180,18 @@ def snippet(e, full, short):
             made.add(d['ns'])
         out.append('')
     out.append('end')
-    out += ['', '-- 列出这条声明依赖的公理：至多 propext、Classical.choice、Quot.sound 三条标准公理，说明没有 sorry、未引入新公理',
+    out += ['', '-- 检查结果：只依赖 propext、Classical.choice、Quot.sound 三条标准公理时，提示"形式化检查完成"；',
+            '-- 否则（例如证明中有 sorry，或引入了新公理）给出警告。提示由检查得出，不是写死的文字。',
+            'open Lean Elab Command in',
+            'run_cmd do',
+            f'  let n := `{e["full"]}',
+            '  let axs ← Lean.collectAxioms n',
+            '  if axs.all ([``propext, ``Classical.choice, ``Quot.sound].contains ·) then',
+            '    logInfo m!"✓ 形式化检查完成：{n} 编译通过，只依赖标准公理 {axs}，没有 sorry，也没有新增公理"',
+            '  else',
+            '    logWarning m!"✗ {n} 依赖标准公理以外的内容：{axs}"',
+            '',
+            '-- 依赖的公理列表',
             f'#print axioms {e["full"]}']
     return '\n'.join(out) + '\n', len(decls)
 
