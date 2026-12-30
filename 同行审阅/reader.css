@@ -9,7 +9,9 @@ nav { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; }
 a { color: #285f63; text-underline-offset: 3px; }
 a:hover { color: #923038; }
 a:focus-visible { outline: 2px solid #285f63; outline-offset: 4px; }
-main { flex: 1; min-height: 0; }
+main { flex: 1; min-height: 0; position: relative; }
+#loading { position: absolute; top: 30%; left: 50%; transform: translateX(-50%); width: min(460px, 86%); margin: 0; padding: 14px 18px; background: #fff; border: 1px solid #d5d5d5; border-radius: 6px; font-size: 14px; line-height: 1.7; pointer-events: none; }
+#loading[hidden] { display: none; }
 iframe { display: block; width: 100%; height: 100%; border: 0; }
 noscript p { padding: 16px; }
 @media (max-width: 480px) { header { padding: 8px 12px; gap: 4px; } h1 { font-size: 16px; } nav { gap: 8px 14px; } }
