@@ -4,7 +4,7 @@
 
 书中前言所写地址即本仓库：**https://github.com/lichengtong123/lichengtong-RH**
 
-**For English readers.** The English review edition of the book can be [read online](https://lichengtong123.github.io/lichengtong-RH/同行审阅/index-en.html) (password required) or [downloaded as an encrypted PDF](https://lichengtong123.github.io/lichengtong-RH/同行审阅/Prime-Counting-and-the-Riemann-Hypothesis-Review-Encrypted.pdf). The English edition was updated on 29 December 2026 (Chapter 16 and the genealogy diagram). It does not yet include the new Section 7.7, the rewritten Chapter 22 or the new Appendix I; for the current text, see the Chinese PDF of 29 December 2026. The A3 knowledge-genealogy diagram is available in English as [PDF](知识谱系图/Knowledge-Genealogy%20Diagram%20of%20the%20Riemann%20Hypothesis-A3.pdf) and [SVG](知识谱系图/Knowledge-Genealogy%20Diagram%20of%20the%20Riemann%20Hypothesis-A3.svg). Source code for the animations ([Manim](manim/), supporting English labels and still frames via `RH_LANGUAGE=en`), the figures ([Mathematica](mathematica/)) and the Lean 4 formal proofs ([命题的形式化验证-Lean4](命题的形式化验证-Lean4/)) is in the corresponding directories; the READMEs and code comments there are in Chinese.
+**For English readers.** The English review edition of the book can be [read online](https://lichengtong123.github.io/lichengtong-RH/同行审阅/index-en.html) (password required) or [downloaded as an encrypted PDF](https://lichengtong123.github.io/lichengtong-RH/同行审阅/Prime-Counting-and-the-Riemann-Hypothesis-Review-Encrypted.pdf). The English edition was updated on 29 December 2026 (Chapter 16 and the genealogy diagram). It does not yet include the new Section 7.7, the rewritten Chapter 22 or the new Appendix I; for the current text, see the Chinese PDF of 31 December 2026. The A3 knowledge-genealogy diagram is available in English as [PDF](知识谱系图/Knowledge-Genealogy%20Diagram%20of%20the%20Riemann%20Hypothesis-A3.pdf) and [SVG](知识谱系图/Knowledge-Genealogy%20Diagram%20of%20the%20Riemann%20Hypothesis-A3.svg). Source code for the animations ([Manim](manim/), supporting English labels and still frames via `RH_LANGUAGE=en`), the figures ([Mathematica](mathematica/)) and the Lean 4 formal proofs ([命题的形式化验证-Lean4](命题的形式化验证-Lean4/)) is in the corresponding directories; the READMEs and code comments there are in Chinese.
 
 ## 预印本同行审阅
 
@@ -13,6 +13,8 @@
 英文审阅版：[输入密码在线阅读 / Read online](https://lichengtong123.github.io/lichengtong-RH/同行审阅/index-en.html)，或[下载加密 PDF / Download](https://lichengtong123.github.io/lichengtong-RH/同行审阅/Prime-Counting-and-the-Riemann-Hypothesis-Review-Encrypted.pdf)。使用与中文版相同的打开密码。英文版于 2026 年 12 月 29 日更新，同步了第 16 章和谱系图，尚未包含第 7.7 节、改写后的第 22 章和附录 I。中文 Word 仍为 2026 年 12 月 1 日版。最新内容请以中文 PDF 为准。
 
 ## 勘误与更新
+
+2026 年 12 月 31 日更新[中文 PDF 审阅稿](同行审阅/README.md)，仍为 357 页，编号不变。补全表 9.2、表 16.2 中的倍元公式，并修正几处版面与书签。
 
 2026 年 12 月 29 日更新[中英文 PDF 审阅稿](同行审阅/README.md)（中文 357 页，英文 408 页）。第 16 章、[中英文 A3 图](知识谱系图/README.md)、[交互推导版网页](https://lichengtong123.github.io/lichengtong-RH/知识谱系图/#L28)及第三部分习题统一了虚线框、虚线与等价关系的说明。
 
