@@ -16,13 +16,13 @@
 
 **2026 年 12 月 19 日更新**　本次更新中文 PDF，新增附录 I（第 305–309 页），给出 $J_0$ 显式公式常数项 $-\log 2$ 的证明。第 14 章和第 16 章的证明状态索引已同步修订，详见[修订记录](../勘误与更新/README.md)。中文 Word 与英文 PDF 沿用原版，未包含新增附录。审阅本轮改动请以中文 PDF 为准。
 
-审阅稿以仓库 [Releases](https://github.com/lichengtong123/lichengtong-RH/releases) 的附件发布，不进入源码历史；网站发布时自动取用最新 Release 中的文件，上表链接即网站上的副本。以往各版本可在 Releases 页面按日期找到（附件名为 `PrimeCounting-RH-Review-zh.pdf` 等，GitHub 不允许附件用中文文件名）。
+审阅稿以仓库 [Releases](https://github.com/lichengtong123/lichengtong-RH/releases) 的附件发布，不进入源码历史；网站发布时自动取用各文件的最新版，上表链接即网站上的副本。以往各版本可在 Releases 页面按日期找到（附件名为 `PrimeCounting-RH-Review-zh.pdf` 等，GitHub 不允许附件用中文文件名）。
 
 **[输入密码在线阅读](https://lichengtong123.github.io/lichengtong-RH/同行审阅/)**，也可下载上表中的加密 PDF 后阅读。在线阅读页仅显示 PDF；需要修订文字的审阅者请下载上表中的加密 Word 版，用 Word、WPS 或 LibreOffice 打开，密码相同。打开密码由作者通过其他渠道提供，不在仓库中公布。
 
 **[Read the English edition online](https://lichengtong123.github.io/lichengtong-RH/同行审阅/index-en.html)**. The English review edition uses the same opening password as the Chinese edition. The password is supplied separately by the author. Both editions are review drafts, not final publications.
 
-在线阅读页使用本仓库托管的 Mozilla PDF.js，在浏览器内解密并显示书稿（网站发布时自动取用最新 Release 中的文件）；密码不写入网页、网址或浏览器本地存储，也不发送给阅读服务器。浏览器仍需加载加密文件，因此首次打开需要等待。这不是防下载系统：知道密码的读者仍可保存文件或截图。
+在线阅读页使用本仓库托管的 Mozilla PDF.js，在浏览器内解密并显示书稿（网站发布时自动取用各文件的最新版）；密码不写入网页、网址或浏览器本地存储，也不发送给阅读服务器。浏览器仍需加载加密文件，因此首次打开需要等待。这不是防下载系统：知道密码的读者仍可保存文件或截图。
 
 PDF使用AES-256加密。若浏览器不兼容或在线加载失败，请下载后用支持此格式的本地PDF阅读器打开。
 
