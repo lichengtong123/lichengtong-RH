@@ -1,6 +1,6 @@
 name: 发布网站（GitHub Pages）
 
-# 网站内容来自 main 分支；同行审阅稿不入库，构建时从最新的 Release 下载后一并发布。
+# 网站内容来自 main 分支；同行审阅稿不入库，构建时从 Release 下载各文件的最新版后一并发布。
 # 触发：推送 main，或手动运行（Actions 页面 → 本工作流 → Run workflow）。
 # 发布新的 Release 不会自动触发：由 Release 触发的运行属于标签而非 main，
 # 会被 github-pages 环境的保护规则拒绝部署。发布新审阅稿后，推送 main 或手动运行一次即可。
@@ -25,13 +25,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 从最新 Release 下载同行审阅稿
+      - name: 从 Release 下载同行审阅稿
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download --repo "$GITHUB_REPOSITORY" \
-            --pattern 'PrimeCounting-RH-Review-*' \
-            --dir '同行审阅' --clobber
+          # 每个文件取最近一个含有它的 Release，发布时只需上传有更新的文件
+          tags=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --limit 50 \
+            --json tagName --jq '.[].tagName | select(startswith("review-"))' | sort -r)
+          for f in PrimeCounting-RH-Review-zh.pdf PrimeCounting-RH-Review-zh.docx PrimeCounting-RH-Review-en.pdf; do
+            for tag in $tags; do
+              if gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$f" --dir '同行审阅' --clobber; then
+                echo "$f 取自 $tag"
+                break
+              fi
+            done
+            [ -s "同行审阅/$f" ] || { echo "各 Release 中都没有 $f"; exit 1; }
+          done
           # Release 附件只能用 ASCII 文件名；网站上按书稿原文件名提供下载
           cd '同行审阅'
           mv PrimeCounting-RH-Review-zh.pdf  '素数计数与黎曼猜想-预印本-同行审阅-加密.pdf'
