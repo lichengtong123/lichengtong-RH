@@ -6,11 +6,11 @@ defaultTargets = ["BookExamples", "NotesExamples", "ReferenceExamples", "BookThe
 pp.unicode.fun = true
 autoImplicit = false
 
-# mathlib 固定在 v4.36.0-rc2 版本，与 lean-toolchain 中的 Lean 版本配套
+# mathlib 固定在 v4.38.0-rc2 版本，与 lean-toolchain 中的 Lean 版本配套
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0-rc2"
+rev = "v4.38.0-rc2"
 
 [[lean_lib]]
 name = "BookExamples"

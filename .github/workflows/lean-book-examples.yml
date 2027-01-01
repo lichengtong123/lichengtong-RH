@@ -31,14 +31,89 @@ jobs:
           test: false
           lint: false
           use-mathlib-cache: true
-      # 构建并检查警告。mathlib 已改用模块系统，导入它的非模块文件都会得到
-      # “consider adding `module`” 的提示；例题有意不用模块系统写法，这一条放过。
-      # 除此之外的任何警告（如 sorry、弃用）都视为失败，作用与 --wfail 相同。
-      - name: 构建例题并检查警告
+          use-github-cache: false  # 试验分支不占用正式检查的缓存
+      # 试验分支：出错也编译到底，统计需要修改的地方，日志存为附件
+      - name: 试编译并统计
         working-directory: 命题的形式化验证-Lean4
         run: |
-          set -o pipefail
-          lake build 2>&1 | tee build.log
-          if grep -E '^warning:' build.log | grep -v 'designed for use with the module system'; then
-            echo "发现上述警告"; exit 1
-          fi
+          df -h / | tail -1
+          cat lean-toolchain; lake env lean --version
+          lake build > build.log 2>&1 && echo "编译通过" || echo "编译未通过"
+          {
+            echo "### 现有代码试编译"
+            echo "错误 $(grep -c '^error: .*\.lean:' build.log || true) 处，警告 $(grep '^warning:' build.log | grep -vc 'designed for use with the module system' || true) 处"
+            echo '```'
+            grep -o '^error: [^:]*\.lean' build.log | sort | uniq -c || true
+            tail -3 build.log
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: 命题的形式化验证-Lean4/build.log
+
+  # 单独的小项目：能否用预编译缓存接入 Tau Ceti，磁盘是否够用
+  tauceti:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: 安装 elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: 接入试验
+        run: |
+          set -eo pipefail
+          mkdir tc && cd tc
+          echo 'leanprover/lean4:v4.38.0-rc2' > lean-toolchain
+          cat > lakefile.toml <<'EOF'
+          name = "TcTrial"
+          defaultTargets = ["TcTrial"]
+
+          [[require]]
+          name = "mathlib"
+          scope = "leanprover-community"
+          rev = "v4.38.0-rc2"
+
+          [[require]]
+          name = "TauCeti"
+          git = "https://github.com/TauCetiProject/TauCeti"
+          rev = "main-2026-12-31"
+
+          [[lean_lib]]
+          name = "TcTrial"
+          EOF
+          cat > TcTrial.lean <<'EOF'
+          import TauCeti.NumberTheory.LFunctions.Zeros.RiemannVonMangoldt.Formula
+          import TauCeti.NumberTheory.Chebyshev.DeLaValleePoussin
+          import TauCeti.NumberTheory.LFunctions.Zeros.Completion.RiemannZeta.Hadamard
+          import TauCeti.NumberTheory.LSeries.RiemannZeta.TruncatedExplicitFormula
+
+          #check @TauCeti.LFunctions.riemannVonMangoldt
+          #check @TauCeti.LFunctions.zeroCountingFunction_eq_riemannSiegelTheta_div_pi_add_one_add_riemannZetaS
+          #check @Chebyshev.exists_isBigO_psi_sub_id_mul_exp_neg_mul_sqrt_log
+          #check @TauCeti.LFunctions.zetaEntireCompletion_hadamard
+          #check @TauCeti.LFunctions.chebyshevPsi_explicitFormula
+          #print axioms TauCeti.LFunctions.riemannVonMangoldt
+          #print axioms TauCeti.LFunctions.zeroCountingFunction_eq_riemannSiegelTheta_div_pi_add_one_add_riemannZetaS
+          #print axioms Chebyshev.exists_isBigO_psi_sub_id_mul_exp_neg_mul_sqrt_log
+          #print axioms TauCeti.LFunctions.zetaEntireCompletion_hadamard
+          #print axioms TauCeti.LFunctions.chebyshevPsi_explicitFormula
+          EOF
+          {
+            echo "开始 $(date +%T)"; df -h / | tail -1
+            MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
+            lake exe cache get
+            echo "Mathlib 缓存完成 $(date +%T)"; df -h / | tail -1
+            lake cache get --package=TauCeti
+            echo "Tau Ceti 缓存完成 $(date +%T)"; df -h / | tail -1
+            lake build
+            echo "构建完成 $(date +%T)"; df -h / | tail -1
+            cat lake-manifest.json
+          } 2>&1 | tee ../tauceti.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tauceti-log
+          path: tauceti.log
