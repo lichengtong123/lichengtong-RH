@@ -12,6 +12,12 @@ name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.38.0-rc2"
 
+# Tau Ceti：Riemann–von Mangoldt 公式、Hadamard 乘积等。快照标签与上面的 Lean、mathlib 版本一致
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "main-2026-12-31"
+
 [[lean_lib]]
 name = "BookExamples"
 

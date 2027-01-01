@@ -38,6 +38,8 @@ jobs:
         run: |
           df -h / | tail -1
           cat lean-toolchain; lake env lean --version
+          # Tau Ceti 的预编译缓存；日志很长，只在失败时显示末尾
+          lake cache get --package=TauCeti > cache.log 2>&1 && echo "Tau Ceti 缓存已取得" || tail -20 cache.log
           lake build > build.log 2>&1 && echo "编译通过" || echo "编译未通过"
           {
             echo "### 现有代码试编译"
@@ -45,8 +47,23 @@ jobs:
             echo '```'
             grep -o '^error: [^:]*\.lean' build.log | sort | uniq -c || true
             tail -3 build.log
+            for f in PNT Zeros; do
+              test -f .lake/build/lib/lean/BookTheorems/Genealogy/$f.olean && echo "$f 通过" || echo "$f 未通过"
+            done
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+          # 新定理依赖的公理
+          cat > /tmp/ax.lean <<'EOF'
+          import BookTheorems.Genealogy.PNT
+          import BookTheorems.Genealogy.Zeros
+          open BookTheorems.Genealogy
+          #print axioms L10_prime_number_theorem
+          #print axioms L21_argument_principle
+          #print axioms L22_hadamard
+          #print axioms L27_riemann_von_mangoldt
+          #print axioms L29_RH_iff_N0T_eq_NT
+          EOF
+          lake env lean /tmp/ax.lean 2>&1 | tee -a build.log || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

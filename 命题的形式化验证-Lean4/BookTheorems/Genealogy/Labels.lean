@@ -416,7 +416,7 @@ theorem l11Term_tsum {s : ℂ} {x : ℝ} (hx : 0 < x) :
   have hterm : ∀ n : ℕ, l11Term s n x = (x : ℂ) ^ (s - 1) * ((q ^ (n + 1) : ℝ) : ℂ) := fun n => by
     unfold l11Term
     congr 1
-    rw [hqdef, ← Real.exp_nat_mul, Complex.ofReal_exp]
+    rw [hqdef, ← Real.exp_natCast_mul, Complex.ofReal_exp]
     push_cast
     ring_nf
   have hgeo : ∑' n : ℕ, q ^ (n + 1) = (Real.exp x - 1)⁻¹ := by
