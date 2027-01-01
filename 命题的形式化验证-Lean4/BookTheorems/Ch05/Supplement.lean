@@ -65,7 +65,7 @@ lemma not_tendsto_natCast_cpow {w : ℂ} (hw : w ≠ 0) (hre : 0 ≤ w.re) :
     have h1 : Tendsto (fun M : ℕ => ((n * M : ℕ) : ℂ) ^ w) atTop (𝓝 L) := hL.comp hmul
     have h2 : Tendsto (fun M : ℕ => ((n * M : ℕ) : ℂ) ^ w) atTop (𝓝 ((n : ℂ) ^ w * L)) :=
       (hL.const_mul ((n : ℂ) ^ w)).congr fun M => by
-        rw [Nat.cast_mul, natCast_mul_natCast_cpow]
+        rw [Nat.cast_mul, natCast_mul_cpow]
     have h3 : (n : ℂ) ^ w * L = 1 * L := by rw [tendsto_nhds_unique h2 h1, one_mul]
     exact mul_right_cancel₀ hL0 h3
   -- 第三步：取 n = ⌈‖w‖⌉ + 1。

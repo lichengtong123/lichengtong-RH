@@ -31,7 +31,7 @@ theorem thm_9_3_1 {s : ℂ} (hs : ∀ n : ℤ, s ≠ n) :
   -- 2(2π)^{s−1} = 2^s π^{s−1}。
   have hpow : (2 : ℂ) * (2 * π) ^ (-(1 - s)) = 2 ^ s * (π : ℂ) ^ (s - 1) := by
     have h2 : (2 * π : ℂ) = ((2 : ℝ) : ℂ) * ((π : ℝ) : ℂ) := by push_cast; ring
-    rw [show -(1 - s) = s - 1 by ring, h2, mul_cpow_ofReal_nonneg (by norm_num) Real.pi_pos.le,
+    rw [show -(1 - s) = s - 1 by ring, h2, ofReal_mul_cpow (by norm_num),
       cpow_sub _ _ (by norm_num : ((2 : ℝ) : ℂ) ≠ 0), cpow_one]
     push_cast
     field_simp

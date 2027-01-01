@@ -57,6 +57,7 @@ lemma integrableOn_Ioi_one (s : ℂ) :
   simp only [WeakFEPair.f_modif, Pi.add_apply, indicator_of_mem ht,
     indicator_of_notMem (notMem_Ioo_zero_one (le_of_lt (mem_Ioi.mp ht))), add_zero]
 
+set_option maxHeartbeats 1000000 in
 /-- Λ₀(s) = ∫_1^∞ x^{s−1} (f(x) − f₀) dx + ∫_1^∞ x^{−s−1} ε x^k (g(x) − g₀) dx。 -/
 lemma Λ₀_eq_integral (s : ℂ) :
     P.Λ₀ s = (∫ x in Ioi (1 : ℝ), (x : ℂ) ^ (s - 1) • (P.f x - P.f₀))
@@ -293,7 +294,7 @@ lemma two_cpow_neg_sk (k : ℤ) : (2 : ℂ) ^ (-sk k) = 1 / 2 := by
 
 /-- 偶数项加倍：(2n)^{−s_k} = (1/2) n^{−s_k}。 -/
 lemma gT_two_mul (k : ℤ) (n : ℕ) : gT (sk k) (2 * n) = 1 / 2 * gT (sk k) n := by
-  rw [gT, gT, Nat.cast_mul, natCast_mul_natCast_cpow, Nat.cast_ofNat, two_cpow_neg_sk]
+  rw [gT, gT, Nat.cast_mul, natCast_mul_cpow, Nat.cast_ofNat, two_cpow_neg_sk]
 
 /-- η 的前 2M 项 = ζ 级数第 M+1 到 2M 项之和（以 zetaPartial 之差表示）。 -/
 lemma etaPartial_two_mul (k : ℤ) (M : ℕ) :
@@ -318,7 +319,7 @@ lemma antideriv_two_mul (k : ℤ) (M : ℕ) :
     norm_num
   have hc : (((2 * M : ℕ) : ℝ) : ℂ) = ((2 : ℕ) : ℂ) * (M : ℂ) := by push_cast; ring
   simp only [antideriv]
-  rw [hc, natCast_mul_natCast_cpow, Nat.cast_ofNat, h2, one_mul, ofReal_natCast]
+  rw [hc, natCast_mul_cpow, Nat.cast_ofNat, h2, one_mul, ofReal_natCast]
 
 /-- u^{−s} 的增量估计：Re s = 1，1 ≤ a ≤ x 时 |x^{−s} − a^{−s}| ≤ |s|(x − a)/a²。 -/
 lemma norm_cpow_sub_le {s : ℂ} (hs : s.re = 1) (hs0 : s ≠ 0) {a x : ℝ} (ha : 1 ≤ a)

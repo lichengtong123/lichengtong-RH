@@ -390,11 +390,10 @@ theorem thm_4_fourier_scale (f : ℝ → ℂ) {a : ℝ} (ha : a ≠ 0) (ξ : ℝ
   have e : (fun v : ℝ => Complex.exp (↑(-2 * π * v * ξ) * I) • f (a * v))
       = fun v : ℝ => Complex.exp (↑(-2 * π * (a * v / a) * ξ) * I) • f (a * v) :=
     funext fun v => by rw [mul_div_cancel_left₀ v ha]
-  rw [e, h, Complex.real_smul, abs_inv, one_div]
-  congr 1
-  congr 1
-  funext y
-  rw [show -2 * π * (y / a) * ξ = -2 * π * y * (ξ / a) by ring]
+  have e' : (fun y : ℝ => Complex.exp (↑(-2 * π * (y / a) * ξ) * I) • f y)
+      = fun y : ℝ => Complex.exp (↑(-2 * π * y * (ξ / a)) * I) • f y :=
+    funext fun y => by rw [show -2 * π * (y / a) * ξ = -2 * π * y * (ξ / a) by ring]
+  rw [e, h, e', Complex.real_smul, abs_inv, one_div]
 
 /-- Fourier 变换的基本性质 (5) 卷积：(f ∗ g)^ = f̂ ĝ，其中 (f ∗ g)(t) = ∫ f(u) g(t − u) du。 -/
 theorem thm_4_fourier_conv {f g : ℝ → ℂ} (hf : Integrable f) (hg : Integrable g) (ξ : ℝ) :
@@ -446,7 +445,7 @@ theorem cor_4_poisson_symm (f : 𝓢(ℝ, ℂ)) (heven : ∀ x, f (-x) = f x) :
     summable_of_isBigO (Real.summable_abs_int_rpow one_lt_two)
       (((𝓕 f).isBigO_cocompact_rpow (-2)).comp_tendsto Int.tendsto_coe_cofinite)
   have hP : ∑' n : ℤ, f (n : ℝ) = ∑' k : ℤ, 𝓕 f (k : ℝ) := by
-    simpa [fourier_eval_zero] using SchwartzMap.tsum_eq_tsum_fourier f 0
+    simpa [AddCircle.fourier_eval_zero] using SchwartzMap.tsum_eq_tsum_fourier f 0
   rw [tsum_int_of_even hs1 (fun n => by rw [Int.cast_neg]; exact heven _),
     tsum_int_of_even hs2 (fun n => by rw [Int.cast_neg]; exact hFeven _)] at hP
   push_cast at hP

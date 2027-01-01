@@ -66,7 +66,9 @@ namespace BookExamples.PrimeCount
 theorem primeCounting_100_kernel : Nat.primeCounting 100 = 25 := by
   decide +kernel
 
-/-- 方法二：编译执行。陈述与方法一完全相同，只是计算由编译后的程序完成。 -/
+set_option trustEvalAsAxioms true in
+/-- 方法二：编译执行。陈述与方法一完全相同，只是计算由编译后的程序完成。
+Lean 默认不允许这样做，上一行 `set_option` 表示只在这一条定理里接受这个额外的信任前提。 -/
 theorem primeCounting_100_native : Nat.primeCounting 100 = 25 := by
   native_decide
 

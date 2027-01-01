@@ -75,7 +75,7 @@ theorem thm_4_2_9 {x : ℝ} (hx : 0 < x) : theta x = 1 / (√x : ℂ) * theta (1
 
 mathlib 给出的是带平移 x 的形式 ∑ f(x+n) = ∑ f̂(n) e^{2πinx}，这里取 x = 0。 -/
 theorem thm_4_poisson (f : 𝓢(ℝ, ℂ)) : ∑' n : ℤ, f (n : ℝ) = ∑' k : ℤ, 𝓕 f (k : ℝ) := by
-  simpa [fourier_eval_zero] using SchwartzMap.tsum_eq_tsum_fourier f 0
+  simpa [AddCircle.fourier_eval_zero] using SchwartzMap.tsum_eq_tsum_fourier f 0
 
 
 /-- 定理（逆 Mellin 变换）：f(x) = (1/2πi) ∫_{c−i∞}^{c+i∞} Mf(s) x^{−s} ds。

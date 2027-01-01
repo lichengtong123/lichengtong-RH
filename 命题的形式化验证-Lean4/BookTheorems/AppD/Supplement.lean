@@ -58,7 +58,7 @@ lemma prod_cpow_telescope (s : ℂ) (N : ℕ) :
     have hN1 : (N : ℂ) + 1 ≠ 0 := Nat.cast_add_one_ne_zero N
     have e1 : ((N : ℂ) + 1) = (((N : ℝ) + 1 : ℝ) : ℂ) := by simp
     have e2 : (1 + 1 / ((N : ℂ) + 1)) = ((1 + 1 / ((N : ℝ) + 1) : ℝ) : ℂ) := by simp
-    rw [e2, e1, ← mul_cpow_ofReal_nonneg (by positivity) (by positivity)]
+    rw [e2, e1, ← ofReal_mul_cpow (by positivity)]
     congr 1
     push_cast
     rw [mul_add, mul_one, mul_one_div_cancel hN1]
