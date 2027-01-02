@@ -845,7 +845,7 @@ h3{color:var(--sea);font-size:15px;margin:18px 0 6px}
 small,.meta{font-size:13px;color:#536a76}
 .badge{display:inline-block;border-radius:5px;padding:1px 8px;color:white;font-size:13px}
 pre.lean{font:12px/1.5 ui-monospace,monospace;background:#f6f8f8;border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow:auto;max-height:60vh;white-space:pre;margin:6px 0}
-details.lean{margin:6px 0}details.lean summary{cursor:pointer}details.lean summary small{color:#6a7a82}
+details.lean{margin:6px 0}.leanact{margin:2px 0 12px}details.lean summary{cursor:pointer}details.lean summary small{color:#6a7a82}
 code{font:13px ui-monospace,monospace;background:var(--pale);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
 a{color:var(--sea)}
 .row{display:flex;gap:10px;align-items:baseline;padding:6px 2px;border-bottom:1px solid var(--line);cursor:pointer;text-decoration:none;color:var(--ink)}
@@ -885,9 +885,10 @@ function home(){
 }
 function codeBlocks(cs){
   return cs.map(c=>c.text?`<details class="lean"${c.b-c.a<14?' open':''}><summary><code>${esc(c.name)}</code> <small>${esc(c.file.replace('BookTheorems/Genealogy/',''))} 第 ${c.a}–${c.b} 行 · ${c.b-c.a+1} 行</small></summary>
-    <pre class="lean">${esc(c.text)}</pre><small><a href="${c.url}" target="_blank" rel="noopener">在 GitHub 上查看 ↗</a></small>
-    ${c.run?`　<button class="run" data-code="${encodeURIComponent(c.run)}">▶ 在线运行</button> <small>在 Lean 官方在线编辑器中打开（连同所依赖的本仓库声明，共 ${c.runLines} 行，只需 Mathlib；在线版的 Mathlib 较新，以本机构建为准）${c.runLines>300?'<b>　代码较长，打开后编译需要几分钟，请耐心等待右侧 Messages 出现结果。</b>':''}</small>`:''}
-    ${(c.refs||[]).length?'<div style="margin-left:1em"><small>所引用的本仓库定理：</small>'+codeBlocks(c.refs.map(r=>({...r,refs:[]})))+'</div>':''}</details>`
+    <pre class="lean">${esc(c.text)}</pre>
+    ${(c.refs||[]).length?'<div style="margin-left:1em"><small>所引用的本仓库定理：</small>'+codeBlocks(c.refs.map(r=>({...r,refs:[]})))+'</div>':''}</details>
+    <div class="leanact"><small><a href="${c.url}" target="_blank" rel="noopener">在 GitHub 上查看 ↗</a></small>
+    ${c.run?`　<button class="run" data-code="${encodeURIComponent(c.run)}">▶ 在线运行</button> <small>在 Lean 官方在线编辑器中打开（连同所依赖的本仓库声明，共 ${c.runLines} 行，只需 Mathlib；在线版的 Mathlib 较新，以本机构建为准）${c.runLines>300?'<b>　代码较长，打开后编译需要几分钟，请耐心等待右侧 Messages 出现结果。</b>':''}</small>`:''}</div>`
    :`<div><a href="${c.url}" target="_blank" rel="noopener"><code>${esc(c.name)}</code></a> <small>Mathlib 中的定义或定理，点击查文档</small></div>`).join('');
 }
 function extBlocks(es){
