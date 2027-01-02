@@ -1,5 +1,6 @@
 import BookTheorems.Genealogy.Labels
 import BookTheorems.Ch07.Mathlib
+import BookTheorems.Ch07.Stirling
 
 /-!
 # 谱系图节点框内的公式与命题
@@ -8,7 +9,7 @@ import BookTheorems.Ch07.Mathlib
 定理，名字以程序号开头（N01–N28，按节点 J、π、θ、ψ、μ、Λ、Li、Γ、ζ、ξ、N(T)、零点、RH、算术等价、
 Hadamard 乘积、Ξ 的次序，同一框内从上到下、从左到右编号；N01–N06 等只是定义，没有定理）；多数直接引用各章已证的定理，三条在此补证（对称函数方程的书中写法、
 两种函数方程只差 Γ 因子的恒等式、非平凡零点的对称性）。
-未形式化的框内内容（Stirling 公式、Hardy 定理、复的 li 与 Ei、N(T) 的定义）及其理由见 `Status.md`。
+未形式化的框内内容（Hardy 定理、复的 li 与 Ei、N(T) 的定义）及其理由见 `Status.md`。
 -/
 
 open Complex
@@ -158,6 +159,26 @@ theorem N12_gamma_duplication (s : ℂ) :
       = (2 : ℂ) ^ (1 - 2 * s) * (Real.sqrt Real.pi : ℂ) * Complex.Gamma (2 * s) := by
   rw [Complex.Gamma_mul_Gamma_add_half]
   ring
+
+/-- Γ 框（下半）：Stirling 公式。ℂ ∖ (−∞, 0] 上存在全纯函数 L = log Γ（正实轴上取实值），
+L(s) = (s − ½) Log s − s + ½ log(2π) + E(s)，E(s) = −∫₀^∞ ({u} − ½)/(s + u) du，
+且 |arg s| ≤ π − δ 时 |E(s)| ≤ 1/(8 sin²(δ/2) |s|)。（§7.8，定理 7.8.1）
+
+【导读】证明只用 Mathlib：先把 E 写成级数 Σ_k μ(s + k)，μ(w) = (w + ½)(Log(w + 1) − Log w) − 1，
+由 Euler 极限公式与 n! 的 Stirling 公式得 Γ(s) = √(2π) exp((s − ½) Log s − s + E(s))；
+再逐项估计 μ 并裂项求和，得到余项的界；最后在每个 [k, k + 1] 上积分，证明 E 等于书中的积分。
+反常积分只条件收敛，写成 X → ∞ 时 ∫₀^X 的极限。 -/
+theorem N13_stirling : ∃ L E : ℂ → ℂ, DifferentiableOn ℂ L slitPlane ∧
+    (∀ s ∈ slitPlane, Complex.exp (L s) = Complex.Gamma s) ∧
+    (∀ x : ℝ, 0 < x → (L x).im = 0) ∧
+    (∀ s ∈ slitPlane, L s = (s - 1 / 2) * Complex.log s - s
+      + (1 / 2 * Real.log (2 * Real.pi) : ℝ) + E s) ∧
+    (∀ s ∈ slitPlane, Filter.Tendsto
+      (fun X : ℝ => -∫ u in (0 : ℝ)..X, ((Int.fract u - 1 / 2 : ℝ) : ℂ) / (s + u)) Filter.atTop
+      (nhds (E s))) ∧
+    ∀ δ : ℝ, 0 < δ → δ ≤ Real.pi → ∀ s : ℂ, s ≠ 0 → |s.arg| ≤ Real.pi - δ →
+      ‖E s‖ ≤ 1 / (8 * Real.sin (δ / 2) ^ 2 * ‖s‖) :=
+  BookTheorems.Ch07.thm_7_8_1
 
 /-! ### ξ 框 -/
 

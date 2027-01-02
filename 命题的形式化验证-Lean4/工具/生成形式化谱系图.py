@@ -875,7 +875,7 @@ function home(){
   return `<h2>34 个公式标注的形式化状态</h2>
   <p class="meta">34 个公式标注：${Object.keys(COLORS).map(st=>badge(st)+' '+COUNTS[st]).join('　')}</p>
   <p class="meta">节点框内的公式与命题：${Object.entries(NCOUNTS).map(([st,n])=>`<span class="badge" style="background:${ICOLORS[st]}">${st}</span> ${n}`).join('　')}</p>
-  <p>图上每条公式或命题（连线上的公式标注，以及节点框内的各条）外加一个彩色线框，颜色表示 Lean 4 形式化状态。<b>已验证</b>：标注的公式已写成 Lean 定理并证明，无 <code>sorry</code>、仅依赖标准公理；<b>部分</b>：只证明了其中一部分；<b>未验证</b>：尚未形式化；节点框内的定义另记"已定义"或"未定义"。未验证的标注按外部形式化库 Tau Ceti 的现状注明三类：Tau Ceti 已有、有部件需补证、无现成形式化。这些命题在数学上都已证明，状态只说明 Lean 核验的进度。</p>
+  <p>图上每条公式或命题（连线上的公式标注，以及节点框内的各条）外加一个彩色线框，颜色表示 Lean 4 形式化状态。<b>已验证</b>：标注的公式已写成 Lean 定理并证明，无 <code>sorry</code>、仅依赖标准公理；<b>部分</b>：只证明了其中一部分；<b>未验证</b>：尚未形式化；节点框内的定义另记"已定义"或"未定义"。未验证的标注按外部形式化库 Tau Ceti 的现状注明三类：Tau Ceti 已有、有部件需补证、无现成形式化。注明"试验分支"的几条，已在仓库的 <a href="https://github.com/lichengtong123/lichengtong-RH/tree/lean-438-trial" target="_blank" rel="noopener">试验分支</a>上引用 Tau Ceti（或新版 Mathlib）按书中写法证明并编译通过，因不能在线运行而暂不计入已验证。这些命题在数学上都已证明，状态只说明 Lean 核验的进度。</p>
   <p class="note"><small>这里的状态只说明 Lean 核验进度。书中各关系的证明状态（书内证明、引用文献等）与数学内容见<a href="../知识谱系图/index.html">交互推导版</a>。</small></p>
   ${REC.length?'<h3>推荐阅读的形式化证明</h3><p><small>证明较短、步骤与书中推导一一对应，代码中有中文【导读】注释。</small></p>'+REC.map(([id,t])=>`<a class="row" href="#${id}"><i>${pidOf(id)}</i><span>${t}</span></a>`).join(''):''}
   ${groups}

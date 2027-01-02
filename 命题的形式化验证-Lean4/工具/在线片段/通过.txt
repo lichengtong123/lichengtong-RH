@@ -33,6 +33,7 @@ N10_gamma_integral 0d11ba7585a2
 N11_gamma_meromorphic d02fbe4a4c9c
 N12_gamma_duplication 50700164f615
 N12_gamma_reflection 242ff4473eec
+N13_stirling 2afe6389ccb8
 N14_zeta_dirichlet_euler ad182c169cb5
 N15_zeta_continuation dca312420735
 N16_zeta_fe_asymmetric 2b1a4b8f82f9
