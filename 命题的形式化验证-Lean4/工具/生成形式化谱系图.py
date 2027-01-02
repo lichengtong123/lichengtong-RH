@@ -845,7 +845,7 @@ h3{color:var(--sea);font-size:15px;margin:18px 0 6px}
 small,.meta{font-size:13px;color:#536a76}
 .badge{display:inline-block;border-radius:5px;padding:1px 8px;color:white;font-size:13px}
 pre.lean{font:12px/1.5 ui-monospace,monospace;background:#f6f8f8;border:1px solid var(--line);border-radius:6px;padding:8px 10px;overflow:auto;max-height:60vh;white-space:pre;margin:6px 0}
-details.lean{margin:6px 0}details.lean summary{cursor:pointer}details.lean summary small{color:#6a7a82}
+details.lean{margin:6px 0}.leanact{margin:2px 0 12px}details.lean summary{cursor:pointer}details.lean summary small{color:#6a7a82}
 code{font:13px ui-monospace,monospace;background:var(--pale);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
 a{color:var(--sea)}
 .row{display:flex;gap:10px;align-items:baseline;padding:6px 2px;border-bottom:1px solid var(--line);cursor:pointer;text-decoration:none;color:var(--ink)}
@@ -875,7 +875,7 @@ function home(){
   return `<h2>34 个公式标注的形式化状态</h2>
   <p class="meta">34 个公式标注：${Object.keys(COLORS).map(st=>badge(st)+' '+COUNTS[st]).join('　')}</p>
   <p class="meta">节点框内的公式与命题：${Object.entries(NCOUNTS).map(([st,n])=>`<span class="badge" style="background:${ICOLORS[st]}">${st}</span> ${n}`).join('　')}</p>
-  <p>图上每条公式或命题（连线上的公式标注，以及节点框内的各条）外加一个彩色线框，颜色表示 Lean 4 形式化状态。<b>已验证</b>：标注的公式已写成 Lean 定理并证明，无 <code>sorry</code>、仅依赖标准公理；<b>部分</b>：只证明了其中一部分；<b>未验证</b>：尚未形式化；节点框内的定义另记"已定义"或"未定义"。未验证的标注按外部形式化库 Tau Ceti 的现状注明三类：Tau Ceti 已有、有部件需补证、无现成形式化。这些命题在数学上都已证明，状态只说明 Lean 核验的进度。</p>
+  <p>图上每条公式或命题（连线上的公式标注，以及节点框内的各条）外加一个彩色线框，颜色表示 Lean 4 形式化状态。<b>已验证</b>：标注的公式已写成 Lean 定理并证明，无 <code>sorry</code>、仅依赖标准公理；<b>部分</b>：只证明了其中一部分；<b>未验证</b>：尚未形式化；节点框内的定义另记"已定义"或"未定义"。未验证的标注按外部形式化库 Tau Ceti 的现状注明三类：Tau Ceti 已有、有部件需补证、无现成形式化。注明"试验分支"的几条，已在仓库的 <a href="https://github.com/lichengtong123/lichengtong-RH/tree/lean-438-trial" target="_blank" rel="noopener">试验分支</a>上引用 Tau Ceti（或新版 Mathlib）按书中写法证明并编译通过，因不能在线运行而暂不计入已验证。这些命题在数学上都已证明，状态只说明 Lean 核验的进度。</p>
   <p class="note"><small>这里的状态只说明 Lean 核验进度。书中各关系的证明状态（书内证明、引用文献等）与数学内容见<a href="../知识谱系图/index.html">交互推导版</a>。</small></p>
   ${REC.length?'<h3>推荐阅读的形式化证明</h3><p><small>证明较短、步骤与书中推导一一对应，代码中有中文【导读】注释。</small></p>'+REC.map(([id,t])=>`<a class="row" href="#${id}"><i>${pidOf(id)}</i><span>${t}</span></a>`).join(''):''}
   ${groups}
@@ -885,9 +885,10 @@ function home(){
 }
 function codeBlocks(cs){
   return cs.map(c=>c.text?`<details class="lean"${c.b-c.a<14?' open':''}><summary><code>${esc(c.name)}</code> <small>${esc(c.file.replace('BookTheorems/Genealogy/',''))} 第 ${c.a}–${c.b} 行 · ${c.b-c.a+1} 行</small></summary>
-    <pre class="lean">${esc(c.text)}</pre><small><a href="${c.url}" target="_blank" rel="noopener">在 GitHub 上查看 ↗</a></small>
-    ${c.run?`　<button class="run" data-code="${encodeURIComponent(c.run)}">▶ 在线运行</button> <small>在 Lean 官方在线编辑器中打开（连同所依赖的本仓库声明，共 ${c.runLines} 行，只需 Mathlib；在线版的 Mathlib 较新，以本机构建为准）${c.runLines>300?'<b>　代码较长，打开后编译需要几分钟，请耐心等待右侧 Messages 出现结果。</b>':''}</small>`:''}
-    ${(c.refs||[]).length?'<div style="margin-left:1em"><small>所引用的本仓库定理：</small>'+codeBlocks(c.refs.map(r=>({...r,refs:[]})))+'</div>':''}</details>`
+    <pre class="lean">${esc(c.text)}</pre>
+    ${(c.refs||[]).length?'<div style="margin-left:1em"><small>所引用的本仓库定理：</small>'+codeBlocks(c.refs.map(r=>({...r,refs:[]})))+'</div>':''}</details>
+    <div class="leanact"><small><a href="${c.url}" target="_blank" rel="noopener">在 GitHub 上查看 ↗</a></small>
+    ${c.run?`　<button class="run" data-code="${encodeURIComponent(c.run)}">▶ 在线运行</button> <small>在 Lean 官方在线编辑器中打开（连同所依赖的本仓库声明，共 ${c.runLines} 行，只需 Mathlib；在线版的 Mathlib 较新，以本机构建为准）${c.runLines>300?'<b>　代码较长，打开后编译需要几分钟，请耐心等待右侧 Messages 出现结果。</b>':''}</small>`:''}</div>`
    :`<div><a href="${c.url}" target="_blank" rel="noopener"><code>${esc(c.name)}</code></a> <small>Mathlib 中的定义或定理，点击查文档</small></div>`).join('');
 }
 function extBlocks(es){
